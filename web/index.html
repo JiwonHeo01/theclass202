@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>더클래스202 운영 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0B1422; --card:#111D30; --card2:#16253C; --ink:#FFFFFF; --ink2:#A9B6C8; --soft:#7D8DA5; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.05);
+    --blue:#1A9BFF; --cyan:#22CFE0; --green:#46FC46; --onacc:#06121F;
+    --grad:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 100%); --grad-logo:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 50%,#46FC46 100%);
+    --glow:0 0 0 1px rgba(34,207,224,.5),0 0 16px rgba(34,207,224,.18); --glow-acc:0 0 14px rgba(34,207,224,.35); --glow-ok:0 0 10px rgba(70,252,70,.45);
+    --up:#46FC46; --down:#FF7A59; --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background:radial-gradient(1000px 520px at 50% -10%,rgba(26,155,255,.10),transparent 65%),var(--bg);background-attachment:fixed}
+  button,select,input{font:inherit;color:inherit}
+  ::selection{background:rgba(34,207,224,.3)}
+  .top{position:sticky;top:0;z-index:20;background:rgba(11,20,34,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 4px}
+  .g202{background:var(--grad-logo);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:9px}
+  .badge.ok{background:rgba(70,252,70,.15);color:var(--green)} .badge.no{background:rgba(255,122,89,.15);color:#FF7A59}
+  :focus-visible{outline:none;box-shadow:var(--glow)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.2px}
+  .logo i{width:28px;height:28px;border-radius:8px;background:var(--grad-logo);display:grid;place-items:center;color:var(--onacc);font-style:normal;font-size:11px;font-weight:900;box-shadow:0 0 16px rgba(34,207,224,.35)}
+  .meta{color:var(--soft);font-size:12px;display:flex;gap:14px;align-items:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;box-shadow:var(--glow-ok)}
+  .tabs{display:flex;gap:2px;overflow-x:auto}
+  .tab{position:relative;border:0;background:none;padding:9px 13px 11px;font-weight:600;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .tab:hover{color:var(--ink2)}
+  .tab[aria-selected=true]{color:var(--ink)}
+  .tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--grad);box-shadow:0 0 10px rgba(34,207,224,.6)}
+  .fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 12px;border-top:1px solid var(--line2)}
+  .fg{display:flex;align-items:center;gap:6px}
+  .fg>span{font-size:11.5px;color:var(--soft);font-weight:600}
+  select,input[type=search]{font-size:12.5px;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238592AA' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;outline:none}
+  select:focus,input:focus{border-color:rgba(34,207,224,.5)}
+  select option,select optgroup{background:#111D30;color:var(--ink)}
+  input[type=search]{background:var(--card2);padding-right:10px;width:220px}
+  input::placeholder{color:var(--soft)}
+  select.on{border-color:transparent;box-shadow:var(--glow);color:#fff}
+  select:disabled{opacity:.35}
+  .q{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card2)}
+  .q button{border:0;background:none;padding:5px 9px;font-size:12px;cursor:pointer;color:var(--ink2)} .q button+button{border-left:1px solid var(--line)}
+  .q button:hover{background:rgba(255,255,255,.05);color:#fff}
+  .reset{border:0;background:none;color:var(--cyan);font-size:12.5px;cursor:pointer;font-weight:600}
+  .sp{flex:1}
+  .scope{font-size:12px;color:var(--soft)} .scope b{color:var(--ink);font-variant-numeric:tabular-nums}
+  main{padding-top:20px;padding-bottom:60px}
+  .page{display:none}.page.on{display:block}
+  .na{font-size:12px;color:var(--soft);background:var(--card);border:1px dashed rgba(255,255,255,.14);border-radius:9px;padding:6px 10px;margin-bottom:14px;display:inline-block}
+  .grid{display:grid;gap:14px} .g5{grid-template-columns:repeat(5,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g6{grid-template-columns:repeat(6,1fr)} .g2{grid-template-columns:1fr 1fr} .g21{grid-template-columns:3fr 2fr}
+  .mt{margin-top:14px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+  .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .ch h3{margin:0;font-size:14.5px;letter-spacing:-.2px;color:#fff} .ch p{margin:2px 0 0;color:var(--soft);font-size:12px}
+  .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .kpi{position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:var(--grad);opacity:.75}
+  .kpi .k{color:var(--soft);font-size:12px;font-weight:600}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+  .kpi .v small{font-size:13px;font-weight:700;margin-left:2px;color:var(--ink2)}
+  .kpi .d{font-size:11.5px;color:var(--soft);margin-top:1px;font-variant-numeric:tabular-nums}
+  .d .up{color:var(--up);font-weight:700} .d .dn{color:var(--down);font-weight:700}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .legend i.ln{height:3px;border-radius:2px;width:14px}
+  .chart svg{display:block;width:100%;overflow:visible}
+  .chart text{font-family:inherit;fill:var(--soft);font-size:11px}
+  .chart .val{fill:var(--ink);font-size:11px;font-weight:600}
+  .chart .lab{fill:var(--ink2);font-size:11.5px}
+  #tip{position:fixed;pointer-events:none;background:rgba(17,29,48,.96);border:1px solid rgba(34,207,224,.25);color:var(--ink);font-size:12px;padding:7px 10px;border-radius:9px;opacity:0;transition:opacity .08s;z-index:50;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 14px rgba(34,207,224,.12);line-height:1.55}
+  #tip b{display:block;font-size:12.5px;color:#fff} #tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+  .tw{overflow:auto;max-height:560px;border-top:1px solid var(--line)}
+  .tw::-webkit-scrollbar,.tabs::-webkit-scrollbar{height:8px;width:8px} .tw::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px} .tw::-webkit-scrollbar-track{background:transparent}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  .t th{position:sticky;top:0;background:var(--card);text-align:right;color:var(--soft);font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+  .t th:hover{color:var(--ink)} .t th.s{color:var(--cyan)} .t th.s::after{content:" ↓"} .t th.s.asc::after{content:" ↑"}
+  .t td{padding:7px 10px;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--ink2)}
+  .t th.l,.t td.l{text-align:left}
+  .t td.wrap{white-space:normal;min-width:320px;text-align:left;line-height:1.55}
+  .t tr:hover td{background:rgba(255,255,255,.03)}
+  .t tr.tot td{font-weight:700;color:#fff;background:rgba(26,155,255,.07)}
+  .cellbar{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;width:100%}
+  .cellbar i{height:6px;border-radius:3px;display:inline-block}
+  .pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--ink2)}
+  .heat td.h{color:#fff}
+  .more{display:block;margin:10px auto 0;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:6px 14px;cursor:pointer;font-size:12.5px}
+  .btn{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:5px 10px;cursor:pointer;font-size:12px;color:var(--ink2)}
+  .btn:hover,.more:hover{border-color:rgba(34,207,224,.5);color:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:var(--card2);cursor:pointer;color:var(--ink2)}
+  .chip:hover{border-color:rgba(34,207,224,.45);color:#fff}
+  .chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:var(--onacc);font-weight:700;box-shadow:0 0 14px rgba(34,207,224,.35)}
+  .funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:4px}
+  .fs{padding:6px 14px 4px;border-left:1px solid var(--line)} .fs:first-child{border-left:0;padding-left:0}
+  .fs .k{font-size:12px;color:var(--soft);font-weight:600} .fs .v{font-size:22px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;color:#fff}
+  .fs .bar{height:8px;border-radius:4px;background:var(--grad);margin:6px 0;box-shadow:0 0 10px rgba(34,207,224,.3)} .fs .r{font-size:12px;color:var(--ink2)} .fs .r b{font-variant-numeric:tabular-nums;color:#fff}
+  .note{font-size:11.5px;color:var(--soft);margin-top:8px}
+  .exctl{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card2)}
+  .seg button{border:0;background:none;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--ink2)} .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed=true]{background:var(--grad);color:var(--onacc);font-weight:700}
+  @media (max-width:1100px){.g5,.g6{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:1fr 1fr}.g2,.g21{grid-template-columns:1fr}}
+
+/* ---- 로그인·불러오기 ---- */
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);
+  background-image:radial-gradient(60% 50% at 50% 0%,rgba(26,155,255,.16),transparent 70%)}
+.gate[hidden]{display:none}
+.gbox{width:min(380px,90vw);padding:36px 32px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--glow);text-align:center}
+.gbox .logo{justify-content:center;margin-bottom:6px}
+.gbox p{color:var(--ink2);font-size:13px;margin:4px 0 22px}
+.gbox input{width:100%;box-sizing:border-box;height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:14px}
+.gbox input:focus{outline:none;border-color:var(--cyan);box-shadow:var(--glow-acc)}
+.gbox button{width:100%;height:42px;margin-top:12px;border:0;border-radius:10px;background:var(--grad);color:var(--onacc);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.gbox button:disabled{opacity:.5;cursor:default}
+.gerr{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--down)}
+.gbar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:6px}
+.gbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.gstep{font-size:12.5px;color:var(--soft);margin-top:10px}
+.lnk{background:none;border:0;padding:0;color:var(--ink2);font:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gAcc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4DB5FF"/><stop offset="1" stop-color="#5CE6F5"/></linearGradient>
+  <linearGradient id="gAccH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4DB5FF"/><stop offset="1" stop-color="#5CE6F5"/></linearGradient>
+</defs></svg>
+<div class="gate" id="gate">
+  <div class="gbox">
+    <div class="logo"><i>202</i><span>더클래스<span class="g202">202</span> 운영 대시보드</span></div>
+    <form id="login" hidden>
+      <p>팀 비밀번호를 입력하세요</p>
+      <input type="password" id="pw" autocomplete="current-password" aria-label="팀 비밀번호" required>
+      <button type="submit">들어가기</button>
+      <div class="gerr" id="gerr" role="alert"></div>
+    </form>
+    <div id="loading">
+      <p>데이터를 불러오는 중</p>
+      <div class="gbar"><i id="gbar"></i></div>
+      <div class="gstep" id="gstep">연결 중</div>
+    </div>
+  </div>
+</div>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="logo"><i>202</i><span>더클래스<span class="g202">202</span> 운영 대시보드</span></div>
+    <div class="meta"><span><span class="dot"></span>Supabase 원본 기준</span><span>주문 2025.01 ~ 2026.11 · 회차 ~2026.12</span><span id="loaded-at"></span><button class="lnk" id="logout" type="button">로그아웃</button></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-p="ex" aria-selected="true">차트 만들기</button>
+    <button class="tab" role="tab" data-p="ov" aria-selected="false">주문·매출</button>
+    <button class="tab" role="tab" data-p="cx">취소·노쇼</button>
+    <button class="tab" role="tab" data-p="ss">회차·공급</button>
+    <button class="tab" role="tab" data-p="fn">유입·마케팅</button>
+    <button class="tab" role="tab" data-p="cl">클래스·호스트</button>
+    <button class="tab" role="tab" data-p="vc">고객의 목소리</button>
+  </nav>
+  <div class="fbar" id="fbar">
+    <div class="fg"><span>기간</span><select id="f-m0"></select><span>~</span><select id="f-m1"></select>
+      <div class="q"><button data-q="all">전체</button><button data-q="2025">2025</button><button data-q="2026">2026</button><button data-q="3">최근 3개월</button></div></div>
+    <div class="fg"><span>카테고리</span><select id="f-cat"></select></div>
+    <div class="fg"><span>지역</span><select id="f-reg"></select></div>
+    <div class="fg"><span>유입채널</span><select id="f-ch"></select></div>
+    <div class="fg"><span>기기</span><select id="f-dev"></select></div>
+    <div class="fg"><span>고객</span><select id="f-ct"></select></div>
+    <div class="fg"><span>수업 요일</span><select id="f-wd"></select></div>
+    <button class="reset" id="reset">초기화</button>
+    <span class="sp"></span><span class="scope" id="scope"></span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <!-- 주문·매출 -->
+  <section class="page on" id="ex">
+    <div class="card">
+      <div class="ch"><div><h3>자주 보는 차트</h3><p>누르면 아래 설정이 바뀝니다 · 이후 자유롭게 조정</p></div></div>
+      <div class="chips" id="ex-preset"></div>
+    </div>
+    <div class="card mt">
+      <div class="exctl">
+        <div class="fg"><span>데이터</span><div class="seg" id="ex-src"><button data-v="o" aria-pressed="true">주문</button><button data-v="s" aria-pressed="false">회차</button></div></div>
+        <div class="fg"><span>지표</span><select id="ex-metric"></select></div>
+        <div class="fg"><span>가로축</span><select id="ex-x"></select></div>
+        <div class="fg" id="ex-basis-w"><span>날짜 기준</span><select id="ex-basis"><option value="o">주문일</option><option value="c">수업일</option></select></div>
+        <div class="fg"><span>나눠 보기</span><select id="ex-s"></select></div>
+        <div class="fg"><span>모양</span><div class="seg" id="ex-type"><button data-v="bar" aria-pressed="true">막대</button><button data-v="stack" aria-pressed="false">누적</button><button data-v="line" aria-pressed="false">선</button></div></div>
+      </div>
+      <div class="ch" style="margin-top:14px"><div><h3 id="ex-title"></h3><p id="ex-sub"></p></div><button class="btn" data-csv="ex-table">CSV</button></div>
+      <div class="chart" id="ex-chart"></div>
+      <div class="tw mt" id="ex-table" style="max-height:420px"></div>
+    </div>
+  </section>
+
+  <section class="page" id="ov">
+    <div class="grid g5" id="k-ov"></div>
+    <div class="card mt">
+      <div class="ch"><div><h3>월별 추이</h3><p>기간 밖의 달은 흐리게 표시 · 기간 외 필터는 모두 적용</p></div>
+        <div class="ctl"><select id="ov-metric"></select></div></div>
+      <div class="chart" id="ov-trend"></div>
+    </div>
+    <div class="card mt">
+      <div class="ch"><div><h3>세그먼트 비교</h3><p>열 이름을 누르면 정렬 · 막대는 열 안에서의 상대 크기</p></div>
+        <div class="ctl"><span class="scope">기준</span><select id="ov-dim"></select><button class="btn" data-csv="ov-table">CSV</button></div></div>
+      <div class="tw" id="ov-table"></div>
+    </div>
+  </section>
+
+  <!-- 취소·노쇼 -->
+  <section class="page" id="cx">
+    <div class="grid g5" id="k-cx"></div>
+    <div class="grid g21 mt">
+      <div class="card"><div class="ch"><div><h3>월별 취소율·노쇼율</h3><p>예약확정(수업 전) 주문 제외한 비율</p></div></div><div class="chart" id="cx-trend"></div></div>
+      <div class="card"><div class="ch"><div><h3>취소 사유</h3><p>취소 주문 기준</p></div></div><div class="chart" id="cx-reason"></div></div>
+    </div>
+    <div class="card mt">
+      <div class="ch"><div><h3>세그먼트별 취소 사유</h3><p>주문 대비 비율(%) · 색이 진할수록 그 열에서 높은 값</p></div>
+        <div class="ctl"><span class="scope">기준</span><select id="cx-dim"></select><button class="btn" data-csv="cx-table">CSV</button></div></div>
+      <div class="tw" id="cx-table"></div>
+    </div>
+  </section>
+
+  <!-- 회차·공급 -->
+  <section class="page" id="ss">
+    <div class="na" id="na-ss"></div>
+    <div class="grid g6" id="k-ss"></div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="ch"><div><h3>요일 × 시간대</h3><p>모집중 회차 제외</p></div><div class="ctl"><select id="ss-heat-m"></select></div></div><div class="tw" id="ss-heat" style="max-height:none;border:0"></div></div>
+      <div class="card"><div class="ch"><div><h3>월별 회차 상태</h3><p>수업일 기준 · 기간 밖의 달은 흐리게</p></div></div><div class="chart" id="ss-trend"></div></div>
+    </div>
+    <div class="card mt">
+      <div class="ch"><div><h3>세그먼트별 회차 운영</h3><p>모집중 회차 제외</p></div>
+        <div class="ctl"><span class="scope">기준</span><select id="ss-dim"></select><button class="btn" data-csv="ss-table">CSV</button></div></div>
+      <div class="tw" id="ss-table"></div>
+    </div>
+  </section>
+
+  <!-- 유입·마케팅 -->
+  <section class="page" id="fn">
+    <div class="na" id="na-fn"></div>
+    <div class="card">
+      <div class="ch"><div><h3>구매 퍼널</h3><p>일별 퍼널 로그 합계</p></div></div>
+      <div class="funnel" id="fn-funnel"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="ch"><div><h3>월별 전환율 · 기기별</h3><p>기간 밖의 달은 회색 배경</p></div><div class="ctl"><select id="fn-step"></select></div></div><div class="chart" id="fn-line"></div></div>
+      <div class="card"><div class="ch"><div><h3>월별 마케팅비 · 채널별</h3><p>백만 원</p></div></div><div class="chart" id="fn-cost"></div></div>
+    </div>
+    <div class="card mt">
+      <div class="ch"><div><h3>유입채널별 성과</h3><p>마케팅비·신규 고객은 기간·채널 필터만 적용 · CAC = 마케팅비 ÷ 신규 고객</p></div><button class="btn" data-csv="fn-ch">CSV</button></div>
+      <div class="tw" id="fn-ch"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="ch"><div><h3>퍼널 · 채널 × 기기</h3></div><button class="btn" data-csv="fn-cd">CSV</button></div><div class="tw" id="fn-cd"></div></div>
+      <div class="card"><div class="ch"><div><h3>캠페인별 광고 성과</h3></div><button class="btn" data-csv="fn-camp">CSV</button></div><div class="tw" id="fn-camp"></div></div>
+    </div>
+  </section>
+
+  <!-- 클래스·호스트 -->
+  <section class="page" id="cl">
+    <div class="card">
+      <div class="ch"><div><h3 id="cl-title">클래스</h3><p>주문 지표는 모든 필터, 회차 지표는 기간·카테고리·지역 필터 적용</p></div>
+        <div class="ctl"><div class="seg" id="cl-mode"><button aria-pressed="true" data-v="class">클래스별</button><button aria-pressed="false" data-v="host">호스트별</button></div>
+          <input type="search" id="cl-q" placeholder="이름·ID 검색"><button class="btn" data-csv="cl-table">CSV</button></div></div>
+      <div class="tw" id="cl-table" style="max-height:640px"></div>
+    </div>
+  </section>
+
+  <!-- VoC -->
+  <section class="page" id="vc">
+    <div class="na" id="na-vc"></div>
+    <div class="grid g5" id="k-vc"></div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="ch"><div><h3>월별 VoC · 출처별</h3><p>작성일 기준</p></div></div><div class="chart" id="vc-trend"></div></div>
+      <div class="card"><div class="ch"><div><h3>CS 문의·취소 설문 유형</h3></div></div><div class="chart" id="vc-type"></div></div>
+    </div>
+    <div class="card mt">
+      <div class="ch"><div><h3>원문</h3><p id="vc-cnt"></p></div>
+        <div class="ctl"><div class="chips" id="vc-src"></div><select id="vc-type-f"></select><input type="search" id="vc-q" placeholder="내용 검색"><button class="btn" data-csv="vc-table">CSV</button></div></div>
+      <div class="tw" id="vc-table" style="max-height:640px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $g = id => document.getElementById(id);
+  const PARTS = [["meta", "기준 정보"], ["orders", "주문 10만 건"], ["sessions", "회차 8만 건"], ["voc", "고객의 목소리"]];
+  const showLogin = msg => { $g("loading").hidden = true; $g("login").hidden = false; $g("gerr").textContent = msg || ""; $g("pw").focus(); };
+  async function load() {
+    $g("login").hidden = true; $g("loading").hidden = false;
+    const D = {}; let done = 0;
+    $g("gstep").textContent = PARTS.map(p => p[1]).join(" · ");
+    const get = async ([p, label]) => {
+      const r = await fetch("/api/data?part=" + p, {credentials: "same-origin"});
+      if (r.status === 401) throw {login: true};
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      Object.assign(D, await r.json());
+      done++; $g("gbar").style.width = (done / PARTS.length * 100) + "%";
+    };
+    try { await get(PARTS[0]); await Promise.all(PARTS.slice(1).map(get)); }
+    catch (e) { if (e.login) return showLogin(); $g("gstep").textContent = "불러오지 못했습니다: " + e.message; return; }
+    window.DATA = D;
+    const t = new Date(D.loaded_at);
+    $g("loaded-at").textContent = "불러온 시각 " + t.toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"});
+    const s = document.createElement("script"); s.textContent = $g("app-js").textContent; document.body.appendChild(s);
+    $g("gate").hidden = true;
+  }
+  $g("login").addEventListener("submit", async e => {
+    e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true; $g("gerr").textContent = "";
+    try {
+      const r = await fetch("/api/data?action=login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({password: $g("pw").value})});
+      if (r.ok) { $g("pw").value = ""; load(); } else showLogin((await r.json().catch(() => ({}))).error || "로그인하지 못했습니다");
+    } catch { showLogin("서버에 연결하지 못했습니다"); }
+    b.disabled = false;
+  });
+  $g("logout").addEventListener("click", async () => { await fetch("/api/data?action=logout", {method: "POST"}); location.reload(); });
+  load();
+})();
+</script>
+<script type="text/plain" id="app-js">
+/* ================= 데이터 풀기 ================= */
+const R = window.DATA, DM = R.dim, CL = R.classes;
+const dec = v => typeof v === "string" ? Int8Array.from(v, c => c.charCodeAt(0) - 41) : Int32Array.from(v);
+const O = {}, S = {};
+for (const k in R.orders) O[k] = dec(R.orders[k]);
+for (const k in R.sessions) S[k] = dec(R.sessions[k]);
+const NO = O.m.length, NS = S.m.length, CPU = DM.cpn_unit[0];
+const PRICE = ["5만 원 미만", "5~7만 원", "7~9만 원", "9~12만 원", "12만 원 이상"];
+const priceB = p => p < 50000 ? 0 : p < 70000 ? 1 : p < 90000 ? 2 : p < 120000 ? 3 : 4;
+O.cat = O.cls.map(c => CL.cat[c]); O.reg = O.cls.map(c => CL.reg[c]); O.ht = O.cls.map(c => CL.ht[c]);
+O.pb = O.cls.map(c => priceB(CL.price[c]));
+O.cpnW = O.cpn.map(v => v * CPU);
+O.paid = Float64Array.from(O.cls, (c, i) => CL.price[c] * O.hc[i] - O.cpnW[i]);
+O.cm = Float64Array.from(O.fee, (f, i) => O.st[i] === 2 ? 0 : f - O.cpnW[i]);
+S.cat = S.cls.map(c => CL.cat[c]); S.reg = S.cls.map(c => CL.reg[c]); S.ht = S.cls.map(c => CL.ht[c]);
+S.cap = S.cls.map(c => CL.cap[c]);
+const HOSTS = [...new Set(CL.host)].sort(); const hostOf = CL.host.map(h => HOSTS.indexOf(h));
+const MON = DM.month, ML = MON.map(m => m.slice(2).replace("-", "."));
+const LASTO = 22; // 주문 마지막 달 2026-11
+
+/* ================= 형식 ================= */
+const f0 = n => n == null || !isFinite(n) ? "–" : Math.round(n).toLocaleString("ko-KR");
+const f1 = n => n == null || !isFinite(n) ? "–" : n.toFixed(1);
+const pc = (n, d = 1) => n == null || !isFinite(n) ? "–" : n.toFixed(d) + "%";
+const won = n => { if (n == null || !isFinite(n)) return "–"; const a = Math.abs(n);
+  return a >= 1e8 ? (n / 1e8).toFixed(a >= 1e10 ? 0 : 2) + "억" : a >= 1e4 ? f0(n / 1e4) + "만" : f0(n) + "원"; };
+const C = ["#4DB5FF", "#FF8A66", "#5CE6F5", "#FFD15C", "#B9A2FF", "#FF7CC4", "#C3CDDA"]; // 순서 고정 · 7번은 "기타"
+const GRAD = "url(#gAcc)", GRADH = "url(#gAccH)", GCSS = "linear-gradient(90deg,#4DB5FF,#5CE6F5)";
+const cssCol = c => String(c).startsWith("url(") ? GCSS : c;
+const MUTE = "#34405A";
+
+/* ================= 필터 ================= */
+const F = {m0: 0, m1: LASTO, cat: -1, reg: -1, ch: -1, dev: -1, ct: -1, wd: -1};
+const $ = id => document.getElementById(id);
+function opts(sel, labels, all = "전체") { $(sel).innerHTML = (all ? `<option value="-1">${all}</option>` : "") + labels.map((l, i) => `<option value="${i}">${l}</option>`).join(""); }
+opts("f-m0", MON.map(m => m.replace("-", ".")), null); opts("f-m1", MON.map(m => m.replace("-", ".")), null);
+opts("f-cat", DM.category); opts("f-reg", DM.region); opts("f-ch", DM.channel); opts("f-dev", DM.device.map(d => d === "Web" ? "웹" : d)); opts("f-ct", DM.ctype); opts("f-wd", DM.weekday.map(w => w + "요일").concat(["평일 (월~금)", "주말 (토·일)"]));
+function syncFilterUI() {
+  $("f-m0").value = F.m0; $("f-m1").value = F.m1;
+  for (const k of ["cat", "reg", "ch", "dev", "ct", "wd"]) { $("f-" + k).value = F[k]; $("f-" + k).classList.toggle("on", F[k] >= 0); }
+}
+for (const k of ["m0", "m1", "cat", "reg", "ch", "dev", "ct", "wd"]) $("f-" + k).onchange = e => {
+  F[k] = +e.target.value; if (F.m0 > F.m1) { if (k === "m0") F.m1 = F.m0; else F.m0 = F.m1; } render(); };
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+  const q = b.dataset.q; if (q === "all") { F.m0 = 0; F.m1 = page === "ss" ? 23 : LASTO; }
+  else if (q === "3") { F.m1 = LASTO; F.m0 = LASTO - 2; } else { F.m0 = q === "2025" ? 0 : 12; F.m1 = q === "2025" ? 11 : LASTO; }
+  render(); });
+$("reset").onclick = () => { Object.assign(F, {m0: 0, m1: LASTO, cat: -1, reg: -1, ch: -1, dev: -1, ct: -1, wd: -1}); render(); };
+
+const inM = (m, a = F.m0, b = F.m1) => m >= a && m <= b;
+const wdOk = w => F.wd < 0 || (F.wd < 7 ? w === F.wd : F.wd === 7 ? w < 5 : w >= 5);
+const okSeg = i => wdOk(O.wd[i]) && (F.cat < 0 || O.cat[i] === F.cat) && (F.reg < 0 || O.reg[i] === F.reg) && (F.ch < 0 || O.ch[i] === F.ch) && (F.dev < 0 || O.dev[i] === F.dev) && (F.ct < 0 || O.ct[i] === F.ct);
+const okO = i => inM(O.m[i]) && okSeg(i);
+const okSsSeg = i => wdOk(S.wd[i]) && (F.cat < 0 || S.cat[i] === F.cat) && (F.reg < 0 || S.reg[i] === F.reg);
+const okS = i => inM(S.m[i]) && okSsSeg(i);
+
+/* ================= 집계 ================= */
+function aggO(pred, key, K, mem = false) {
+  const A = Array.from({length: K}, () => ({n: 0, conf: 0, canc: 0, ns: 0, paid: 0, fee: 0, cpn: 0, cm: 0, rs: 0, rn: 0, cu: 0, nw: 0, rsn: [0, 0, 0, 0, 0], mem: mem ? new Set() : null}));
+  for (let i = 0; i < NO; i++) {
+    if (!pred(i)) continue; const k = key(i); if (k < 0 || k >= K) continue; const a = A[k];
+    a.n++; const st = O.st[i];
+    if (st === 1) a.conf++; else if (st === 2) { a.canc++; if (O.rs[i] >= 0) a.rsn[O.rs[i]]++; } else if (st === 3) a.ns++;
+    a.paid += O.paid[i]; a.fee += O.fee[i]; a.cpn += O.cpnW[i]; a.cm += O.cm[i];
+    if (O.rt[i] > 0) { a.rs += O.rt[i]; a.rn++; }
+    if (O.cpnW[i] > 0) a.cu++; if (O.ct[i] === 0) a.nw++;
+    if (mem) a.mem.add(O.mem[i]);
+  }
+  return A;
+}
+const mO = a => { const b = a.n - a.conf; return {n: a.n, paid: a.paid, fee: a.fee, cpn: a.cpn, cm: a.cm, aov: a.paid / a.n, cmr: a.cm / a.paid * 100,
+  cr: a.canc / b * 100, nr: a.ns / b * 100, cnr: (a.canc + a.ns) / b * 100, rt: a.rs / a.rn / 10, cur: a.cu / a.n * 100, nw: a.nw, nwr: a.nw / a.n * 100,
+  mem: a.mem ? a.mem.size : null, canc: a.canc, ns: a.ns, base: b, rsn: a.rsn}; };
+function aggS(pred, key, K) {
+  const A = Array.from({length: K}, () => ({all: 0, open: 0, n: 0, done: 0, cmin: 0, chost: 0, cap: 0, bk: 0, wl: 0, full: 0, zero: 0, att: 0}));
+  for (let i = 0; i < NS; i++) {
+    if (!pred(i)) continue; const k = key(i); if (k < 0 || k >= K) continue; const a = A[k]; a.all++;
+    const st = S.st[i]; if (st === 1) { a.open++; continue; }
+    a.n++; if (st === 0) a.done++; else if (st === 2) a.cmin++; else a.chost++;
+    a.cap += S.cap[i]; a.bk += S.bk[i]; a.wl += S.wl[i]; a.att += S.att[i];
+    if (S.bk[i] >= S.cap[i]) a.full++; if (S.bk[i] === 0) a.zero++;
+  }
+  return A;
+}
+const mS = a => ({all: a.all, open: a.open, n: a.n, done: a.done, closed: a.cmin + a.chost, cmin: a.cmin, chost: a.chost, clr: (a.cmin + a.chost) / a.n * 100,
+  fill: a.bk / a.cap * 100, full: a.full / a.n * 100, zero: a.zero / a.n * 100, wl: a.wl, wlp: a.wl / a.n, bk: a.bk, avgbk: a.bk / a.n});
+const prevRange = () => { const L = F.m1 - F.m0 + 1, a = F.m0 - L; return a < 0 ? null : [a, F.m0 - 1]; };
+
+/* 세그먼트 정의 (주문) */
+const ODIM = [
+  {k: "cat", label: "카테고리", labels: DM.category, key: i => O.cat[i]},
+  {k: "reg", label: "지역", labels: DM.region, key: i => O.reg[i]},
+  {k: "ch", label: "유입채널", labels: DM.channel, key: i => O.ch[i]},
+  {k: "dev", label: "기기", labels: DM.device, key: i => O.dev[i]},
+  {k: "ct", label: "고객 유형", labels: DM.ctype, key: i => O.ct[i]},
+  {k: "g", label: "성별", labels: DM.gender, key: i => O.g[i]},
+  {k: "age", label: "연령대", labels: DM.age, key: i => O.age[i], ord: true},
+  {k: "wd", label: "수업 요일", labels: DM.weekday.map(w => w + "요일"), key: i => O.wd[i], ord: true},
+  {k: "lt", label: "예약~수업 간격", labels: DM.lead, key: i => O.lt[i], ord: true},
+  {k: "hc", label: "예약 인원", labels: ["1명", "2명", "3명", "4명"], key: i => O.hc[i] - 1, ord: true},
+  {k: "pb", label: "1인 가격대", labels: PRICE, key: i => O.pb[i], ord: true},
+  {k: "ht", label: "호스트 유형", labels: DM.htype, key: i => O.ht[i]},
+  {k: "m", label: "주문 월", labels: MON.map(m => m.replace("-", ".")), key: i => O.m[i], ord: true},
+];
+const SDIM = [
+  {label: "카테고리", labels: DM.category, key: i => S.cat[i]},
+  {label: "지역", labels: DM.region, key: i => S.reg[i]},
+  {label: "호스트 유형", labels: DM.htype, key: i => S.ht[i]},
+  {label: "요일", labels: DM.weekday.map(w => w + "요일"), key: i => S.wd[i], ord: true},
+  {label: "시간대", labels: DM.slot, key: i => S.sl[i], ord: true},
+  {label: "요일 구분 × 시간대", labels: ["평일 " , "주말 "].flatMap(p => DM.slot.map(s => p + s)), key: i => (S.wd[i] >= 5 ? 5 : 0) + S.sl[i], ord: true},
+  {label: "정원", labels: [...new Set(CL.cap)].sort((a, b) => a - b).map(c => c + "명"), key: i => [...new Set(CL.cap)].sort((a, b) => a - b).indexOf(S.cap[i]), ord: true},
+  {label: "수업 월", labels: MON.map(m => m.replace("-", ".")), key: i => S.m[i], ord: true},
+];
+
+/* ================= 그리기 도구 ================= */
+const tip = $("tip");
+const tipOn = (e, h) => { tip.innerHTML = h; tip.style.opacity = 1; tipMv(e); };
+const tipMv = e => { const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px"; tip.style.top = Math.max(8, e.clientY - h - 10) + "px"; };
+const tipOff = () => tip.style.opacity = 0;
+const NS_ = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS_, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const txt = (p, x, y, s, a = {}) => { const t = el("text", {x, y, ...a}, p); t.textContent = s; return t; };
+const bind = (n, h) => { n.addEventListener("mouseenter", e => tipOn(e, h())); n.addEventListener("mousemove", tipMv); n.addEventListener("mouseleave", tipOff); };
+const nice = v => { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+const legend = (box, series, line) => { const d = document.createElement("div"); d.className = "legend";
+  d.innerHTML = series.map(s => `<span><i class="${line ? "ln" : ""}" style="background:${cssCol(s.color)}"></i>${s.name}</span>`).join(""); box.appendChild(d); };
+const sw = c => `<i style="background:${cssCol(c)}"></i>`;
+
+/* 세로 막대 (누적 가능) */
+function vbar(id, o) {
+  const box = $(id); box.innerHTML = ""; if (o.series.length > 1) legend(box, o.series);
+  const W = box.clientWidth, H = o.h || 240, ml = 46, mr = 6, mt = 14, mb = 26, iw = W - ml - mr, ih = H - mt - mb, n = o.labels.length;
+  const tot = o.labels.map((_, i) => o.stacked ? o.series.reduce((s, se) => s + (se.values[i] || 0), 0) : Math.max(...o.series.map(se => se.values[i] || 0)));
+  const max = o.max || nice(Math.max(...tot.filter(isFinite)) * 1.05);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img"}, box);
+  for (let t = 0; t <= 4; t++) { const y = mt + ih - ih * t / 4; el("line", {x1: ml, x2: W - mr, y1: y, y2: y, stroke: t ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.22)"}, svg); txt(svg, ml - 7, y + 4, (o.tick || o.fmt)(max * t / 4), {"text-anchor": "end"}); }
+  const band = iw / n, gw = band * (o.gap || .7), ns = o.stacked ? 1 : o.series.length, bw = Math.max(1, (gw - (ns - 1) * 2) / ns);
+  const every = Math.ceil(n / Math.max(1, Math.floor(iw / Math.max(44, Math.max(...o.labels.map(l => String(l).length)) * 6.6 + 12))));
+  o.labels.forEach((lab, i) => {
+    const on = o.hi ? o.hi(i) : true; let acc = 0;
+    o.series.forEach((s, j) => {
+      const v = s.values[i] || 0; if (!isFinite(v)) return; const h = ih * v / max;
+      const x = ml + band * i + (band - gw) / 2 + (o.stacked ? 0 : j * (bw + 2));
+      const y = mt + ih - h - (o.stacked ? acc : 0); acc += o.stacked ? h : 0;
+      const col = typeof s.color === "function" ? s.color(i) : s.color;
+      el("rect", {x, y: o.stacked && j ? y + 1 : y, width: bw, height: Math.max(0, o.stacked && j ? h - 1 : h), rx: (!o.stacked || j === o.series.length - 1) ? Math.min(3, bw / 3) : 0, fill: col, opacity: on ? 1 : .42}, svg);
+      if (o.values && !o.stacked && on) txt(svg, x + bw / 2, y - 5, (o.vfmt || o.fmt)(v), {class: "val", "text-anchor": "middle"});
+    });
+    if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2)) txt(svg, ml + band * i + band / 2, H - 8, lab, {class: "lab", "text-anchor": "middle"});
+    const hit = el("rect", {x: ml + band * i, y: mt, width: band, height: ih, fill: "transparent"}, svg);
+    bind(hit, () => `<b>${o.tipLabel ? o.tipLabel(i) : lab}</b>` + o.series.map(s => `${o.series.length > 1 ? sw(typeof s.color === "function" ? s.color(i) : s.color) + s.name + " " : ""}${o.fmt(s.values[i])}`).join("<br>") + (o.tipExtra ? o.tipExtra(i) : ""));
+  });
+}
+/* 꺾은선 */
+function lines(id, o) {
+  const box = $(id); box.innerHTML = ""; legend(box, o.series, true);
+  const W = box.clientWidth, H = o.h || 240, ml = 46, mr = 70, mt = 14, mb = 26, iw = W - ml - mr, ih = H - mt - mb, n = o.labels.length;
+  const all = o.series.flatMap(s => s.values.filter(v => v != null && isFinite(v)));
+  const max = o.max || nice(Math.max(...all) * 1.08);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img"}, box);
+  const X = i => ml + iw * (n === 1 ? .5 : i / (n - 1)), Y = v => mt + ih - ih * v / max;
+  if (o.hi) { let a = -1; for (let i = 0; i <= n; i++) { const on = i < n && o.hi(i); if (on && a < 0) a = i; if (!on && a >= 0) { el("rect", {x: X(a) - 4, y: mt, width: X(i - 1) - X(a) + 8, height: ih, fill: "rgba(26,155,255,.07)"}, svg); a = -1; } } }
+  for (let t = 0; t <= 4; t++) { const y = mt + ih - ih * t / 4; el("line", {x1: ml, x2: W - mr, y1: y, y2: y, stroke: t ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.22)"}, svg); txt(svg, ml - 7, y + 4, o.fmt(max * t / 4), {"text-anchor": "end"}); }
+  const every = Math.ceil(n / Math.max(1, Math.floor(iw / Math.max(44, Math.max(...o.labels.map(l => String(l).length)) * 6.6 + 12))));
+  o.labels.forEach((l, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2)) txt(svg, X(i), H - 8, l, {class: "lab", "text-anchor": "middle"}); });
+  const ends = [];
+  o.series.forEach(s => {
+    let d = "", pen = false; s.values.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(i) + " " + Y(v); pen = true; });
+    el("path", {d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+    let li = s.values.length - 1; while (li >= 0 && !(s.values[li] != null && isFinite(s.values[li]))) li--;
+    if (li >= 0) ends.push({y: Y(s.values[li]), x: X(li), s});
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  ends.forEach(e => txt(svg, e.x + 8, e.y + 4, e.s.name, {class: "lab"}));
+  const guide = el("line", {y1: mt, y2: mt + ih, stroke: "rgba(255,255,255,.4)", "stroke-dasharray": "3 3", opacity: 0}, svg);
+  const dots = o.series.map(s => el("circle", {r: 4, fill: s.color, stroke: "#111D30", "stroke-width": 2, opacity: 0}, svg));
+  const hit = el("rect", {x: ml, y: mt, width: iw, height: ih, fill: "transparent"}, svg);
+  hit.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((x - ml) / iw * (n - 1))));
+    guide.setAttribute("x1", X(i)); guide.setAttribute("x2", X(i)); guide.setAttribute("opacity", 1);
+    o.series.forEach((s, j) => { const v = s.values[i]; const ok = v != null && isFinite(v); dots[j].setAttribute("opacity", ok ? 1 : 0); if (ok) { dots[j].setAttribute("cx", X(i)); dots[j].setAttribute("cy", Y(v)); } });
+    tipOn(e, `<b>${o.tipLabel ? o.tipLabel(i) : o.labels[i]}</b>` + o.series.map(s => `${sw(s.color)}${s.name} ${o.fmt(s.values[i])}`).join("<br>"));
+  });
+  hit.addEventListener("mouseleave", () => { tipOff(); guide.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); });
+}
+/* 가로 막대 */
+function hbar(id, rows, o) {
+  const box = $(id); box.innerHTML = "";
+  const W = box.clientWidth, row = 28, lw = o.lw || 110, mr = 96, H = rows.length * row;
+  const max = Math.max(...rows.map(r => r.v), 1);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img"}, box);
+  rows.forEach((r, i) => {
+    const y = i * row, w = Math.max(1, (W - lw - mr) * r.v / max);
+    txt(svg, lw - 10, y + row / 2 + 4, r.k, {class: "lab", "text-anchor": "end"});
+    el("rect", {x: lw, y: y + 6, width: w, height: row - 12, rx: 3, fill: r.c || GRADH}, svg);
+    txt(svg, lw + w + 8, y + row / 2 + 4, o.fmt(r.v, r), {class: "val"});
+    bind(el("rect", {x: 0, y, width: W, height: row, fill: "transparent"}, svg), () => `<b>${r.k}</b>${o.fmt(r.v, r)}`);
+  });
+}
+/* 표 (정렬·막대·히트맵·CSV) */
+const TABLES = {};
+function table(id, cols, rows, o = {}) {
+  const st = TABLES[id] || (TABLES[id] = {sort: o.sort ?? null, asc: false, limit: o.limit || 1e9});
+  if (o.resetSort) { st.sort = o.sort ?? null; st.asc = false; st.limit = o.limit || 1e9; }
+  TABLES[id].cols = cols; TABLES[id].rows = rows; TABLES[id].total = o.total; TABLES[id].name = o.name || id;
+  let rs = rows.slice();
+  if (st.sort != null) { const c = cols[st.sort]; rs.sort((a, b) => { const x = c.v(a), y = c.v(b); const r = (typeof x === "string" ? x.localeCompare(y, "ko") : (isFinite(x) ? x : -Infinity) - (isFinite(y) ? y : -Infinity)); return st.asc ? r : -r; }); }
+  const shown = rs.slice(0, st.limit);
+  const ext = cols.map(c => { if (!c.bar && !c.heat) return null; const vs = rows.map(c.v).filter(isFinite); return [Math.min(...vs), Math.max(...vs)]; });
+  const cell = (c, r, j) => { const v = c.v(r), s = c.f ? c.f(v, r) : v;
+    if (c.bar && isFinite(v)) { const w = ext[j][1] > 0 ? Math.max(1, v / ext[j][1] * 44) : 0; return `<td><span class="cellbar">${s}<i style="width:${w}px;background:${cssCol(c.color || GCSS)}"></i></span></td>`; }
+    if (c.heat && isFinite(v)) { const [a, b] = ext[j], t = b > a ? (v - a) / (b - a) : 0; return `<td class="h" style="background:rgba(${c.heat},${(.06 + t * .55).toFixed(2)})">${s}</td>`; }
+    return `<td class="${c.l ? "l" : ""}${c.wrap ? " wrap" : ""}">${s ?? "–"}</td>`; };
+  const box = $(id);
+  box.innerHTML = `<table class="t${o.heat ? " heat" : ""}"><thead><tr>${cols.map((c, j) => `<th data-j="${j}" class="${c.l ? "l " : ""}${st.sort === j ? "s" + (st.asc ? " asc" : "") : ""}">${c.h}</th>`).join("")}</tr></thead><tbody>
+    ${o.total ? `<tr class="tot">${cols.map((c, j) => { const v = c.v(o.total); return `<td class="${c.l ? "l" : ""}">${c.f ? c.f(v, o.total) : v ?? ""}</td>`; }).join("")}</tr>` : ""}
+    ${shown.map(r => `<tr>${cols.map((c, j) => cell(c, r, j)).join("")}</tr>`).join("")}</tbody></table>` +
+    (rs.length > shown.length ? `<button class="more">더 보기 (${f0(rs.length - shown.length)}개 남음)</button>` : "");
+  box.querySelectorAll("th").forEach(th => th.onclick = () => { const j = +th.dataset.j; if (st.sort === j) st.asc = !st.asc; else { st.sort = j; st.asc = !!cols[j].l; } table(id, cols, rows, o); });
+  const mb = box.querySelector(".more"); if (mb) mb.onclick = () => { st.limit += o.limit || 50; table(id, cols, rows, o); };
+}
+document.querySelectorAll("[data-csv]").forEach(b => b.onclick = () => {
+  const T = TABLES[b.dataset.csv]; if (!T) return;
+  const esc = s => { s = String(s ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const raw = v => typeof v === "number" ? (isFinite(v) ? +v.toFixed(4) : "") : v;
+  const lines_ = [T.cols.map(c => esc(c.h)), ...(T.total ? [T.total] : []).concat(T.rows).map(r => T.cols.map(c => esc(raw(c.v(r)))))].map(r => r.join(","));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines_.join("\n")], {type: "text/csv"}));
+  a.download = `theclass202_${T.name}.csv`; a.click(); URL.revokeObjectURL(a.href);
+});
+function kpis(id, items) {
+  $(id).innerHTML = items.map(k => {
+    let d = k.d || ""; if (k.cur != null && k.prev != null && isFinite(k.prev) && isFinite(k.cur)) {
+      const diff = k.rate ? k.cur - k.prev : (k.cur / k.prev - 1) * 100; const good = k.lowGood ? diff < 0 : diff > 0;
+      d = `<span class="${Math.abs(diff) < .05 ? "" : good ? "up" : "dn"}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)}${k.rate ? "%p" : "%"}</span> 직전 같은 기간 대비`; }
+    else if (k.cur != null && !k.d) d = "직전 기간 데이터 없음";
+    return `<div class="card kpi"><div class="k">${k.k}</div><div class="v">${k.v}${k.u ? `<small>${k.u}</small>` : ""}</div><div class="d">${d}</div></div>`; }).join("");
+}
+const NA = (id, list) => { $(id).style.display = list.length ? "" : "none"; $(id).textContent = list.length ? `이 탭의 데이터에는 ${list.join("·")} 필터가 적용되지 않습니다` : ""; };
+const activeOff = names => names.filter(([k]) => F[k] >= 0).map(([, l]) => l);
+
+/* ================= 탭 1: 주문·매출 ================= */
+const OVM = [
+  {l: "주문 수", f: m => m.n, fmt: v => f0(v) + "건", tick: f0},
+  {l: "결제액", f: m => m.paid, fmt: won, tick: won},
+  {l: "수수료 매출", f: m => m.fee, fmt: won, tick: won},
+  {l: "공헌이익", f: m => m.cm, fmt: won, tick: won},
+  {l: "쿠폰 할인액", f: m => m.cpn, fmt: won, tick: won},
+  {l: "객단가", f: m => m.aov, fmt: v => f0(v) + "원", tick: won},
+  {l: "신규 고객 주문", f: m => m.nw, fmt: v => f0(v) + "건", tick: f0},
+  {l: "취소·노쇼율", f: m => m.cnr, fmt: pc, tick: v => v.toFixed(0) + "%"},
+  {l: "평균 평점", f: m => m.rt, fmt: v => f1(v) || "–", tick: v => v.toFixed(1), max: 5},
+];
+opts("ov-metric", OVM.map(m => m.l), null); $("ov-metric").onchange = () => drawOv();
+opts("ov-dim", ODIM.map(d => d.label), null); $("ov-dim").onchange = () => drawOv(true);
+function drawOv(resetSort) {
+  const cur = mO(aggO(okO, () => 0, 1, true)[0]); const pr = prevRange();
+  const prev = pr ? mO(aggO(i => inM(O.m[i], ...pr) && okSeg(i), () => 0, 1, true)[0]) : {};
+  kpis("k-ov", [
+    {k: "주문", v: f0(cur.n), u: "건", cur: cur.n, prev: prev.n},
+    {k: "결제액", v: won(cur.paid), u: "원", cur: cur.paid, prev: prev.paid},
+    {k: "수수료 매출", v: won(cur.fee), u: "원", cur: cur.fee, prev: prev.fee},
+    {k: "공헌이익", v: won(cur.cm), u: "원", cur: cur.cm, prev: prev.cm},
+    {k: "쿠폰 할인액", v: won(cur.cpn), u: "원", cur: cur.cpn, prev: prev.cpn, lowGood: true},
+    {k: "객단가", v: f0(cur.aov), u: "원", cur: cur.aov, prev: prev.aov},
+    {k: "구매 회원", v: f0(cur.mem), u: "명", cur: cur.mem, prev: prev.mem},
+    {k: "신규 고객 비중", v: pc(cur.nwr), cur: cur.nwr, prev: prev.nwr, rate: true},
+    {k: "취소·노쇼율", v: pc(cur.cnr), cur: cur.cnr, prev: prev.cnr, rate: true, lowGood: true},
+    {k: "평균 평점", v: f1(cur.rt), u: " / 5", cur: cur.rt, prev: prev.rt, rate: true}]);
+  const M = OVM[+$("ov-metric").value]; const T = aggO(okSeg, i => O.m[i], LASTO + 1).map(mO);
+  vbar("ov-trend", {labels: ML.slice(0, LASTO + 1), series: [{name: M.l, color: GRAD, values: T.map(M.f)}], hi: i => inM(i), fmt: M.fmt, tick: M.tick, max: M.max, tipLabel: i => MON[i]});
+  const D = ODIM[+$("ov-dim").value]; const A = aggO(okO, D.key, D.labels.length, true).map((a, i) => ({...mO(a), name: D.labels[i]})).filter(r => r.n > 0);
+  const tot = {...cur, name: "전체"};
+  table("ov-table", [
+    {h: D.label, v: r => r.name, l: 1},
+    {h: "주문", v: r => r.n, f: f0, bar: 1},
+    {h: "비중", v: r => r.n / cur.n * 100, f: v => pc(v)},
+    {h: "결제액", v: r => r.paid, f: won, bar: 1},
+    {h: "객단가", v: r => r.aov, f: f0},
+    {h: "수수료", v: r => r.fee, f: won},
+    {h: "쿠폰", v: r => r.cpn, f: won},
+    {h: "공헌이익", v: r => r.cm, f: won, bar: 1, color: C[2]},
+    {h: "이익률", v: r => r.cmr, f: v => pc(v)},
+    {h: "쿠폰 사용률", v: r => r.cur, f: v => pc(v)},
+    {h: "신규 비중", v: r => r.nwr, f: v => pc(v)},
+    {h: "구매 회원", v: r => r.mem, f: f0},
+    {h: "취소율", v: r => r.cr, f: v => pc(v), bar: 1, color: C[1]},
+    {h: "노쇼율", v: r => r.nr, f: v => pc(v), bar: 1, color: C[1]},
+    {h: "평점", v: r => r.rt, f: v => f1(v)},
+  ], A, {sort: D.ord ? null : 1, resetSort, total: tot, name: "segment_" + D.label});
+}
+
+/* ================= 탭 2: 취소·노쇼 ================= */
+opts("cx-dim", ODIM.map(d => d.label), null); $("cx-dim").onchange = () => drawCx(true);
+function drawCx(resetSort) {
+  const cur = mO(aggO(okO, () => 0, 1)[0]); const pr = prevRange();
+  const prev = pr ? mO(aggO(i => inM(O.m[i], ...pr) && okSeg(i), () => 0, 1)[0]) : {};
+  const lostFee = (() => { let s = 0; for (let i = 0; i < NO; i++) if (O.st[i] === 2 && okO(i)) s += O.paid[i]; return s; })();
+  kpis("k-cx", [
+    {k: "취소", v: f0(cur.canc), u: "건", cur: cur.canc, prev: prev.canc, lowGood: true},
+    {k: "취소율", v: pc(cur.cr), cur: cur.cr, prev: prev.cr, rate: true, lowGood: true},
+    {k: "노쇼", v: f0(cur.ns), u: "건", cur: cur.ns, prev: prev.ns, lowGood: true},
+    {k: "노쇼율", v: pc(cur.nr), cur: cur.nr, prev: prev.nr, rate: true, lowGood: true},
+    {k: "취소된 주문의 결제액", v: won(lostFee), u: "원", d: "환불된 금액"}]);
+  const T = aggO(okSeg, i => O.m[i], LASTO + 1).map(mO);
+  vbar("cx-trend", {labels: ML.slice(0, LASTO + 1), stacked: true, series: [{name: "취소율", color: C[1], values: T.map(m => m.cr)}, {name: "노쇼율", color: C[3], values: T.map(m => m.nr)}],
+    hi: i => inM(i), fmt: v => pc(v), tick: v => v.toFixed(0) + "%", tipLabel: i => MON[i], tipExtra: i => `<br>합계 ${pc(T[i].cnr)}`});
+  hbar("cx-reason", DM.reason.map((r, i) => ({k: r, v: cur.rsn[i]})).sort((a, b) => b.v - a.v), {fmt: v => `${f0(v)}건 (${pc(v / cur.canc * 100, 0)})`, lw: 80});
+  const D = ODIM[+$("cx-dim").value]; const A = aggO(okO, D.key, D.labels.length).map((a, i) => ({...mO(a), name: D.labels[i]})).filter(r => r.n > 0);
+  const H = "255,122,89";
+  table("cx-table", [
+    {h: D.label, v: r => r.name, l: 1},
+    {h: "주문", v: r => r.n, f: f0},
+    {h: "취소율", v: r => r.cr, f: v => pc(v), heat: H},
+    {h: "노쇼율", v: r => r.nr, f: v => pc(v), heat: H},
+    ...DM.reason.map((rn, k) => ({h: rn, v: r => r.rsn[k] / r.base * 100, f: v => pc(v, 2), heat: H})),
+  ], A, {sort: D.ord ? null : 2, resetSort, heat: 1, total: {...cur, name: "전체"}, name: "cancel_" + D.label});
+}
+
+/* ================= 탭 3: 회차·공급 ================= */
+const HM = [
+  {l: "폐강률", f: m => m.clr, fmt: v => pc(v, 0)}, {l: "좌석 채움률", f: m => m.fill, fmt: v => pc(v, 0)},
+  {l: "만석 비율", f: m => m.full, fmt: v => pc(v, 0)}, {l: "예약 0명 비율", f: m => m.zero, fmt: v => pc(v, 0)},
+  {l: "대기 신청", f: m => m.wl, fmt: f0}, {l: "회차 수", f: m => m.n, fmt: f0}];
+opts("ss-heat-m", HM.map(h => h.l), null); $("ss-heat-m").onchange = () => drawSs();
+opts("ss-dim", SDIM.map(d => d.label), null); $("ss-dim").onchange = () => drawSs(true);
+function drawSs(resetSort) {
+  NA("na-ss", activeOff([["ch", "유입채널"], ["dev", "기기"], ["ct", "고객"]]));
+  const cur = mS(aggS(okS, () => 0, 1)[0]); const pr = prevRange();
+  const prev = pr ? mS(aggS(i => inM(S.m[i], ...pr) && okSsSeg(i), () => 0, 1)[0]) : {};
+  kpis("k-ss", [
+    {k: "열린 회차", v: f0(cur.all), u: "개", d: `모집중 ${f0(cur.open)}개 포함`},
+    {k: "폐강률", v: pc(cur.clr), cur: cur.clr, prev: prev.clr, rate: true, lowGood: true},
+    {k: "좌석 채움률", v: pc(cur.fill), cur: cur.fill, prev: prev.fill, rate: true},
+    {k: "만석 비율", v: pc(cur.full), cur: cur.full, prev: prev.full, rate: true},
+    {k: "예약 0명 회차", v: pc(cur.zero), cur: cur.zero, prev: prev.zero, rate: true, lowGood: true},
+    {k: "대기 신청", v: f0(cur.wl), u: "명", cur: cur.wl, prev: prev.wl}]);
+  const hm = HM[+$("ss-heat-m").value];
+  const G = aggS(okS, i => S.wd[i] * 5 + S.sl[i], 35).map(mS);
+  const vals = G.filter(g => g.n > 0).map(hm.f), lo = Math.min(...vals), hi = Math.max(...vals);
+  $("ss-heat").innerHTML = `<table class="t heat"><thead><tr><th class="l">요일</th>${DM.slot.map(s => `<th>${s}</th>`).join("")}<th>합계·평균</th></tr></thead><tbody>` +
+    DM.weekday.map((w, d) => { const row = mS(aggS(i => okS(i) && S.wd[i] === d, () => 0, 1)[0]);
+      return `<tr><td class="l">${w}요일</td>${DM.slot.map((s, k) => { const g = G[d * 5 + k]; if (!g.n) return `<td style="color:#4A5670">–</td>`;
+        const v = hm.f(g), t = hi > lo ? (v - lo) / (hi - lo) : 0; return `<td class="h" title="회차 ${f0(g.n)}개" style="background:rgba(34,207,224,${(.06 + t * .5).toFixed(2)})">${hm.fmt(v)}<br><span style="font-size:10.5px;color:var(--soft)">${f0(g.n)}개</span></td>`; }).join("")}<td><b>${hm.fmt(hm.f(row))}</b></td></tr>`; }).join("") + `</tbody></table>`;
+  const T = aggS(okSsSeg, i => S.m[i], 24).map(mS);
+  vbar("ss-trend", {labels: ML, stacked: true, hi: i => inM(i), tipLabel: i => MON[i], fmt: f0,
+    series: [{name: "진행완료", color: C[0], values: T.map(t => t.done)}, {name: "폐강·인원미달", color: C[1], values: T.map(t => t.cmin)}, {name: "폐강·호스트사정", color: C[3], values: T.map(t => t.chost)}, {name: "모집중", color: MUTE, values: T.map(t => t.open)}]});
+  const D = SDIM[+$("ss-dim").value]; const A = aggS(okS, D.key, D.labels.length).map((a, i) => ({...mS(a), name: D.labels[i]})).filter(r => r.n > 0);
+  table("ss-table", [
+    {h: D.label, v: r => r.name, l: 1},
+    {h: "회차", v: r => r.n, f: f0, bar: 1},
+    {h: "진행완료", v: r => r.done, f: f0},
+    {h: "폐강", v: r => r.closed, f: f0},
+    {h: "폐강률", v: r => r.clr, f: v => pc(v), bar: 1, color: C[1]},
+    {h: "좌석 채움률", v: r => r.fill, f: v => pc(v), bar: 1},
+    {h: "만석 비율", v: r => r.full, f: v => pc(v)},
+    {h: "예약 0명", v: r => r.zero, f: v => pc(v)},
+    {h: "회차당 예약", v: r => r.avgbk, f: v => f1(v) + "명"},
+    {h: "대기 신청", v: r => r.wl, f: f0, bar: 1, color: C[2]},
+    {h: "회차당 대기", v: r => r.wlp, f: v => v.toFixed(2)},
+  ], A, {sort: D.ord ? null : 1, resetSort, total: {...cur, name: "전체"}, name: "sessions_" + D.label});
+}
+
+/* ================= 탭 4: 유입·마케팅 ================= */
+const STEPS = [{l: "방문 → 주문", a: 3, b: 6}, {l: "방문 → 상세 조회", a: 3, b: 4}, {l: "상세 조회 → 결제 시작", a: 4, b: 5}, {l: "결제 시작 → 주문", a: 5, b: 6}];
+opts("fn-step", STEPS.map(s => s.l), null); $("fn-step").onchange = () => drawFn();
+const okFseg = r => (F.ch < 0 || r[1] === F.ch) && (F.dev < 0 || r[2] === F.dev);
+function drawFn() {
+  NA("na-fn", activeOff([["cat", "카테고리"], ["reg", "지역"], ["ct", "고객"], ["wd", "수업 요일"]]));
+  const fr = R.funnel.filter(r => inM(r[0]) && okFseg(r)); const s = [3, 4, 5, 6].map(k => fr.reduce((a, r) => a + r[k], 0));
+  const names = ["방문", "상세 조회", "결제 시작", "주문 완료"];
+  $("fn-funnel").innerHTML = names.map((n, k) => `<div class="fs"><div class="k">${n}</div><div class="v">${f0(s[k])}</div><div class="bar" style="width:${(s[k] / s[0] * 100).toFixed(1)}%;min-width:3px"></div>
+    <div class="r">${k ? `이전 단계의 <b>${pc(s[k] / s[k - 1] * 100)}</b> · 방문의 <b>${pc(s[k] / s[0] * 100, 2)}</b>` : "&nbsp;"}</div></div>`).join("");
+  const st = STEPS[+$("fn-step").value]; const devs = F.dev >= 0 ? [F.dev] : [0, 1, 2];
+  const byMD = (m, d) => { let a = 0, b = 0; for (const r of R.funnel) if (r[0] === m && r[2] === d && (F.ch < 0 || r[1] === F.ch)) { a += r[st.a]; b += r[st.b]; } return a ? b / a * 100 : null; };
+  lines("fn-line", {labels: ML.slice(0, LASTO + 1), series: devs.map(d => ({name: DM.device[d] === "Web" ? "웹" : DM.device[d], color: C[d], values: ML.slice(0, LASTO + 1).map((_, m) => byMD(m, d))})),
+    fmt: v => v == null ? "–" : pc(v, v < 10 ? 2 : 1), hi: i => inM(i), tipLabel: i => MON[i]});
+  const chs = F.ch >= 0 ? [F.ch] : DM.channel.map((_, i) => i).filter(i => R.marketing.some(r => r[1] === i));
+  vbar("fn-cost", {labels: ML.slice(0, LASTO + 1), stacked: true, hi: i => inM(i), tipLabel: i => MON[i], fmt: v => f0(v) + "백만", tick: f0,
+    series: chs.map(c => ({name: DM.channel[c], color: C[c % 6], values: ML.slice(0, LASTO + 1).map((_, m) => R.marketing.reduce((a, r) => a + (r[0] === m && r[1] === c ? r[6] : 0), 0) / 1e6)}))});
+  // 채널 성과
+  const oc = aggO(i => inM(O.m[i]) && (F.ch < 0 || O.ch[i] === F.ch), i => O.ch[i], DM.channel.length).map(mO);
+  const rows = DM.channel.map((c, i) => { const mk = R.marketing.filter(r => inM(r[0]) && r[1] === i); const cost = mk.reduce((a, r) => a + r[6], 0);
+    const fu = R.funnel.filter(r => inM(r[0]) && r[1] === i && (F.dev < 0 || r[2] === F.dev)); const v = fu.reduce((a, r) => a + r[3], 0), od = fu.reduce((a, r) => a + r[6], 0);
+    return {name: c, cost, nw: oc[i].nw, cac: cost && oc[i].nw ? cost / oc[i].nw : NaN, n: oc[i].n, paid: oc[i].paid, cm: oc[i].cm, roi: cost ? oc[i].cm / cost : NaN, cr: oc[i].cnr, visits: v, conv: v ? od / v * 100 : NaN}; })
+    .filter((r, i) => F.ch < 0 || i === F.ch);
+  table("fn-ch", [
+    {h: "유입채널", v: r => r.name, l: 1}, {h: "마케팅비", v: r => r.cost, f: v => v ? won(v) : "–", bar: 1, color: C[1]},
+    {h: "방문", v: r => r.visits, f: f0}, {h: "방문→주문", v: r => r.conv, f: v => pc(v, 2)},
+    {h: "주문", v: r => r.n, f: f0, bar: 1}, {h: "신규 고객", v: r => r.nw, f: f0}, {h: "CAC", v: r => r.cac, f: v => isFinite(v) ? f0(v) + "원" : "–"},
+    {h: "결제액", v: r => r.paid, f: won}, {h: "공헌이익", v: r => r.cm, f: won}, {h: "공헌이익 ÷ 마케팅비", v: r => r.roi, f: v => isFinite(v) ? v.toFixed(2) + "배" : "–"}, {h: "취소·노쇼율", v: r => r.cr, f: v => pc(v)},
+  ], rows, {sort: 1, name: "channels"});
+  // 채널 × 기기
+  const cd = []; for (let c = 0; c < DM.channel.length; c++) for (let d = 0; d < 3; d++) { if (!okFseg([0, c, d])) continue;
+    const fu = R.funnel.filter(r => inM(r[0]) && r[1] === c && r[2] === d); const t = [3, 4, 5, 6].map(k => fu.reduce((a, r) => a + r[k], 0));
+    cd.push({name: DM.channel[c], dev: DM.device[d] === "Web" ? "웹" : DM.device[d], v: t[0], dv: t[1], s: t[2], o: t[3]}); }
+  table("fn-cd", [{h: "채널", v: r => r.name, l: 1}, {h: "기기", v: r => r.dev, l: 1}, {h: "방문", v: r => r.v, f: f0}, {h: "상세 조회율", v: r => r.dv / r.v * 100, f: v => pc(v), heat: "34,207,224"},
+    {h: "결제 시작률", v: r => r.s / r.dv * 100, f: v => pc(v), heat: "34,207,224"}, {h: "결제 완료율", v: r => r.o / r.s * 100, f: v => pc(v), heat: "34,207,224"}, {h: "방문→주문", v: r => r.o / r.v * 100, f: v => pc(v, 2), heat: "34,207,224"}], cd, {name: "funnel_channel_device", heat: 1});
+  const cm = {}; R.marketing.filter(r => inM(r[0]) && (F.ch < 0 || r[1] === F.ch)).forEach(r => { const k = r[2]; cm[k] = cm[k] || {name: k, ch: DM.channel[r[1]], type: r[3], imp: 0, clk: 0, cost: 0}; cm[k].imp += r[4]; cm[k].clk += r[5]; cm[k].cost += r[6]; });
+  table("fn-camp", [{h: "캠페인", v: r => r.name, l: 1}, {h: "채널", v: r => r.ch, l: 1}, {h: "유형", v: r => r.type, l: 1}, {h: "노출", v: r => r.imp, f: f0}, {h: "클릭", v: r => r.clk, f: f0},
+    {h: "CTR", v: r => r.imp ? r.clk / r.imp * 100 : NaN, f: v => pc(v, 2)}, {h: "비용", v: r => r.cost, f: won, bar: 1, color: C[1]}, {h: "CPC", v: r => r.clk ? r.cost / r.clk : NaN, f: v => isFinite(v) ? f0(v) + "원" : "–"}], Object.values(cm), {sort: 6, name: "campaigns"});
+}
+
+/* ================= 탭 5: 클래스·호스트 ================= */
+let clMode = "class";
+document.querySelectorAll("#cl-mode button").forEach(b => b.onclick = () => { clMode = b.dataset.v; document.querySelectorAll("#cl-mode button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawCl(true); });
+$("cl-q").oninput = () => drawCl();
+function drawCl(resetSort) {
+  const byHost = clMode === "host", K = byHost ? HOSTS.length : CL.id.length, kO = byHost ? i => hostOf[O.cls[i]] : i => O.cls[i], kS = byHost ? i => hostOf[S.cls[i]] : i => S.cls[i];
+  const A = aggO(okO, kO, K).map(mO), B = aggS(okS, kS, K).map(mS); const q = $("cl-q").value.trim().toLowerCase();
+  let rows;
+  if (!byHost) rows = CL.id.map((id, i) => ({id, name: CL.name[i], cat: DM.category[CL.cat[i]], reg: DM.region[CL.reg[i]], ht: DM.htype[CL.ht[i]], host: CL.host[i], price: CL.price[i], resp: CL.resp[i], o: A[i], s: B[i]}))
+    .filter((r, i) => (F.cat < 0 || CL.cat[i] === F.cat) && (F.reg < 0 || CL.reg[i] === F.reg));
+  else rows = HOSTS.map((h, k) => { const cs = CL.id.map((_, i) => i).filter(i => hostOf[i] === k && (F.cat < 0 || CL.cat[i] === F.cat) && (F.reg < 0 || CL.reg[i] === F.reg));
+    return cs.length ? {id: h, name: h, nc: cs.length, cat: [...new Set(cs.map(i => DM.category[CL.cat[i]]))].join(", "), reg: [...new Set(cs.map(i => DM.region[CL.reg[i]]))].join(", "), ht: DM.htype[CL.ht[cs[0]]], resp: cs.reduce((a, i) => a + CL.resp[i], 0) / cs.length, o: A[k], s: B[k]} : null; }).filter(Boolean);
+  if (q) rows = rows.filter(r => (r.name + " " + r.id + " " + (r.host || "")).toLowerCase().includes(q));
+  $("cl-title").textContent = (byHost ? "호스트 " : "클래스 ") + f0(rows.length) + "개";
+  const common = [
+    {h: "주문", v: r => r.o.n, f: f0, bar: 1}, {h: "결제액", v: r => r.o.paid, f: won}, {h: "공헌이익", v: r => r.o.cm, f: won},
+    {h: "취소율", v: r => r.o.cr, f: v => pc(v), bar: 1, color: C[1]}, {h: "노쇼율", v: r => r.o.nr, f: v => pc(v)}, {h: "평점", v: r => r.o.rt, f: v => f1(v)},
+    {h: "회차", v: r => r.s.n, f: f0}, {h: "폐강률", v: r => r.s.clr, f: v => pc(v), bar: 1, color: C[1]}, {h: "좌석 채움률", v: r => r.s.fill, f: v => pc(v)},
+    {h: "대기 신청", v: r => r.s.wl, f: f0, bar: 1, color: C[2]}, {h: "응답 시간", v: r => r.resp, f: v => f1(v) + "시간"}];
+  const cols = byHost ? [{h: "호스트", v: r => r.name, l: 1}, {h: "유형", v: r => r.ht, l: 1}, {h: "클래스 수", v: r => r.nc, f: f0}, {h: "카테고리", v: r => r.cat, l: 1}, ...common]
+    : [{h: "클래스", v: r => r.name, l: 1}, {h: "카테고리", v: r => r.cat, l: 1, f: v => `<span class="pill">${v}</span>`}, {h: "지역", v: r => r.reg, l: 1}, {h: "호스트", v: r => r.host, l: 1}, {h: "유형", v: r => r.ht, l: 1}, {h: "1인 가격", v: r => r.price, f: f0}, ...common];
+  table("cl-table", cols, rows, {sort: byHost ? 4 : 6, resetSort, limit: 50, name: byHost ? "hosts" : "classes"});
+}
+
+/* ================= 탭 6: VoC ================= */
+const V = R.voc; // [id, src, date, m, cat, reg, ch, dev, rating, itype, res, resp, class_id, content]
+let vSrc = -1;
+const okV = r => inM(r[3]) && (F.cat < 0 || r[4] === F.cat) && (F.reg < 0 || r[5] === F.reg) && (F.ch < 0 || r[6] === F.ch) && (F.dev < 0 || r[7] === F.dev);
+const VT = [...new Set(V.map(r => r[9]).filter(Boolean))];
+$("vc-type-f").innerHTML = `<option value="">유형 전체</option>` + VT.map(t => `<option>${t}</option>`).join("");
+$("vc-type-f").onchange = () => drawVc(); $("vc-q").oninput = () => drawVc();
+function drawVc() {
+  NA("na-vc", activeOff([["ct", "고객"], ["wd", "수업 요일"]]));
+  const vs = V.filter(okV); const cnt = DM.vsrc.map((_, k) => vs.filter(r => r[1] === k).length);
+  const rv = vs.filter(r => r[1] === 0 && r[8] != null), cs = vs.filter(r => r[1] === 1), res = cs.filter(r => r[10]);
+  kpis("k-vc", [{k: "VoC 전체", v: f0(vs.length), u: "건", d: DM.vsrc.map((s, k) => `${s} ${f0(cnt[k])}`).slice(0, 2).join(" · ")},
+    {k: "취소 설문·호스트 피드백", v: f0(cnt[2] + cnt[3]), u: "건", d: `취소설문 ${f0(cnt[2])} · 호스트 ${f0(cnt[3])}`},
+    {k: "리뷰 평균 평점", v: f1(rv.reduce((a, r) => a + r[8], 0) / rv.length), u: " / 5", d: `리뷰 ${f0(rv.length)}건`},
+    {k: "CS 해결률", v: pc(res.filter(r => r[10] === "해결").length / res.length * 100), d: `미해결 ${f0(res.filter(r => r[10] === "미해결").length)}건`},
+    {k: "CS 첫 응답 평균", v: f1(cs.filter(r => r[11] != null).reduce((a, r) => a + r[11], 0) / cs.filter(r => r[11] != null).length), u: "시간", d: "문의 접수 → 첫 답변"}]);
+  const T = DM.vsrc.map(() => new Array(LASTO + 1).fill(0)); V.forEach(r => { if (r[3] <= LASTO && (F.cat < 0 || r[4] === F.cat) && (F.reg < 0 || r[5] === F.reg) && (F.ch < 0 || r[6] === F.ch) && (F.dev < 0 || r[7] === F.dev)) T[r[1]][r[3]]++; });
+  vbar("vc-trend", {labels: ML.slice(0, LASTO + 1), stacked: true, hi: i => inM(i), tipLabel: i => MON[i], fmt: v => f0(v) + "건", tick: f0, series: DM.vsrc.map((s, k) => ({name: s, color: C[k], values: T[k]}))});
+  const tc = {}; vs.forEach(r => { if (r[9]) { const k = r[9] + "|" + r[1]; tc[k] = (tc[k] || 0) + 1; } });
+  hbar("vc-type", Object.entries(tc).map(([k, v]) => { const [t, s] = k.split("|"); return {k: t + (s === "2" ? " (설문)" : ""), v, c: C[+s]}; }).sort((a, b) => b.v - a.v), {fmt: v => f0(v) + "건", lw: 150});
+  $("vc-src").innerHTML = ["전체", ...DM.vsrc].map((s, k) => `<button class="chip" aria-pressed="${k - 1 === vSrc}" data-k="${k - 1}">${s}</button>`).join("");
+  $("vc-src").querySelectorAll(".chip").forEach(b => b.onclick = () => { vSrc = +b.dataset.k; drawVc(); });
+  const tf = $("vc-type-f").value, q = $("vc-q").value.trim();
+  const rows = vs.filter(r => (vSrc < 0 || r[1] === vSrc) && (!tf || r[9] === tf) && (!q || r[13].includes(q)));
+  $("vc-cnt").textContent = `${f0(rows.length)}건 · 최신순`;
+  const cname = Object.fromEntries(CL.id.map((id, i) => [id, CL.name[i]]));
+  table("vc-table", [{h: "작성일", v: r => r[2], l: 1}, {h: "출처", v: r => DM.vsrc[r[1]], l: 1, f: v => `<span class="pill">${v}</span>`}, {h: "유형", v: r => r[9] || "", l: 1},
+    {h: "클래스", v: r => cname[r[12]] || r[12], l: 1}, {h: "평점", v: r => r[8] ?? NaN, f: v => isFinite(v) ? v.toFixed(1) : ""}, {h: "처리", v: r => r[10] || "", l: 1, f: v => v === "해결" ? `<span class="badge ok">해결</span>` : v === "미해결" ? `<span class="badge no">미해결</span>` : ""},
+    {h: "내용", v: r => r[13], l: 1, wrap: 1}], rows, {sort: 0, limit: 30, name: "voc"});
+  TABLES["vc-table"].asc = false;
+}
+
+/* ================= 차트 만들기 ================= */
+const BASE = Date.UTC(2025, 0, 1), NDAY = 730;
+const pad2 = n => String(n).padStart(2, "0");
+const dstr = d => { const t = new Date(BASE + d * 864e5); return `${String(t.getUTCFullYear()).slice(2)}.${pad2(t.getUTCMonth() + 1)}.${pad2(t.getUTCDate())}`; };
+const DAYMON = Int8Array.from({length: NDAY}, (_, d) => { const t = new Date(BASE + d * 864e5); return (t.getUTCFullYear() - 2025) * 12 + t.getUTCMonth(); });
+const monStart = m => Math.round((Date.UTC(2025 + Math.floor(m / 12), m % 12, 1) - BASE) / 864e5);
+const O_cm = O.cd.map(d => DAYMON[Math.min(d, NDAY - 1)]);
+const TIME = {
+  day: {l: "일별", b: d => d, lab: b => dstr(b)},
+  week: {l: "주별", b: d => Math.floor((d + 2) / 7), lab: b => dstr(b * 7 - 2) + " 주"},
+  month: {l: "월별", b: d => DAYMON[d], lab: b => MON[b].replace("-", ".")},
+  quarter: {l: "분기별", b: d => Math.floor(DAYMON[d] / 3), lab: b => `${2025 + Math.floor(b / 4)}년 ${b % 4 + 1}분기`},
+};
+const EXOD = ODIM.filter(d => d.k !== "m").concat([
+  {label: "주문 상태", labels: DM.ostatus, key: i => O.st[i]},
+  {label: "취소 사유", labels: DM.reason, key: i => O.rs[i]},
+]);
+const EXSD = SDIM.filter(d => d.label !== "수업 월").concat([{label: "회차 상태", labels: DM.sstatus, key: i => S.st[i]}]);
+const cnt = u => v => f0(v) + u;
+const rate = {fmt: v => pc(v), tick: v => v.toFixed(0) + "%"};
+const EXO = [
+  {l: "주문 수", f: m => m.n, add: 1, fmt: cnt("건"), tick: f0},
+  {l: "결제액", f: m => m.paid, add: 1, fmt: won, tick: won},
+  {l: "수수료 매출", f: m => m.fee, add: 1, fmt: won, tick: won},
+  {l: "공헌이익", f: m => m.cm, add: 1, fmt: won, tick: won},
+  {l: "쿠폰 할인액", f: m => m.cpn, add: 1, fmt: won, tick: won},
+  {l: "취소 건수", f: m => m.canc, add: 1, fmt: cnt("건"), tick: f0},
+  {l: "노쇼 건수", f: m => m.ns, add: 1, fmt: cnt("건"), tick: f0},
+  {l: "신규 고객 주문", f: m => m.nw, add: 1, fmt: cnt("건"), tick: f0},
+  {l: "취소율", f: m => m.cr, ...rate},
+  {l: "노쇼율", f: m => m.nr, ...rate},
+  {l: "취소·노쇼율", f: m => m.cnr, ...rate},
+  {l: "객단가", f: m => m.aov, fmt: cnt("원"), tick: won},
+  {l: "평균 평점", f: m => m.rt, fmt: v => f1(v), tick: v => v.toFixed(1), max: 5},
+];
+const EXS = [
+  {l: "개설 회차 수", f: m => m.all, add: 1, fmt: cnt("개"), tick: f0},
+  {l: "진행완료 회차", f: m => m.done, add: 1, fmt: cnt("개"), tick: f0},
+  {l: "폐강 회차", f: m => m.closed, add: 1, fmt: cnt("개"), tick: f0},
+  {l: "모집중 회차", f: m => m.open, add: 1, fmt: cnt("개"), tick: f0},
+  {l: "폐강률", f: m => m.clr, ...rate},
+  {l: "좌석 채움률", f: m => m.fill, ...rate},
+  {l: "만석 비율", f: m => m.full, ...rate},
+  {l: "예약 0명 비율", f: m => m.zero, ...rate},
+  {l: "예약 인원", f: m => m.bk, add: 1, fmt: cnt("명"), tick: f0},
+  {l: "대기 신청", f: m => m.wl, add: 1, fmt: cnt("명"), tick: f0},
+];
+const EX = {src: "o", mi: 0, x: "t:month", basis: "o", s: "", type: "bar"};
+const exDims = () => EX.src === "o" ? EXOD : EXSD;
+const exMetrics = () => EX.src === "o" ? EXO : EXS;
+function exCtl() {
+  const D = exDims(), M = exMetrics();
+  $("ex-metric").innerHTML = M.map((m, i) => `<option value="${i}">${m.l}</option>`).join("");
+  $("ex-x").innerHTML = `<optgroup label="기간">${Object.entries(TIME).map(([k, t]) => `<option value="t:${k}">${t.l}</option>`).join("")}</optgroup>` +
+    `<optgroup label="항목">${D.map((d, i) => `<option value="d:${i}">${d.label}</option>`).join("")}</optgroup>`;
+  $("ex-s").innerHTML = `<option value="">나누지 않음</option>` + D.map((d, i) => d.labels.length <= 8 ? `<option value="d:${i}">${d.label}별</option>` : "").join("");
+  $("ex-metric").value = EX.mi; $("ex-x").value = EX.x; $("ex-s").value = EX.s; $("ex-basis").value = EX.basis;
+  for (const g of ["src", "type"]) document.querySelectorAll(`#ex-${g} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === EX[g]));
+}
+for (const g of ["src", "type"]) document.querySelectorAll(`#ex-${g} button`).forEach(b => b.onclick = () => {
+  if (g === "src" && EX.src !== b.dataset.v) { EX.mi = 0; EX.s = ""; if (EX.x.startsWith("d:")) EX.x = "t:month"; }
+  EX[g] = b.dataset.v; exCtl(); render(true); });
+$("ex-metric").onchange = e => { EX.mi = +e.target.value; render(true); };
+$("ex-x").onchange = e => { EX.x = e.target.value; render(true); };
+$("ex-s").onchange = e => { EX.s = e.target.value; render(true); };
+$("ex-basis").onchange = e => { EX.basis = e.target.value; render(true); };
+const PRESETS = [
+  {l: "요일별 개설 회차 수", src: "s", m: "개설 회차 수", x: "요일", type: "bar"},
+  {l: "요일별 개설 회차 · 시간대별", src: "s", m: "개설 회차 수", x: "요일", s: "시간대", type: "stack"},
+  {l: "월별 개설 회차 · 카테고리별", src: "s", m: "개설 회차 수", x: "t:month", s: "카테고리", type: "stack"},
+  {l: "월별 폐강률 · 요일별", src: "s", m: "폐강률", x: "t:month", s: "요일", type: "line"},
+  {l: "월별 취소 건수 · 사유별", src: "o", m: "취소 건수", x: "t:month", s: "취소 사유", type: "stack"},
+  {l: "주별 취소 건수", src: "o", m: "취소 건수", x: "t:week", type: "bar"},
+  {l: "카테고리별 주문 수", src: "o", m: "주문 수", x: "카테고리", type: "bar"},
+  {l: "월별 결제액 · 카테고리별", src: "o", m: "결제액", x: "t:month", s: "카테고리", type: "stack"},
+  {l: "일별 주문 수", src: "o", m: "주문 수", x: "t:day", type: "line"},
+  {l: "분기별 취소율 · 기기별", src: "o", m: "취소율", x: "t:quarter", s: "기기", type: "bar"},
+  {l: "연령대별 주문 · 성별", src: "o", m: "주문 수", x: "연령대", s: "성별", type: "stack"},
+];
+$("ex-preset").innerHTML = PRESETS.map((p, i) => `<button class="chip" data-i="${i}">${p.l}</button>`).join("");
+$("ex-preset").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  const p = PRESETS[+b.dataset.i]; EX.src = p.src; const D = exDims(), M = exMetrics();
+  const dk = l => "d:" + D.findIndex(d => d.label === l);
+  EX.mi = M.findIndex(m => m.l === p.m); EX.x = p.x.startsWith("t:") ? p.x : dk(p.x); EX.s = p.s ? dk(p.s) : ""; EX.type = p.type; EX.basis = "o";
+  $("ex-preset").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+  exCtl(); render(true); });
+
+function drawEx(resetSort) {
+  const isO = EX.src === "o", D = exDims(), M = exMetrics()[EX.mi], isT = EX.x.startsWith("t:");
+  $("ex-basis-w").style.display = isO && isT ? "" : "none";
+  const dayOf = isO ? (EX.basis === "c" ? i => O.cd[i] : i => O.od[i]) : i => S.d[i];
+  const monOf = isO ? (EX.basis === "c" ? i => O_cm[i] : i => O.m[i]) : i => S.m[i];
+  const pred = isO ? i => inM(monOf(i)) && okSeg(i) : okS;
+  let nx, xKey, xLab, xTitle;
+  if (isT) { const T = TIME[EX.x.slice(2)], b0 = T.b(monStart(F.m0)), b1 = T.b(Math.min(monStart(F.m1 + 1) - 1, NDAY - 1));
+    nx = b1 - b0 + 1; xKey = i => T.b(Math.min(dayOf(i), NDAY - 1)) - b0; xLab = k => T.lab(k + b0); xTitle = T.l; }
+  else { const d = D[+EX.x.slice(2)]; nx = d.labels.length; xKey = d.key; xLab = k => d.labels[k]; xTitle = d.label + "별"; }
+  let ns = 1, sKey = () => 0, sLab = () => M.l, sTitle = "";
+  if (EX.s && EX.s !== EX.x) { const d = D[+EX.s.slice(2)]; ns = d.labels.length; sKey = d.key; sLab = k => d.labels[k]; sTitle = d.label + "별"; }
+  const key = i => { const x = xKey(i), s = sKey(i); return x < 0 || x >= nx || s < 0 ? -1 : x * ns + s; };
+  const A = isO ? aggO(pred, key, nx * ns) : aggS(pred, key, nx * ns), mf = isO ? mO : mS, has = a => isO ? a.n > 0 : a.all > 0;
+  const val = (x, s) => { const a = A[x * ns + s]; return has(a) ? M.f(mf(a)) : (M.add ? 0 : NaN); };
+  let xs = [...Array(nx).keys()]; if (!isT) xs = xs.filter(x => [...Array(ns).keys()].some(s => has(A[x * ns + s])));
+  const ss = [...Array(ns).keys()].filter(s => xs.some(x => has(A[x * ns + s])));
+  let note = "", folded = null;
+  let series = ss.map(s => ({name: sLab(s), color: ns > 1 ? C[s] : GRAD, values: xs.map(x => val(x, s))}));
+  if (ss.length > 7) { // 순서 고정 팔레트: 앞 6개 항목만 고유색, 나머지는 "기타"로 묶음
+    const rest = ss.filter(s => s >= 6); folded = rest;
+    series = series.filter((_, j) => ss[j] < 6).concat([{name: "기타 (" + rest.map(sLab).join(", ") + ")", short: "기타", color: C[6],
+      values: xs.map(x => { const acc = sumAcc(isO, rest.map(s => A[x * ns + s])); return has(acc) ? M.f(mf(acc)) : (M.add ? 0 : NaN); })}]);
+    note += " · 항목이 많아 7번째부터는 '기타'로 묶음";
+  }
+  const labels = xs.map(xLab);
+  let type = EX.type;
+  if (type === "stack" && !M.add) { type = "bar"; note = " · 비율 지표라 누적 대신 나란히 표시"; }
+  if (type === "stack" && ns === 1) type = "bar";
+  const filt = [["cat", "카테고리", DM.category], ["reg", "지역", DM.region], ["ch", "유입채널", DM.channel], ["dev", "기기", DM.device], ["ct", "고객", DM.ctype], ["wd", "수업 요일", DM.weekday.map(w => w + "요일").concat(["평일", "주말"])]]
+    .filter(([k]) => F[k] >= 0 && !(!isO && ["ch", "dev", "ct"].includes(k))).map(([k, l, L]) => `${l} ${L[F[k]]}`);
+  $("ex-title").textContent = `${xTitle} ${M.l}${sTitle ? " · " + sTitle : ""}`;
+  $("ex-sub").textContent = `${MON[F.m0].replace("-", ".")} ~ ${MON[F.m1].replace("-", ".")} · ${isO ? (EX.basis === "c" ? "수업일" : "주문일") : "수업일"} 기준` + (filt.length ? " · " + filt.join(", ") : " · 필터 없음") + note;
+  const H = 320;
+  if (!xs.length) { $("ex-chart").innerHTML = `<p class="note">조건에 맞는 데이터가 없습니다.</p>`; }
+  else if (type === "line") lines("ex-chart", {labels, series, fmt: M.fmt, h: H, max: M.max, tipLabel: i => labels[i]});
+  else vbar("ex-chart", {labels, series, stacked: type === "stack", fmt: M.fmt, tick: M.tick, max: M.max, h: H, values: series.length === 1 && xs.length <= 14, gap: xs.length > 60 ? .9 : .7,
+    tipExtra: type === "stack" ? i => `<br><b style="display:inline">합계 ${M.fmt(series.reduce((a, s) => a + (s.values[i] || 0), 0))}</b>` : null});
+  // 표
+  const T = isO ? aggO(pred, i => { const x = xKey(i), s = sKey(i); return x < 0 || x >= nx ? -1 : s; }, ns) : aggS(pred, i => { const x = xKey(i), s = sKey(i); return x < 0 || x >= nx ? -1 : s; }, ns);
+  const all = mf((isO ? aggO : aggS)(pred, i => { const x = xKey(i); return x < 0 || x >= nx || sKey(i) < 0 ? -1 : 0; }, 1)[0]);
+  const rows = xs.map((x, r) => ({name: labels[r], v: series.map(s => s.values[r]), t: M.add ? series.reduce((a, s) => a + s.values[r], 0) : M.f(mf(sumAcc(isO, ss.map(s => A[x * ns + s]))))}));
+  const total = {name: "전체", v: (folded ? ss.filter(s => s < 6) : ss).map(s => M.f(mf(T[s]))).concat(folded ? [M.f(mf(sumAcc(isO, folded.map(s => T[s]))))] : []), t: M.f(all)};
+  const cols = [{h: xTitle.replace(/별$/, "") || "구분", v: r => r.name, l: 1}, ...series.map((s, j) => ({h: ns > 1 ? (s.short || s.name) : M.l, v: r => r.v[j], f: M.fmt, bar: 1, color: s.color}))];
+  if (ns > 1) cols.push({h: "전체", v: r => r.t, f: M.fmt});
+  table("ex-table", cols, rows, {sort: null, resetSort, total, name: $("ex-title").textContent.replace(/\s/g, "_")});
+}
+/* 여러 집계를 하나로 합치기 (비율 지표의 행 합계용) */
+function sumAcc(isO, list) {
+  const z = {}; for (const a of list) for (const k in a) { if (k === "mem") continue; if (Array.isArray(a[k])) { z[k] = z[k] || a[k].map(() => 0); a[k].forEach((v, i) => z[k][i] += v); } else z[k] = (z[k] || 0) + a[k]; }
+  return z;
+}
+exCtl();
+
+/* ================= 탭 전환·그리기 ================= */
+let page = "ex";
+const DRAW = {ex: drawEx, ov: drawOv, cx: drawCx, ss: drawSs, fn: drawFn, cl: drawCl, vc: drawVc};
+const SCOPE = {
+  ex: () => EX.src === "o" ? `주문 <b>${f0(cntO())}</b>건 (주문일 기준)` : `회차 <b>${f0((() => { let n = 0; for (let i = 0; i < NS; i++) if (okS(i)) n++; return n; })())}</b>개`,
+  ov: () => `주문 <b>${f0(cntO())}</b>건`, cx: () => `주문 <b>${f0(cntO())}</b>건`, cl: () => `주문 <b>${f0(cntO())}</b>건`,
+  ss: () => { let n = 0; for (let i = 0; i < NS; i++) if (okS(i)) n++; return `회차 <b>${f0(n)}</b>개`; },
+  fn: () => `퍼널 <b>${f0(R.funnel.filter(r => inM(r[0]) && okFseg(r)).length)}</b>개 행(월×채널×기기)`,
+  vc: () => `VoC <b>${f0(V.filter(okV).length)}</b>건`};
+const cntO = () => { let n = 0; for (let i = 0; i < NO; i++) if (okO(i)) n++; return n; };
+function render(resetSort) {
+  syncFilterUI();
+  const dis = {ss: ["ch", "dev", "ct"], fn: ["cat", "reg", "ct", "wd"], vc: ["ct", "wd"], ex: EX.src === "s" ? ["ch", "dev", "ct"] : []}[page] || [];
+  for (const k of ["cat", "reg", "ch", "dev", "ct", "wd"]) $("f-" + k).disabled = dis.includes(k);
+  $("scope").innerHTML = `${MON[F.m0].replace("-", ".")} ~ ${MON[F.m1].replace("-", ".")} · ` + SCOPE[page]();
+  DRAW[page](resetSort);
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  page = t.dataset.p; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === page)); render(); });
+render();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => render(), 150); });
+</script>
+</body>
+</html>

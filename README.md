@@ -11,7 +11,7 @@
 | 5. 문제 1·2 심화 보고서 | 완료 | `더클래스202_문제1-2_보고서.pdf`, `report_p12/` |
 | 6. 데이터베이스 구축 (Supabase) | 완료 | `db/` |
 | 7. 운영 대시보드 디자인 시안 | 완료 | `web_design/` |
-| 8. 웹 서비스 개발·배포 (Vercel 또는 Cloudflare) | 예정 | |
+| 8. 웹 대시보드 배포 (Vercel) | 완료 | `web/` |
 
 ---
 
@@ -155,7 +155,26 @@ python web_design/inline.py
 
 ---
 
-## 5. 폴더 구조
+## 5. 웹 대시보드 (`web/`, Vercel 배포)
+
+시안 화면을 그대로 쓰되, 데이터를 페이지에 넣지 않고 로그인한 사람에게만 서버에서 내려줍니다.
+
+- `index.html`: `web_design/build_web.py`가 `template.html`로 만든 화면. 처음에 팀 비밀번호를 묻고, 로그인하면 데이터를 받아 대시보드를 시작합니다.
+- `api/data.py`: Vercel Python 함수. 비밀번호 확인 후 쿠키(7일)를 발급하고, Supabase에서 데이터 조각(meta·orders·sessions·voc)을 읽어 줍니다. 10분간 함수 안에 캐시합니다.
+- `vercel.json`: 서울 리전(icn1), 보안 헤더, 검색 노출 차단.
+
+**Vercel 환경변수** (대시보드 Settings → Environment Variables에 직접 입력, 저장소에는 넣지 않음)
+
+| 이름 | 값 |
+|---|---|
+| `DATABASE_URL` | Supabase Session pooler 주소 (`db/.env`와 같은 값) |
+| `DASHBOARD_PASSWORD` | 팀 공용 비밀번호 |
+
+**로컬 확인**: `DASHBOARD_PASSWORD=아무값 python web/dev_server.py` → http://localhost:8766
+
+**화면을 고쳤을 때**: `web_design/template.html` 수정 → `python web_design/build_web.py` → 커밋·푸시하면 Vercel이 자동 배포합니다.
+
+## 6. 폴더 구조
 
 ```
 theclass202/
@@ -167,11 +186,10 @@ theclass202/
 │   ├── schema.sql
 │   ├── load.py
 │   └── .env.example
-└── web_design/                                                    대시보드 시안·디자인 가이드
+├── web_design/                                                    대시보드 시안·디자인 가이드
+└── web/                                                           배포용 웹 (화면 + API)
 ```
 
-## 6. 다음 단계
+## 7. 다음 단계
 
-- 대시보드를 실제 웹으로 개발 (집계는 Supabase SQL이 담당, 화면은 결과만 받음)
-- Vercel 또는 Cloudflare에 배포
 - 차트 팔레트 색각 검증
