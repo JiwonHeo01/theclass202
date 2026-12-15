@@ -1,0 +1,71 @@
+{
+"rows": [
+{
+"month": "2026-01",
+"orders": 3908,
+"daily_avg": 126.1,
+"coupon_avg": 1075,
+"cm": 53378450,
+"cm_per_order": 13659,
+"loss_pct": 1.0,
+"new_pct": 30.7,
+"cancel_pct": 13.8
+},
+{
+"month": "2026-02",
+"orders": 3425,
+"daily_avg": 122.3,
+"coupon_avg": 1025,
+"cm": 47178990,
+"cm_per_order": 13775,
+"loss_pct": 1.4,
+"new_pct": 27.8,
+"cancel_pct": 14.3
+},
+{
+"month": "2026-03",
+"orders": 6311,
+"daily_avg": 203.6,
+"coupon_avg": 9304,
+"cm": 33642813,
+"cm_per_order": 5331,
+"loss_pct": 31.9,
+"new_pct": 26.8,
+"cancel_pct": 13.4
+},
+{
+"month": "2026-04",
+"orders": 4898,
+"daily_avg": 163.3,
+"coupon_avg": 968,
+"cm": 66990310,
+"cm_per_order": 13677,
+"loss_pct": 0.8,
+"new_pct": 23.1,
+"cancel_pct": 14.3
+},
+{
+"month": "2026-05",
+"orders": 5862,
+"daily_avg": 189.1,
+"coupon_avg": 934,
+"cm": 82236300,
+"cm_per_order": 14029,
+"loss_pct": 1.0,
+"new_pct": 21.2,
+"cancel_pct": 12.9
+}
+],
+"meta": [
+{
+"label": "report_data.py",
+"value": "\"\"\"3월 프로모션 보고서용 데이터셋(JSON) 생성\"\"\"\nimport json, sys\nfrom pathlib import Path\nimport pandas as pd\nsys.stdout.reconfigure(encoding=\"utf-8\")\nBASE = Path(__file__).parent; OUT = BASE / \"report_data\"; OUT.mkdir(exist_ok=True)\ndf = pd.read_csv(BASE / \"theclass202.csv\", parse_dates=[\"주문일자\", \"수강예정일\"])\ndf[\"월\"] = df[\"주문일자\"].dt.to_period(\"M\")\ndf[\"cn\"] = df[\"주문상태\"].isin([\"취소\", \"노쇼\"]).astype(float)\ndf.loc[df[\"주문상태\"] == \"예약확정\", \"cn\"] = float(\"nan\")\nP = (df[\"주문일자\"] >= \"2026-03-01\") & (df[\"주문일자\"] <= \"2026-03-31\")\npromo = df[P]\n\nCODE = Path(__file__).read_text(encoding=\"utf-8\")\nMETA = [{\"label\": \"report_data.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"theclass202.csv\"}]\n\ndef dump(name, rows):\n    (OUT / f\"{name}.json\").write_text(json.dumps({\"rows\": rows, \"meta\": META}, ensure_ascii=False, indent=0), encoding=\"utf-8\")\n    print(name, len(rows))\n\n# 1) 일별 (2026-02-01 ~ 2026-04-30)\nd = df[(df[\"주문일자\"] >= \"2026-02-01\") & (df[\"주문일자\"] <= \"2026-04-30\")]\ng = d.groupby(\"주문일자\").agg(orders=(\"주문ID\", \"size\"), sales=(\"실결제금액\", \"sum\"), cm=(\"공헌이익\", \"sum\"),\n                             coupon_avg=(\"쿠폰할인액\", \"mean\"), coupon_rate=(\"쿠폰할인액\", lambda s: (s > 0).mean()))\ndump(\"daily\", [{\"date\": i.strftime(\"%Y-%m-%d\"), \"orders\": int(r.orders), \"sales\": int(r.sales), \"cm\": int(r.cm),\n                \"coupon_avg\": round(r.coupon_avg), \"coupon_rate\": round(r.coupon_rate * 100, 1),\n                \"promo\": bool(pd.Timestamp(\"2026-03-01\") <= i <= pd.Timestamp(\"2026-03-31\"))} for i, r in g.iterrows()])\n\n# 2) 월별 (2026-01 ~ 2026-05)\nn = df[(df[\"월\"] >= \"2026-01\") & (df[\"월\"] <= \"2026-05\")]\nrows = []\nfor m, x in n.groupby(\"월\"):\n    rows.append({\"month\": str(m), \"orders\": len(x), \"daily_avg\": round(len(x) / m.days_in_month, 1),\n                 \"coupon_avg\": round(x[\"쿠폰할인액\"].mean()), \"cm\": int(x[\"공헌이익\"].sum()),\n                 \"cm_per_order\": round(x[\"공헌이익\"].mean()), \"loss_pct\": round((x[\"공헌이익\"] < 0).mean() * 100, 1),\n                 \"new_pct\": round((x[\"신규_재구매\"] == \"신규\").mean() * 100, 1), \"cancel_pct\": round(x[\"cn\"].mean() * 100, 1)})\ndump(\"monthly\", rows)\n\n# 3) 증분 효과 (인접월 보간 baseline)\nmon = df.groupby(\"월\").agg(o=(\"주문ID\", \"size\"), cm=(\"공헌이익\", \"sum\"))\nbase = (mon.loc[\"2026-02\", \"o\"] / 28 + mon.loc[\"2026-04\", \"o\"] / 30) / 2 * 31\ncmn = df[df[\"월\"].isin([pd.Period(\"2026-02\"), pd.Period(\"2026-04\")])][\"공헌이익\"].mean()\nact, acm, cost = int(mon.loc[\"2026-03\", \"o\"]), int(mon.loc[\"2026-03\", \"cm\"]), int(promo[\"쿠폰할인액\"].sum())\ndump(\"impact\", [{\"baseline_orders\": round(base), \"actual_orders\": act, \"incr_orders\": round(act - base),\n                 \"incr_pct\": round((act / base - 1) * 100, 1), \"cm_per_order_normal\": round(cmn),\n                 \"baseline_cm\": round(base * cmn), \"actual_cm\": acm, \"cm_gap\": round(acm - base * cmn),\n                 \"coupon_cost\": cost, \"cost_per_incr\": round(cost / (act - base)),\n                 \"coupon_avg\": round(promo[\"쿠폰할인액\"].mean()), \"fee_avg_normal\": round(df[df[\"월\"] == pd.Period(\"2026-04\")][\"플랫폼수수료\"].mean())}])\n\n# 4) 쿠폰군\ndef arm(c):\n    return {0: \"쿠폰 없음\", 10000: \"1만 원\", 12000: \"1.2만 원\", 15000: \"1.5만 원\"}.get(c, \"35% 상한\")\npr = promo.assign(arm=promo[\"쿠폰할인액\"].map(arm))\norder = [\"쿠폰 없음\", \"1만 원\", \"1.2만 원\", \"1.5만 원\", \"35% 상한\"]\ndump(\"arms\", [{\"arm\": a, \"orders\": len(x), \"aov\": round(x[\"정가총액\"].mean()), \"coupon_avg\": round(x[\"쿠폰할인액\"].mean()),\n               \"cm_per_order\": round(x[\"공헌이익\"].mean()), \"loss_pct\": round((x[\"공헌이익\"] < 0).mean() * 100, 1),\n               \"cancel_pct\": round(x[\"cn\"].mean() * 100, 1), \"new_pct\": round((x[\"신규_재구매\"] == \"신규\").mean() * 100, 1)}\n              for a in order for x in [pr[pr[\"arm\"] == a]]])\n\n# 5) 세그먼트 증가율 (3월 vs 2·4월 평균)\nref = df[df[\"월\"].isin([pd.Period(\"2026-02\"), pd.Period(\"2026-04\")])]\nrows = []\nfor dim in [\"신규_재구매\", \"유입채널\"]:\n    b = ref.groupby(dim).size() / 2; mm = promo.groupby(dim).size()\n    for k in mm.sort_values(ascending=False).index:\n        rows.append({\"dim\": dim, \"segment\": k, \"base\": round(b[k], 1), \"march\": int(mm[k]), \"growth_pct\": round((mm[k] / b[k] - 1) * 100, 1)})\ndump(\"growth\", rows)\n\n# 6) 신규 코호트 90일 재구매\nfirst = df.sort_values(\"주문일자\").groupby(\"회원ID\")[\"주문일자\"].first().rename(\"f\")\nd2 = df.join(first, on=\"회원ID\"); d2[\"e\"] = (d2[\"주문일자\"] - d2[\"f\"]).dt.days\nrep = d2[(d2[\"e\"] > 0) & (d2[\"e\"] <= 90)]\nr90 = rep.groupby(\"회원ID\").agg(n=(\"주문ID\", \"size\"), cm=(\"공헌이익\", \"sum\"))\nf = first.to_frame(); f[\"c\"] = f[\"f\"].dt.to_period(\"M\"); f = f.join(r90).fillna(0)\nf = f[(f[\"c\"] >= \"2025-10\") & (f[\"c\"] <= \"2026-08\")]\ndump(\"cohort\", [{\"cohort\": str(c), \"new_users\": len(x), \"repurchase_pct\": round((x[\"n\"] > 0).mean() * 100, 1),\n                 \"cm_90d\": round(x[\"cm\"].mean())} for c, x in f.groupby(\"c\")])\n",
+"type": "code",
+"lang": "python"
+},
+{
+"label": "Input",
+"value": "theclass202.csv"
+}
+]
+}

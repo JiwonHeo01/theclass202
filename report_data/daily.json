@@ -1,0 +1,817 @@
+{
+"rows": [
+{
+"date": "2026-02-01",
+"orders": 99,
+"sales": 10362000,
+"cm": 1381990,
+"coupon_avg": 1121,
+"coupon_rate": 28.3,
+"promo": false
+},
+{
+"date": "2026-02-02",
+"orders": 91,
+"sales": 10426000,
+"cm": 1312020,
+"coupon_avg": 1176,
+"coupon_rate": 27.5,
+"promo": false
+},
+{
+"date": "2026-02-03",
+"orders": 101,
+"sales": 12323000,
+"cm": 1612280,
+"coupon_avg": 832,
+"coupon_rate": 17.8,
+"promo": false
+},
+{
+"date": "2026-02-04",
+"orders": 115,
+"sales": 12341000,
+"cm": 1546430,
+"coupon_avg": 1165,
+"coupon_rate": 27.8,
+"promo": false
+},
+{
+"date": "2026-02-05",
+"orders": 139,
+"sales": 14350000,
+"cm": 1932500,
+"coupon_avg": 1158,
+"coupon_rate": 28.8,
+"promo": false
+},
+{
+"date": "2026-02-06",
+"orders": 151,
+"sales": 16791000,
+"cm": 2240790,
+"coupon_avg": 887,
+"coupon_rate": 17.2,
+"promo": false
+},
+{
+"date": "2026-02-07",
+"orders": 123,
+"sales": 13258000,
+"cm": 1651600,
+"coupon_avg": 1016,
+"coupon_rate": 24.4,
+"promo": false
+},
+{
+"date": "2026-02-08",
+"orders": 98,
+"sales": 11356000,
+"cm": 1444940,
+"coupon_avg": 1418,
+"coupon_rate": 33.7,
+"promo": false
+},
+{
+"date": "2026-02-09",
+"orders": 103,
+"sales": 11240000,
+"cm": 1306770,
+"coupon_avg": 1223,
+"coupon_rate": 26.2,
+"promo": false
+},
+{
+"date": "2026-02-10",
+"orders": 117,
+"sales": 13406000,
+"cm": 1691330,
+"coupon_avg": 872,
+"coupon_rate": 18.8,
+"promo": false
+},
+{
+"date": "2026-02-11",
+"orders": 115,
+"sales": 12697000,
+"cm": 1629860,
+"coupon_avg": 1087,
+"coupon_rate": 23.5,
+"promo": false
+},
+{
+"date": "2026-02-12",
+"orders": 142,
+"sales": 16437000,
+"cm": 2045370,
+"coupon_avg": 986,
+"coupon_rate": 21.8,
+"promo": false
+},
+{
+"date": "2026-02-13",
+"orders": 174,
+"sales": 17994000,
+"cm": 2281350,
+"coupon_avg": 1052,
+"coupon_rate": 22.4,
+"promo": false
+},
+{
+"date": "2026-02-14",
+"orders": 134,
+"sales": 14863000,
+"cm": 1838090,
+"coupon_avg": 925,
+"coupon_rate": 20.9,
+"promo": false
+},
+{
+"date": "2026-02-15",
+"orders": 105,
+"sales": 10425000,
+"cm": 1301820,
+"coupon_avg": 686,
+"coupon_rate": 19.0,
+"promo": false
+},
+{
+"date": "2026-02-16",
+"orders": 103,
+"sales": 11201000,
+"cm": 1381010,
+"coupon_avg": 1107,
+"coupon_rate": 24.3,
+"promo": false
+},
+{
+"date": "2026-02-17",
+"orders": 106,
+"sales": 11064000,
+"cm": 1321900,
+"coupon_avg": 925,
+"coupon_rate": 23.6,
+"promo": false
+},
+{
+"date": "2026-02-18",
+"orders": 136,
+"sales": 15331000,
+"cm": 2040530,
+"coupon_avg": 1000,
+"coupon_rate": 22.1,
+"promo": false
+},
+{
+"date": "2026-02-19",
+"orders": 133,
+"sales": 15875000,
+"cm": 2044930,
+"coupon_avg": 1233,
+"coupon_rate": 24.1,
+"promo": false
+},
+{
+"date": "2026-02-20",
+"orders": 155,
+"sales": 15545000,
+"cm": 1979390,
+"coupon_avg": 1174,
+"coupon_rate": 27.1,
+"promo": false
+},
+{
+"date": "2026-02-21",
+"orders": 119,
+"sales": 12767000,
+"cm": 1675560,
+"coupon_avg": 437,
+"coupon_rate": 12.6,
+"promo": false
+},
+{
+"date": "2026-02-22",
+"orders": 120,
+"sales": 12811000,
+"cm": 1599620,
+"coupon_avg": 792,
+"coupon_rate": 20.0,
+"promo": false
+},
+{
+"date": "2026-02-23",
+"orders": 84,
+"sales": 8661000,
+"cm": 1012360,
+"coupon_avg": 1321,
+"coupon_rate": 27.4,
+"promo": false
+},
+{
+"date": "2026-02-24",
+"orders": 120,
+"sales": 12408000,
+"cm": 1487460,
+"coupon_avg": 942,
+"coupon_rate": 22.5,
+"promo": false
+},
+{
+"date": "2026-02-25",
+"orders": 122,
+"sales": 14884000,
+"cm": 1730470,
+"coupon_avg": 1082,
+"coupon_rate": 22.1,
+"promo": false
+},
+{
+"date": "2026-02-26",
+"orders": 158,
+"sales": 16511000,
+"cm": 2146200,
+"coupon_avg": 962,
+"coupon_rate": 22.8,
+"promo": false
+},
+{
+"date": "2026-02-27",
+"orders": 154,
+"sales": 17330000,
+"cm": 2179430,
+"coupon_avg": 1117,
+"coupon_rate": 24.7,
+"promo": false
+},
+{
+"date": "2026-02-28",
+"orders": 108,
+"sales": 11402000,
+"cm": 1362990,
+"coupon_avg": 1148,
+"coupon_rate": 25.9,
+"promo": false
+},
+{
+"date": "2026-03-01",
+"orders": 171,
+"sales": 16718000,
+"cm": 812490,
+"coupon_avg": 9526,
+"coupon_rate": 77.8,
+"promo": true
+},
+{
+"date": "2026-03-02",
+"orders": 183,
+"sales": 19935651,
+"cm": 1305820,
+"coupon_avg": 9106,
+"coupon_rate": 73.2,
+"promo": true
+},
+{
+"date": "2026-03-03",
+"orders": 190,
+"sales": 18517000,
+"cm": 988000,
+"coupon_avg": 8947,
+"coupon_rate": 72.6,
+"promo": true
+},
+{
+"date": "2026-03-04",
+"orders": 186,
+"sales": 19287952,
+"cm": 1123082,
+"coupon_avg": 8893,
+"coupon_rate": 73.1,
+"promo": true
+},
+{
+"date": "2026-03-05",
+"orders": 244,
+"sales": 25132603,
+"cm": 1453013,
+"coupon_avg": 9362,
+"coupon_rate": 76.2,
+"promo": true
+},
+{
+"date": "2026-03-06",
+"orders": 244,
+"sales": 24329302,
+"cm": 1364962,
+"coupon_avg": 8868,
+"coupon_rate": 70.9,
+"promo": true
+},
+{
+"date": "2026-03-07",
+"orders": 177,
+"sales": 17210000,
+"cm": 975270,
+"coupon_avg": 8825,
+"coupon_rate": 70.1,
+"promo": true
+},
+{
+"date": "2026-03-08",
+"orders": 189,
+"sales": 18716000,
+"cm": 918370,
+"coupon_avg": 9392,
+"coupon_rate": 75.7,
+"promo": true
+},
+{
+"date": "2026-03-09",
+"orders": 191,
+"sales": 19884000,
+"cm": 1067430,
+"coupon_avg": 9393,
+"coupon_rate": 76.4,
+"promo": true
+},
+{
+"date": "2026-03-10",
+"orders": 166,
+"sales": 17442000,
+"cm": 947220,
+"coupon_avg": 9090,
+"coupon_rate": 74.1,
+"promo": true
+},
+{
+"date": "2026-03-11",
+"orders": 213,
+"sales": 21987302,
+"cm": 1170482,
+"coupon_avg": 9585,
+"coupon_rate": 77.0,
+"promo": true
+},
+{
+"date": "2026-03-12",
+"orders": 232,
+"sales": 21891450,
+"cm": 922450,
+"coupon_avg": 9533,
+"coupon_rate": 76.3,
+"promo": true
+},
+{
+"date": "2026-03-13",
+"orders": 255,
+"sales": 24352700,
+"cm": 1310090,
+"coupon_avg": 9193,
+"coupon_rate": 73.3,
+"promo": true
+},
+{
+"date": "2026-03-14",
+"orders": 180,
+"sales": 19479000,
+"cm": 1147290,
+"coupon_avg": 9139,
+"coupon_rate": 76.1,
+"promo": true
+},
+{
+"date": "2026-03-15",
+"orders": 199,
+"sales": 21233301,
+"cm": 1151301,
+"coupon_avg": 9898,
+"coupon_rate": 79.9,
+"promo": true
+},
+{
+"date": "2026-03-16",
+"orders": 185,
+"sales": 18271301,
+"cm": 922441,
+"coupon_avg": 9090,
+"coupon_rate": 72.4,
+"promo": true
+},
+{
+"date": "2026-03-17",
+"orders": 196,
+"sales": 19029000,
+"cm": 1125060,
+"coupon_avg": 9056,
+"coupon_rate": 73.5,
+"promo": true
+},
+{
+"date": "2026-03-18",
+"orders": 205,
+"sales": 19059602,
+"cm": 791751,
+"coupon_avg": 9319,
+"coupon_rate": 75.1,
+"promo": true
+},
+{
+"date": "2026-03-19",
+"orders": 248,
+"sales": 24934953,
+"cm": 1329373,
+"coupon_avg": 9343,
+"coupon_rate": 76.2,
+"promo": true
+},
+{
+"date": "2026-03-20",
+"orders": 257,
+"sales": 25145900,
+"cm": 1352930,
+"coupon_avg": 9039,
+"coupon_rate": 74.3,
+"promo": true
+},
+{
+"date": "2026-03-21",
+"orders": 232,
+"sales": 23690001,
+"cm": 1234251,
+"coupon_avg": 9647,
+"coupon_rate": 77.2,
+"promo": true
+},
+{
+"date": "2026-03-22",
+"orders": 171,
+"sales": 15833400,
+"cm": 717030,
+"coupon_avg": 9723,
+"coupon_rate": 76.6,
+"promo": true
+},
+{
+"date": "2026-03-23",
+"orders": 181,
+"sales": 18099952,
+"cm": 973032,
+"coupon_avg": 9702,
+"coupon_rate": 78.5,
+"promo": true
+},
+{
+"date": "2026-03-24",
+"orders": 186,
+"sales": 17818000,
+"cm": 796310,
+"coupon_avg": 9468,
+"coupon_rate": 78.0,
+"promo": true
+},
+{
+"date": "2026-03-25",
+"orders": 224,
+"sales": 23373750,
+"cm": 1318180,
+"coupon_avg": 9189,
+"coupon_rate": 75.0,
+"promo": true
+},
+{
+"date": "2026-03-26",
+"orders": 246,
+"sales": 25490602,
+"cm": 1356981,
+"coupon_avg": 9498,
+"coupon_rate": 76.0,
+"promo": true
+},
+{
+"date": "2026-03-27",
+"orders": 277,
+"sales": 27265752,
+"cm": 1333322,
+"coupon_avg": 9499,
+"coupon_rate": 76.9,
+"promo": true
+},
+{
+"date": "2026-03-28",
+"orders": 171,
+"sales": 17888301,
+"cm": 1108011,
+"coupon_avg": 8928,
+"coupon_rate": 74.9,
+"promo": true
+},
+{
+"date": "2026-03-29",
+"orders": 159,
+"sales": 16228301,
+"cm": 1024111,
+"coupon_avg": 8778,
+"coupon_rate": 72.3,
+"promo": true
+},
+{
+"date": "2026-03-30",
+"orders": 188,
+"sales": 17496350,
+"cm": 821680,
+"coupon_avg": 9062,
+"coupon_rate": 73.4,
+"promo": true
+},
+{
+"date": "2026-03-31",
+"orders": 165,
+"sales": 16890050,
+"cm": 781080,
+"coupon_avg": 10254,
+"coupon_rate": 82.4,
+"promo": true
+},
+{
+"date": "2026-04-01",
+"orders": 152,
+"sales": 16286000,
+"cm": 2010390,
+"coupon_avg": 1046,
+"coupon_rate": 27.0,
+"promo": false
+},
+{
+"date": "2026-04-02",
+"orders": 199,
+"sales": 21479000,
+"cm": 2719470,
+"coupon_avg": 1226,
+"coupon_rate": 27.1,
+"promo": false
+},
+{
+"date": "2026-04-03",
+"orders": 175,
+"sales": 18979000,
+"cm": 2486460,
+"coupon_avg": 983,
+"coupon_rate": 25.1,
+"promo": false
+},
+{
+"date": "2026-04-04",
+"orders": 142,
+"sales": 15508000,
+"cm": 2027230,
+"coupon_avg": 908,
+"coupon_rate": 23.9,
+"promo": false
+},
+{
+"date": "2026-04-05",
+"orders": 143,
+"sales": 15047000,
+"cm": 1786420,
+"coupon_avg": 1007,
+"coupon_rate": 27.3,
+"promo": false
+},
+{
+"date": "2026-04-06",
+"orders": 150,
+"sales": 15417000,
+"cm": 1938270,
+"coupon_avg": 1113,
+"coupon_rate": 26.7,
+"promo": false
+},
+{
+"date": "2026-04-07",
+"orders": 139,
+"sales": 15054000,
+"cm": 2012260,
+"coupon_avg": 885,
+"coupon_rate": 21.6,
+"promo": false
+},
+{
+"date": "2026-04-08",
+"orders": 160,
+"sales": 17127000,
+"cm": 2233460,
+"coupon_avg": 1081,
+"coupon_rate": 24.4,
+"promo": false
+},
+{
+"date": "2026-04-09",
+"orders": 178,
+"sales": 19866000,
+"cm": 2591320,
+"coupon_avg": 955,
+"coupon_rate": 23.0,
+"promo": false
+},
+{
+"date": "2026-04-10",
+"orders": 224,
+"sales": 25016000,
+"cm": 3253220,
+"coupon_avg": 942,
+"coupon_rate": 23.2,
+"promo": false
+},
+{
+"date": "2026-04-11",
+"orders": 158,
+"sales": 16635000,
+"cm": 2101160,
+"coupon_avg": 1127,
+"coupon_rate": 28.5,
+"promo": false
+},
+{
+"date": "2026-04-12",
+"orders": 140,
+"sales": 15527000,
+"cm": 1877560,
+"coupon_avg": 964,
+"coupon_rate": 25.7,
+"promo": false
+},
+{
+"date": "2026-04-13",
+"orders": 121,
+"sales": 14536000,
+"cm": 1817000,
+"coupon_avg": 1083,
+"coupon_rate": 23.1,
+"promo": false
+},
+{
+"date": "2026-04-14",
+"orders": 157,
+"sales": 16518000,
+"cm": 2085030,
+"coupon_avg": 809,
+"coupon_rate": 23.6,
+"promo": false
+},
+{
+"date": "2026-04-15",
+"orders": 169,
+"sales": 18604000,
+"cm": 2380940,
+"coupon_avg": 787,
+"coupon_rate": 20.7,
+"promo": false
+},
+{
+"date": "2026-04-16",
+"orders": 189,
+"sales": 20667000,
+"cm": 2458250,
+"coupon_avg": 1175,
+"coupon_rate": 27.0,
+"promo": false
+},
+{
+"date": "2026-04-17",
+"orders": 202,
+"sales": 22483000,
+"cm": 2727500,
+"coupon_avg": 911,
+"coupon_rate": 22.3,
+"promo": false
+},
+{
+"date": "2026-04-18",
+"orders": 157,
+"sales": 17108000,
+"cm": 2168310,
+"coupon_avg": 892,
+"coupon_rate": 21.0,
+"promo": false
+},
+{
+"date": "2026-04-19",
+"orders": 136,
+"sales": 14448000,
+"cm": 1905770,
+"coupon_avg": 985,
+"coupon_rate": 26.5,
+"promo": false
+},
+{
+"date": "2026-04-20",
+"orders": 157,
+"sales": 17013000,
+"cm": 2265620,
+"coupon_avg": 936,
+"coupon_rate": 22.9,
+"promo": false
+},
+{
+"date": "2026-04-21",
+"orders": 159,
+"sales": 16408000,
+"cm": 2036520,
+"coupon_avg": 1164,
+"coupon_rate": 26.4,
+"promo": false
+},
+{
+"date": "2026-04-22",
+"orders": 169,
+"sales": 16893000,
+"cm": 2068930,
+"coupon_avg": 1095,
+"coupon_rate": 27.2,
+"promo": false
+},
+{
+"date": "2026-04-23",
+"orders": 167,
+"sales": 19098000,
+"cm": 2500610,
+"coupon_avg": 934,
+"coupon_rate": 24.6,
+"promo": false
+},
+{
+"date": "2026-04-24",
+"orders": 229,
+"sales": 25064000,
+"cm": 3195280,
+"coupon_avg": 729,
+"coupon_rate": 21.0,
+"promo": false
+},
+{
+"date": "2026-04-25",
+"orders": 161,
+"sales": 16574000,
+"cm": 2094710,
+"coupon_avg": 727,
+"coupon_rate": 21.1,
+"promo": false
+},
+{
+"date": "2026-04-26",
+"orders": 126,
+"sales": 13429000,
+"cm": 1653290,
+"coupon_avg": 603,
+"coupon_rate": 17.5,
+"promo": false
+},
+{
+"date": "2026-04-27",
+"orders": 136,
+"sales": 15323000,
+"cm": 1878470,
+"coupon_avg": 1199,
+"coupon_rate": 30.9,
+"promo": false
+},
+{
+"date": "2026-04-28",
+"orders": 170,
+"sales": 17682000,
+"cm": 2291100,
+"coupon_avg": 818,
+"coupon_rate": 20.0,
+"promo": false
+},
+{
+"date": "2026-04-29",
+"orders": 169,
+"sales": 17378000,
+"cm": 2068970,
+"coupon_avg": 1172,
+"coupon_rate": 26.0,
+"promo": false
+},
+{
+"date": "2026-04-30",
+"orders": 164,
+"sales": 17546000,
+"cm": 2356790,
+"coupon_avg": 805,
+"coupon_rate": 21.3,
+"promo": false
+}
+],
+"meta": [
+{
+"label": "report_data.py",
+"value": "\"\"\"3월 프로모션 보고서용 데이터셋(JSON) 생성\"\"\"\nimport json, sys\nfrom pathlib import Path\nimport pandas as pd\nsys.stdout.reconfigure(encoding=\"utf-8\")\nBASE = Path(__file__).parent; OUT = BASE / \"report_data\"; OUT.mkdir(exist_ok=True)\ndf = pd.read_csv(BASE / \"theclass202.csv\", parse_dates=[\"주문일자\", \"수강예정일\"])\ndf[\"월\"] = df[\"주문일자\"].dt.to_period(\"M\")\ndf[\"cn\"] = df[\"주문상태\"].isin([\"취소\", \"노쇼\"]).astype(float)\ndf.loc[df[\"주문상태\"] == \"예약확정\", \"cn\"] = float(\"nan\")\nP = (df[\"주문일자\"] >= \"2026-03-01\") & (df[\"주문일자\"] <= \"2026-03-31\")\npromo = df[P]\n\nCODE = Path(__file__).read_text(encoding=\"utf-8\")\nMETA = [{\"label\": \"report_data.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"theclass202.csv\"}]\n\ndef dump(name, rows):\n    (OUT / f\"{name}.json\").write_text(json.dumps({\"rows\": rows, \"meta\": META}, ensure_ascii=False, indent=0), encoding=\"utf-8\")\n    print(name, len(rows))\n\n# 1) 일별 (2026-02-01 ~ 2026-04-30)\nd = df[(df[\"주문일자\"] >= \"2026-02-01\") & (df[\"주문일자\"] <= \"2026-04-30\")]\ng = d.groupby(\"주문일자\").agg(orders=(\"주문ID\", \"size\"), sales=(\"실결제금액\", \"sum\"), cm=(\"공헌이익\", \"sum\"),\n                             coupon_avg=(\"쿠폰할인액\", \"mean\"), coupon_rate=(\"쿠폰할인액\", lambda s: (s > 0).mean()))\ndump(\"daily\", [{\"date\": i.strftime(\"%Y-%m-%d\"), \"orders\": int(r.orders), \"sales\": int(r.sales), \"cm\": int(r.cm),\n                \"coupon_avg\": round(r.coupon_avg), \"coupon_rate\": round(r.coupon_rate * 100, 1),\n                \"promo\": bool(pd.Timestamp(\"2026-03-01\") <= i <= pd.Timestamp(\"2026-03-31\"))} for i, r in g.iterrows()])\n\n# 2) 월별 (2026-01 ~ 2026-05)\nn = df[(df[\"월\"] >= \"2026-01\") & (df[\"월\"] <= \"2026-05\")]\nrows = []\nfor m, x in n.groupby(\"월\"):\n    rows.append({\"month\": str(m), \"orders\": len(x), \"daily_avg\": round(len(x) / m.days_in_month, 1),\n                 \"coupon_avg\": round(x[\"쿠폰할인액\"].mean()), \"cm\": int(x[\"공헌이익\"].sum()),\n                 \"cm_per_order\": round(x[\"공헌이익\"].mean()), \"loss_pct\": round((x[\"공헌이익\"] < 0).mean() * 100, 1),\n                 \"new_pct\": round((x[\"신규_재구매\"] == \"신규\").mean() * 100, 1), \"cancel_pct\": round(x[\"cn\"].mean() * 100, 1)})\ndump(\"monthly\", rows)\n\n# 3) 증분 효과 (인접월 보간 baseline)\nmon = df.groupby(\"월\").agg(o=(\"주문ID\", \"size\"), cm=(\"공헌이익\", \"sum\"))\nbase = (mon.loc[\"2026-02\", \"o\"] / 28 + mon.loc[\"2026-04\", \"o\"] / 30) / 2 * 31\ncmn = df[df[\"월\"].isin([pd.Period(\"2026-02\"), pd.Period(\"2026-04\")])][\"공헌이익\"].mean()\nact, acm, cost = int(mon.loc[\"2026-03\", \"o\"]), int(mon.loc[\"2026-03\", \"cm\"]), int(promo[\"쿠폰할인액\"].sum())\ndump(\"impact\", [{\"baseline_orders\": round(base), \"actual_orders\": act, \"incr_orders\": round(act - base),\n                 \"incr_pct\": round((act / base - 1) * 100, 1), \"cm_per_order_normal\": round(cmn),\n                 \"baseline_cm\": round(base * cmn), \"actual_cm\": acm, \"cm_gap\": round(acm - base * cmn),\n                 \"coupon_cost\": cost, \"cost_per_incr\": round(cost / (act - base)),\n                 \"coupon_avg\": round(promo[\"쿠폰할인액\"].mean()), \"fee_avg_normal\": round(df[df[\"월\"] == pd.Period(\"2026-04\")][\"플랫폼수수료\"].mean())}])\n\n# 4) 쿠폰군\ndef arm(c):\n    return {0: \"쿠폰 없음\", 10000: \"1만 원\", 12000: \"1.2만 원\", 15000: \"1.5만 원\"}.get(c, \"35% 상한\")\npr = promo.assign(arm=promo[\"쿠폰할인액\"].map(arm))\norder = [\"쿠폰 없음\", \"1만 원\", \"1.2만 원\", \"1.5만 원\", \"35% 상한\"]\ndump(\"arms\", [{\"arm\": a, \"orders\": len(x), \"aov\": round(x[\"정가총액\"].mean()), \"coupon_avg\": round(x[\"쿠폰할인액\"].mean()),\n               \"cm_per_order\": round(x[\"공헌이익\"].mean()), \"loss_pct\": round((x[\"공헌이익\"] < 0).mean() * 100, 1),\n               \"cancel_pct\": round(x[\"cn\"].mean() * 100, 1), \"new_pct\": round((x[\"신규_재구매\"] == \"신규\").mean() * 100, 1)}\n              for a in order for x in [pr[pr[\"arm\"] == a]]])\n\n# 5) 세그먼트 증가율 (3월 vs 2·4월 평균)\nref = df[df[\"월\"].isin([pd.Period(\"2026-02\"), pd.Period(\"2026-04\")])]\nrows = []\nfor dim in [\"신규_재구매\", \"유입채널\"]:\n    b = ref.groupby(dim).size() / 2; mm = promo.groupby(dim).size()\n    for k in mm.sort_values(ascending=False).index:\n        rows.append({\"dim\": dim, \"segment\": k, \"base\": round(b[k], 1), \"march\": int(mm[k]), \"growth_pct\": round((mm[k] / b[k] - 1) * 100, 1)})\ndump(\"growth\", rows)\n\n# 6) 신규 코호트 90일 재구매\nfirst = df.sort_values(\"주문일자\").groupby(\"회원ID\")[\"주문일자\"].first().rename(\"f\")\nd2 = df.join(first, on=\"회원ID\"); d2[\"e\"] = (d2[\"주문일자\"] - d2[\"f\"]).dt.days\nrep = d2[(d2[\"e\"] > 0) & (d2[\"e\"] <= 90)]\nr90 = rep.groupby(\"회원ID\").agg(n=(\"주문ID\", \"size\"), cm=(\"공헌이익\", \"sum\"))\nf = first.to_frame(); f[\"c\"] = f[\"f\"].dt.to_period(\"M\"); f = f.join(r90).fillna(0)\nf = f[(f[\"c\"] >= \"2025-10\") & (f[\"c\"] <= \"2026-08\")]\ndump(\"cohort\", [{\"cohort\": str(c), \"new_users\": len(x), \"repurchase_pct\": round((x[\"n\"] > 0).mean() * 100, 1),\n                 \"cm_90d\": round(x[\"cm\"].mean())} for c, x in f.groupby(\"c\")])\n",
+"type": "code",
+"lang": "python"
+},
+{
+"label": "Input",
+"value": "theclass202.csv"
+}
+]
+}

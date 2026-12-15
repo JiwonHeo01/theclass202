@@ -1,0 +1,420 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.pr { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1100px; margin: 0 auto; }
+.pr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.pr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pr-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.pr-lead { font-size: var(--cds-font-size-body); line-height: 1.7; margin: 0 0 var(--cds-gap-lg); }
+.pr-lead b { font-weight: var(--cds-font-weight-medium); }
+.pr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.pr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-lg); min-width: 0; }
+.pr-kpis .pr-card { margin-bottom: 0; }
+.pr-k-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-k-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+.pr-k-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-bad { color: var(--color-bad); }
+.pr-desc { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); line-height: 1.6; }
+.pr-scroll { position: relative; overflow-x: auto; min-height: 230px; }
+.pr-chart { position: relative; min-height: 200px; }
+.pr-hint { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+.pr svg text { font-family: var(--font-anthropic-sans); }
+.pr-axis text, .pr-tick { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr-tick-we { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pr-month { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.pr-grid { stroke: var(--cds-chart-grid); stroke-width: 1; }
+.pr-base { stroke: var(--cds-chart-axis); stroke-width: 1; }
+.pr-band { fill: var(--cds-chart-reference); opacity: 0.08; }
+.pr-band-label { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-ref { stroke: var(--color-fg); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.pr-ref-label { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.pr-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr-lab { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+.pr-hit { fill: transparent; cursor: crosshair; }
+.pr-hl { fill: none; stroke: var(--color-fg); stroke-width: 1.5; }
+.pr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.pr-tip div + div { color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.pr-tip .pr-tip-t { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.pr-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pr-sw-promo { background: var(--cds-chart-muted); }
+.pr-sw-normal { background: var(--cds-chart-muted); }
+.pr-sw-ref { width: 16px; height: 0; border-top: 2px dashed var(--color-fg); border-radius: 0; vertical-align: 3px; }
+.pr-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.pr-grid2 .pr-card { margin-bottom: 0; }
+.pr-row { margin-bottom: var(--cds-gap-lg); }
+.pr-tablewrap { overflow-x: auto; }
+.pr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr th, .pr td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pr th:first-child, .pr td:first-child { text-align: left; }
+.pr th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.pr tr.pr-hi td { font-weight: var(--cds-font-weight-medium); background: color-mix(in srgb, var(--cds-chart-reference) 8%, transparent); }
+.pr-recs { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+.pr-recs li { margin-bottom: var(--cds-gap-xs); }
+.pr-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+.pr summary { cursor: pointer; color: var(--color-fg); }
+@media print { .pr-scroll { overflow: visible; } .pr-hint { display: none; } }
+</style>
+
+<div class="pr">
+  <h1 id="title">2026년 3월 쿠폰 프로모션 분석</h1>
+  <p class="pr-sub">더클래스 주문 데이터(theclass202.csv) · 프로모션 기간 2026-03-01 ~ 2026-03-31 · 비교 기준 2026년 2월·4월</p>
+
+  <p class="pr-lead" id="lead">3월 한 달 동안 정액 쿠폰을 뿌린 결과 주문은 평시 추정보다 <b data-draw="v" data-source="impact" data-field="incr_orders" data-row="0" data-fmt="int">—</b>건(<b data-draw="v" data-source="impact" data-field="incr_pct" data-row="0" data-fmt="spct">—</b>) 늘었습니다. 하지만 쿠폰에 <b data-draw="v" data-source="impact" data-field="coupon_cost" data-row="0" data-fmt="man">—</b>을 쓰면서 공헌이익은 평시보다 <b class="pr-bad" data-draw="v" data-source="impact" data-field="cm_gap" data-row="0" data-fmt="sman">—</b> 적었습니다. <b>매출은 늘었지만 이익은 줄어든, 손해 본 프로모션</b>입니다.</p>
+
+  <div class="pr-kpis">
+    <div class="pr-card" id="kpi-orders" data-embeddable>
+      <div class="pr-k-label">늘어난 주문 (3월, 평시 추정 대비)</div>
+      <div class="pr-k-val"><span data-draw="v" data-source="impact" data-field="incr_orders" data-row="0" data-fmt="sint">—</span>건</div>
+      <div class="pr-k-note">실제 <span data-draw="v" data-source="impact" data-field="actual_orders" data-row="0" data-fmt="int">—</span>건 vs 평시 추정 <span data-draw="v" data-source="impact" data-field="baseline_orders" data-row="0" data-fmt="int">—</span>건</div>
+    </div>
+    <div class="pr-card" id="kpi-cm" data-embeddable>
+      <div class="pr-k-label">공헌이익 차이 (3월, 평시 추정 대비)</div>
+      <div class="pr-k-val pr-bad" data-draw="v" data-source="impact" data-field="cm_gap" data-row="0" data-fmt="sman">—</div>
+      <div class="pr-k-note">실제 <span data-draw="v" data-source="impact" data-field="actual_cm" data-row="0" data-fmt="man">—</span> vs 평시 추정 <span data-draw="v" data-source="impact" data-field="baseline_cm" data-row="0" data-fmt="man">—</span></div>
+    </div>
+    <div class="pr-card" id="kpi-cost" data-embeddable>
+      <div class="pr-k-label">총 쿠폰 비용 (3월)</div>
+      <div class="pr-k-val" data-draw="v" data-source="impact" data-field="coupon_cost" data-row="0" data-fmt="man">—</div>
+      <div class="pr-k-note">주문당 평균 <span data-draw="v" data-source="impact" data-field="coupon_avg" data-row="0" data-fmt="won">—</span> (평시 주문당 수수료 <span data-draw="v" data-source="impact" data-field="fee_avg_normal" data-row="0" data-fmt="won">—</span>)</div>
+    </div>
+    <div class="pr-card" id="kpi-cpi" data-embeddable>
+      <div class="pr-k-label">늘어난 주문 1건을 얻은 비용</div>
+      <div class="pr-k-val" data-draw="v" data-source="impact" data-field="cost_per_incr" data-row="0" data-fmt="won">—</div>
+      <div class="pr-k-note">평시 주문 1건의 공헌이익 <span data-draw="v" data-source="impact" data-field="cm_per_order_normal" data-row="0" data-fmt="won">—</span>보다 큼</div>
+    </div>
+  </div>
+
+  <div class="pr-card" id="daily-orders" data-embeddable data-source="daily impact">
+    <h2>일별 주문수: 3월 1일에 뛰고 4월 1일에 바로 돌아왔다</h2>
+    <p class="pr-desc">주문일자 기준 하루 주문 건수입니다. 점선은 3월의 평시 추정치(2월·4월 일평균을 3월에 이어 그은 값)입니다. 막대 위에 마우스를 올리면 그날의 값이 보입니다.</p>
+    <div class="pr-legend"><span><i class="pr-sw pr-sw-promo"></i>프로모션 기간(3월)</span><span><i class="pr-sw pr-sw-normal"></i>평시</span><span><i class="pr-sw pr-sw-ref"></i>평시 추정</span></div>
+    <div class="pr-scroll" data-draw="dailyOrders">—</div>
+    <div class="pr-hint">x축은 하루 단위입니다(굵은 숫자는 토·일). 좁은 화면에서는 좌우로 스크롤하세요.</div>
+  </div>
+
+  <div class="pr-card" id="daily-coupon" data-embeddable data-source="daily">
+    <h2>일별 주문당 평균 쿠폰: 평시의 약 9배</h2>
+    <p class="pr-desc">그날 주문 전체(쿠폰 없는 주문 포함)의 평균 쿠폰 금액입니다.</p>
+    <div class="pr-scroll" data-draw="dailyCoupon">—</div>
+  </div>
+
+  <div class="pr-card" id="daily-cm" data-embeddable data-source="daily impact">
+    <h2>일별 공헌이익: 주문은 늘었는데 이익은 평시보다 낮았다</h2>
+    <p class="pr-desc">공헌이익 = 플랫폼 수수료 − 쿠폰 할인액(취소 주문은 0). 점선은 평시 추정 일평균 공헌이익입니다.</p>
+    <div class="pr-legend"><span><i class="pr-sw pr-sw-promo"></i>프로모션 기간(3월)</span><span><i class="pr-sw pr-sw-normal"></i>평시</span><span><i class="pr-sw pr-sw-ref"></i>평시 추정</span></div>
+    <div class="pr-scroll" data-draw="dailyCm">—</div>
+  </div>
+
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="arms-cm" data-embeddable data-source="arms">
+      <h2>쿠폰 금액별 주문당 공헌이익</h2>
+      <p class="pr-desc">3월 주문을 받은 쿠폰 금액으로 나눴습니다. 1.5만 원 쿠폰 주문은 사실상 남는 게 없었습니다.</p>
+      <div class="pr-chart" data-draw="armsCm">—</div>
+    </div>
+    <div class="pr-card" id="arms-loss" data-embeddable data-source="arms">
+      <h2>쿠폰 금액별 적자 주문 비율</h2>
+      <p class="pr-desc">쿠폰이 수수료보다 커서 공헌이익이 마이너스가 된 주문의 비율입니다.</p>
+      <div class="pr-chart" data-draw="armsLoss">—</div>
+    </div>
+  </div>
+
+  <div class="pr-card" id="arms-table" data-embeddable>
+    <h2>쿠폰 금액별 상세 (3월)</h2>
+    <p class="pr-desc">금액이 달라도 객단가·취소율·신규 비중은 거의 같았습니다. 쿠폰을 키워도 더 크거나 더 좋은 주문이 오지 않았다는 뜻입니다. 쿠폰 금액은 회원이 아니라 주문마다 달리 배정되어, 금액별 구매 전환 효과는 이 데이터로 알 수 없습니다.</p>
+    <div class="pr-tablewrap">
+      <table data-source="arms" data-row-key="arm">
+        <thead><tr><th data-field="arm">쿠폰</th><th data-field="orders">주문수</th><th data-field="aov">객단가(정가)</th><th data-field="coupon_avg">평균 쿠폰</th><th data-field="cm_per_order">주문당 공헌이익</th><th data-field="loss_pct">적자 주문</th><th data-field="cancel_pct">취소·노쇼</th><th data-field="new_pct">신규 비중</th></tr></thead>
+        <tbody data-draw="armsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="growth-new" data-embeddable data-source="growth">
+      <h2>고객 유형별 주문 증가율</h2>
+      <p class="pr-desc">3월 주문수를 2월·4월 평균과 비교했습니다. 신규가 더 많이 늘었지만, 3월 주문의 대부분은 원래 사던 재구매 고객이었습니다.</p>
+      <div class="pr-chart" data-draw="growthNew" style="min-height:110px">—</div>
+    </div>
+    <div class="pr-card" id="growth-channel" data-embeddable data-source="growth">
+      <h2>유입채널별 주문 증가율</h2>
+      <p class="pr-desc">유튜브·블로그와 인스타그램의 반응이 가장 컸습니다.</p>
+      <div class="pr-chart" data-draw="growthCh">—</div>
+    </div>
+  </div>
+
+  <div class="pr-card" id="cohort" data-embeddable data-source="cohort">
+    <h2>신규 고객의 90일 내 재구매율 (첫 구매월별)</h2>
+    <p class="pr-desc">3월에 처음 구매한 고객의 재구매율은 앞뒤 달보다 약간 높았지만 차이가 크지 않습니다.</p>
+    <div class="pr-chart" data-draw="cohortBars">—</div>
+  </div>
+
+  <div class="pr-card" id="payback" data-embeddable>
+    <h2>늘어난 신규 고객이 손실을 메웠나</h2>
+    <p class="pr-lead" style="margin:0">3월에 평소보다 더 들어온 신규 고객은 약 <b data-draw="v" data-source="payback" data-field="new_incr" data-row="0" data-fmt="int">—</b>명입니다. 이들이 첫 구매 후 90일 동안 낸 추가 공헌이익은 1인당 <b data-draw="v" data-source="payback" data-field="cm_90d" data-row="0" data-fmt="won">—</b>, 합계 약 <b data-draw="v" data-source="payback" data-field="recovered" data-row="0" data-fmt="man">—</b>입니다. 공헌이익 손실 <b class="pr-bad" data-draw="v" data-source="impact" data-field="cm_gap" data-row="0" data-fmt="sman">—</b>을 메우기에는 크게 모자랍니다.</p>
+  </div>
+
+  <div class="pr-card" id="monthly" data-embeddable>
+    <h2>월별 비교 (2026년 1~5월)</h2>
+    <div class="pr-tablewrap">
+      <table data-source="monthly" data-row-key="month">
+        <thead><tr><th data-field="month">월</th><th data-field="orders">주문수</th><th data-field="daily_avg">일평균 주문</th><th data-field="coupon_avg">평균 쿠폰</th><th data-field="cm">공헌이익</th><th data-field="cm_per_order">주문당 공헌이익</th><th data-field="loss_pct">적자 주문</th><th data-field="new_pct">신규 비중</th><th data-field="cancel_pct">취소·노쇼</th></tr></thead>
+        <tbody data-draw="monthlyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pr-card" id="recs">
+    <h2>다음 프로모션을 위한 제안</h2>
+    <ol class="pr-recs">
+      <li><b>신규 고객 전용 쿠폰이나 최소 주문금액 조건을 건다.</b> 3월 주문의 대부분은 쿠폰 없이도 샀을 기존 고객이었고, 이들에게 준 할인이 손실의 대부분입니다.</li>
+      <li><b>쿠폰 상한은 1만 원 이하로, 수수료에 연동한다.</b> 예를 들어 주문 수수료의 50% 이내로 두면 적자 주문이 생기지 않습니다. 1.5만 원 쿠폰은 금액만 크고 주문의 질은 같았습니다.</li>
+      <li><b>회원 단위로 무작위 배정해서 다시 실험한다.</b> 쿠폰을 받고도 사지 않은 고객까지 기록해야 금액별 전환 효과를 잴 수 있습니다.</li>
+    </ol>
+  </div>
+
+  <details id="method">
+    <summary>분석 방법과 정의</summary>
+    <p>평시 추정: 2026년 2월과 4월의 일평균 주문을 평균 내어 31일을 곱했습니다. 2025년의 계절성(3월 ÷ 2·4월 평균)을 적용한 다른 방법도 거의 같은 값(약 4,410건)을 냈습니다. 평시 공헌이익은 평시 추정 주문수에 2·4월 주문당 평균 공헌이익을 곱했습니다.</p>
+    <p>취소·노쇼 비율은 결과가 확정된 주문(수강완료·취소·노쇼)만으로 계산했고, 아직 수강 전인 예약확정 주문은 뺐습니다. 35% 상한은 정액 쿠폰이 정가의 35%를 넘을 때 35%로 깎인 주문(45건)입니다.</p>
+    <p>신규 증가분은 3월 신규 주문수에서 2·4월 평균 신규 주문수를 뺀 값이고, 회수액은 여기에 3월 신규 코호트의 1인당 90일 추가 공헌이익을 곱한 값입니다.</p>
+  </details>
+</div>
+
+<script>
+window.PR = (function () {
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const loc = (n) => Math.round(n).toLocaleString('ko-KR');
+  function fmt(v, f) {
+    if (v == null || v === '' || isNaN(+v)) return '—';
+    const n = +v, s = n > 0 ? '+' : n < 0 ? '−' : '';
+    switch (f) {
+      case 'won': return (n < 0 ? '−' : '') + loc(Math.abs(n)) + '원';
+      case 'man': return (n < 0 ? '−' : '') + loc(Math.abs(n) / 1e4) + '만 원';
+      case 'sman': return s + loc(Math.abs(n) / 1e4) + '만 원';
+      case 'pct': return n.toFixed(1) + '%';
+      case 'spct': return s + Math.abs(n).toFixed(1) + '%';
+      case 'sint': return s + loc(Math.abs(n));
+      case 'dec': return n.toFixed(1);
+      default: return loc(n);
+    }
+  }
+  function placeholder(el, st, what) {
+    el.replaceChildren();
+    if (st === 'error') { const p = document.createElement('p'); p.className = 'pr-empty'; p.textContent = what + ' 데이터를 불러오지 못했습니다.'; el.append(p); }
+    else el.textContent = '—';
+  }
+  function tipShow(el, tip, lines, x, y) {
+    tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); if (i === 0) d.className = 'pr-tip-t'; d.textContent = t; return d; }));
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth, maxX = el.scrollLeft + el.clientWidth - 4;
+    let left = x + 12; if (left + tw > maxX) left = x - tw - 12;
+    tip.style.left = Math.max(el.scrollLeft + 4, left) + 'px';
+    tip.style.top = y + 'px';
+  }
+  function makeTip(el) { const t = document.createElement('div'); t.className = 'pr-tip'; t.style.display = 'none'; el.append(t); return t; }
+
+  // 일별 막대 차트 (x축 = 하루 단위)
+  function daily(el, o) {
+    const r = dash.data('daily');
+    if (r.status !== 'ok') return placeholder(el, r.status, '일별');
+    const imp = o.ref ? dash.data('impact') : null;
+    const rows = r.data.map((d) => Object.assign({}, d, { dt: new Date(d.date + 'T00:00:00Z'), val: +d[o.field] }));
+    const first = !el.querySelector('svg');
+    const keepScroll = el.scrollLeft;
+    el.replaceChildren();
+    const H = 230, mt = 26, mb = 40, mr = 10, STEP = 17;
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const gBand = svg.append('g'), gGrid = svg.append('g'), gBars = svg.append('g'), gRef = svg.append('g'), gAx = svg.append('g').attr('class', 'pr-axis'), gX = svg.append('g'), gHit = svg.append('g');
+    let refVal = null;
+    if (imp && imp.status === 'ok' && imp.data[0]) refVal = +imp.data[0][o.ref] / 31;
+    const ymax = d3.max(rows, (d) => d.val);
+    const y = d3.scaleLinear().domain([0, Math.max(ymax, refVal || 0) * 1.08]).nice(4).range([H - mb, mt]);
+    const ticks = y.ticks(4);
+    const tl = gAx.selectAll('text').data(ticks).join('text').attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text((d) => o.tick(d));
+    const ml = (d3.max(tl.nodes(), (n) => n.getComputedTextLength()) || 20) + 10;
+    tl.attr('x', ml - 6);
+    const W = Math.max(el.clientWidth, ml + mr + rows.length * STEP);
+    svg.attr('width', W);
+    const x = d3.scaleBand().domain(rows.map((d) => d.date)).range([ml, W - mr]).paddingInner(0.2);
+    const half = (x.step() - x.bandwidth()) / 2;
+    const pr = rows.filter((d) => d.promo);
+    if (pr.length) {
+      const x0 = x(pr[0].date) - half, x1 = x(pr[pr.length - 1].date) + x.bandwidth() + half;
+      gBand.append('rect').attr('class', 'pr-band').attr('x', x0).attr('width', x1 - x0).attr('y', mt - 18).attr('height', H - mb - mt + 18);
+      gBand.append('text').attr('class', 'pr-band-label').attr('x', x0 + 6).attr('y', mt - 6).text('프로모션 기간 (3/1 ~ 3/31)');
+    }
+    gGrid.selectAll('line').data(ticks.filter((t) => t > 0)).join('line').attr('class', 'pr-grid').attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+    gGrid.append('line').attr('class', 'pr-base').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0));
+    const bars = gBars.selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.date)).attr('width', x.bandwidth())
+      .attr('y', (d) => y(Math.max(0, d.val))).attr('height', (d) => Math.abs(y(d.val) - y(0)))
+      .attr('rx', 1.5)
+      .style('fill', (d) => d.promo ? dash.colors[0] : 'var(--cds-chart-muted)');
+    if (refVal != null && pr.length) {
+      const x0 = x(pr[0].date), x1 = x(pr[pr.length - 1].date) + x.bandwidth();
+      gRef.append('line').attr('class', 'pr-ref').attr('x1', x0).attr('x2', x1).attr('y1', y(refVal)).attr('y2', y(refVal));
+      gRef.append('text').attr('class', 'pr-ref-label').attr('x', x1 + 4).attr('y', y(refVal)).attr('dy', '0.32em').text('평시 추정 ' + o.refLabel(refVal));
+    }
+    // x축: 날짜(일) + 월 표시
+    gX.selectAll('text.d').data(rows).join('text')
+      .attr('class', (d) => 'pr-tick' + ([0, 6].includes(d.dt.getUTCDay()) ? ' pr-tick-we' : ''))
+      .attr('x', (d) => x(d.date) + x.bandwidth() / 2).attr('y', H - mb + 14).attr('text-anchor', 'middle')
+      .style('font-size', '10px').text((d) => d.dt.getUTCDate());
+    gX.selectAll('text.m').data(rows.filter((d) => d.dt.getUTCDate() === 1)).join('text')
+      .attr('class', 'pr-month').attr('x', (d) => x(d.date)).attr('y', H - mb + 32)
+      .text((d) => (d.dt.getUTCMonth() + 1) + '월');
+    gX.selectAll('line').data(rows.filter((d) => d.dt.getUTCDate() === 1)).join('line')
+      .attr('class', 'pr-base').attr('x1', (d) => x(d.date) - half).attr('x2', (d) => x(d.date) - half).attr('y1', H - mb).attr('y2', H - mb + 22);
+    // 호버
+    const tip = makeTip(el);
+    const hl = gHit.append('rect').attr('class', 'pr-hl').style('display', 'none');
+    gHit.selectAll('rect.pr-hit').data(rows).join('rect').attr('class', 'pr-hit')
+      .attr('x', (d) => x(d.date) - half).attr('width', x.step()).attr('y', mt - 18).attr('height', H - mt + 18)
+      .on('pointerenter pointermove', function (ev, d) {
+        hl.style('display', null).attr('x', x(d.date) - 1).attr('width', x.bandwidth() + 2).attr('y', y(Math.max(0, d.val)) - 1).attr('height', Math.abs(y(d.val) - y(0)) + 2);
+        const lines = [(d.dt.getUTCMonth() + 1) + '월 ' + d.dt.getUTCDate() + '일 (' + WD[d.dt.getUTCDay()] + ')' + (d.promo ? ' · 프로모션' : '')];
+        lines.push('주문 ' + fmt(d.orders) + '건');
+        lines.push('주문당 평균 쿠폰 ' + fmt(d.coupon_avg, 'won') + ' (쿠폰 사용 ' + (+d.coupon_rate).toFixed(1) + '%)');
+        lines.push('공헌이익 ' + fmt(d.cm, 'man'));
+        tipShow(el, tip, lines, x(d.date) + x.bandwidth() / 2, mt);
+      })
+      .on('pointerleave', () => { tip.style.display = 'none'; hl.style('display', 'none'); });
+    // 처음 그릴 때 3월이 보이도록 스크롤
+    if (first && pr.length && W > el.clientWidth) el.scrollLeft = Math.max(0, x(pr[0].date) - x.step() * 10);
+    else el.scrollLeft = keepScroll;
+  }
+
+  // 가로 막대 차트
+  function hbar(el, o) {
+    const r = dash.data(o.source);
+    if (r.status !== 'ok') return placeholder(el, r.status, o.what);
+    const rows = (o.filter ? r.data.filter(o.filter) : r.data).map((d) => Object.assign({}, d, { val: +d[o.field] }));
+    el.replaceChildren();
+    const rowH = 30, mt = 4, mb = 4, H = mt + mb + rows.length * rowH;
+    const svg = d3.select(el).append('svg').attr('width', el.clientWidth).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-lab').attr('dy', '0.32em').text((d) => d[o.label]);
+    const ml = (d3.max(labs.nodes(), (n) => n.getComputedTextLength()) || 40) + 12;
+    const vals = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-val').attr('dy', '0.32em').text((d) => fmt(d.val, o.fmt));
+    const vw = (d3.max(vals.nodes(), (n) => n.getComputedTextLength()) || 30) + 8;
+    const W = el.clientWidth;
+    const lo = Math.min(0, d3.min(rows, (d) => d.val)), hi = Math.max(0, d3.max(rows, (d) => d.val));
+    const x = d3.scaleLinear().domain([lo, hi]).range([ml + (lo < 0 ? vw : 0), W - vw]);
+    const y = d3.scaleBand().domain(rows.map((d) => d[o.label])).range([mt, H - mb]).paddingInner(0.3);
+    labs.attr('x', 0).attr('y', (d) => y(d[o.label]) + y.bandwidth() / 2);
+    svg.insert('g', ':first-child').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(Math.min(0, d.val))).attr('width', (d) => Math.abs(x(d.val) - x(0)))
+      .attr('y', (d) => y(d[o.label])).attr('height', y.bandwidth()).attr('rx', 2)
+      .style('fill', (d) => o.color(d));
+    svg.append('line').attr('class', 'pr-base').attr('x1', x(0)).attr('x2', x(0)).attr('y1', mt).attr('y2', H - mb);
+    vals.attr('y', (d) => y(d[o.label]) + y.bandwidth() / 2)
+      .attr('x', (d) => d.val >= 0 ? x(d.val) + 4 : x(d.val) - 4).attr('text-anchor', (d) => d.val >= 0 ? 'start' : 'end');
+  }
+
+  // 세로 막대 차트 (코호트)
+  function vbar(el, o) {
+    const r = dash.data(o.source);
+    if (r.status !== 'ok') return placeholder(el, r.status, o.what);
+    const rows = r.data.map((d) => Object.assign({}, d, { val: +d[o.field] }));
+    el.replaceChildren();
+    const W = el.clientWidth, H = 210, mt = 20, mb = 28, ml = 4, mr = 4;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleBand().domain(rows.map((d) => d[o.label])).range([ml, W - mr]).paddingInner(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.val) * 1.15]).range([H - mb, mt]);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d[o.label])).attr('width', x.bandwidth()).attr('y', (d) => y(d.val)).attr('height', (d) => y(0) - y(d.val)).attr('rx', 2)
+      .style('fill', (d) => o.color(d));
+    svg.append('line').attr('class', 'pr-base').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-val').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(d[o.label]) + x.bandwidth() / 2).attr('y', (d) => y(d.val) - 5).text((d) => fmt(d.val, o.fmt));
+    const small = x.bandwidth() < 44;
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-tick').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(d[o.label]) + x.bandwidth() / 2).attr('y', H - mb + 16)
+      .text((d) => { const [yy, mm] = String(d[o.label]).split('-'); return small ? (+mm) + '월' : yy.slice(2) + '.' + mm; });
+  }
+
+  function tbody(el, source, cols, hiFn) {
+    const r = dash.data(source);
+    el.replaceChildren();
+    if (r.status !== 'ok') { if (r.status === 'error') { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.className = 'pr-empty'; td.textContent = '데이터를 불러오지 못했습니다.'; } return; }
+    r.data.forEach((d) => {
+      const tr = el.insertRow();
+      if (hiFn && hiFn(d)) tr.className = 'pr-hi';
+      cols.forEach(([f, k]) => { tr.insertCell().textContent = k ? fmt(d[f], k) : d[f]; });
+    });
+  }
+  return { fmt, daily, hbar, vbar, tbody, placeholder };
+})();
+</script>
+
+<script>
+dash.calc('payback', {
+  title: '늘어난 신규 고객의 90일 회수액',
+  description: '3월 신규 주문 증가분 × 3월 신규 코호트의 1인당 90일 추가 공헌이익',
+  inputs: ['growth', 'cohort'],
+  fn: (growth, cohort) => {
+    const g = growth.find((r) => r.dim === '신규_재구매' && r.segment === '신규');
+    const c = cohort.find((r) => r.cohort === '2026-03');
+    if (!g || !c) return [];
+    const newIncr = Math.round(+g.march - +g.base);
+    return [{ new_incr: newIncr, cm_90d: +c.cm_90d, recovered: Math.round(newIncr * +c.cm_90d) }];
+  }
+});
+
+dash.onData(() => {
+  document.querySelectorAll('.pr .pr-sw-promo').forEach((e) => { e.style.background = dash.colors[0]; });
+});
+
+dash.draw('v', (el) => {
+  const r = dash.data(el.dataset.source);
+  if (r.status !== 'ok' || !Array.isArray(r.data)) { el.textContent = '—'; return; }
+  let row;
+  if (el.dataset.where) {
+    const i = el.dataset.where.indexOf('=');
+    const k = el.dataset.where.slice(0, i), v = decodeURIComponent(el.dataset.where.slice(i + 1));
+    row = r.data.find((d) => String(d[k]) === v);
+  } else row = r.data[+(el.dataset.row || 0)];
+  el.textContent = row ? PR.fmt(row[el.dataset.field], el.dataset.fmt) : '—';
+});
+
+dash.draw('dailyOrders', (el) => PR.daily(el, {
+  field: 'orders', ref: 'baseline_orders', aria: '2026년 2~4월 일별 주문수 막대 차트. 3월 프로모션 기간에 주문이 평시 추정치보다 높다.',
+  tick: (v) => PR.fmt(v), refLabel: (v) => PR.fmt(v) + '건/일'
+}));
+dash.draw('dailyCoupon', (el) => PR.daily(el, {
+  field: 'coupon_avg', aria: '2026년 2~4월 일별 주문당 평균 쿠폰 금액 막대 차트. 3월에만 약 9천 원으로 높다.',
+  tick: (v) => PR.fmt(v / 1000, 'dec').replace('.0', '') + '천'
+}));
+dash.draw('dailyCm', (el) => PR.daily(el, {
+  field: 'cm', ref: 'baseline_cm', aria: '2026년 2~4월 일별 공헌이익 막대 차트. 3월 프로모션 기간에 평시 추정치보다 낮다.',
+  tick: (v) => PR.fmt(v / 1e4) + '만', refLabel: (v) => PR.fmt(v, 'man') + '/일'
+}));
+
+const ARM_MAIN = ['쿠폰 없음', '1만 원', '1.2만 원', '1.5만 원'];
+dash.draw('armsCm', (el) => PR.hbar(el, {
+  source: 'arms', what: '쿠폰', field: 'cm_per_order', label: 'arm', fmt: 'won',
+  aria: '쿠폰 금액별 주문당 공헌이익 가로 막대. 쿠폰이 클수록 낮고 35% 상한 주문은 마이너스.',
+  color: (d) => d.val < 0 ? 'var(--cds-chart-status-critical)' : d.arm === '쿠폰 없음' ? 'var(--cds-chart-muted)' : dash.colors[0]
+}));
+dash.draw('armsLoss', (el) => PR.hbar(el, {
+  source: 'arms', what: '쿠폰', field: 'loss_pct', label: 'arm', fmt: 'pct',
+  aria: '쿠폰 금액별 적자 주문 비율 가로 막대. 쿠폰이 클수록 높다.',
+  color: (d) => d.arm === '쿠폰 없음' ? 'var(--cds-chart-muted)' : 'var(--cds-chart-status-critical)'
+}));
+dash.draw('armsBody', (el) => PR.tbody(el, 'arms', [['arm'], ['orders', 'int'], ['aov', 'won'], ['coupon_avg', 'won'], ['cm_per_order', 'won'], ['loss_pct', 'pct'], ['cancel_pct', 'pct'], ['new_pct', 'pct']]));
+dash.draw('growthNew', (el) => PR.hbar(el, {
+  source: 'growth', what: '증가율', field: 'growth_pct', label: 'segment', fmt: 'spct', filter: (d) => d.dim === '신규_재구매',
+  aria: '신규와 재구매 고객의 3월 주문 증가율 가로 막대.', color: () => dash.colors[0]
+}));
+dash.draw('growthCh', (el) => PR.hbar(el, {
+  source: 'growth', what: '증가율', field: 'growth_pct', label: 'segment', fmt: 'spct', filter: (d) => d.dim === '유입채널',
+  aria: '유입채널별 3월 주문 증가율 가로 막대.', color: () => dash.colors[0]
+}));
+dash.draw('cohortBars', (el) => PR.vbar(el, {
+  source: 'cohort', what: '코호트', field: 'repurchase_pct', label: 'cohort', fmt: 'pct',
+  aria: '2025년 10월부터 2026년 8월까지 첫 구매월별 신규 고객의 90일 재구매율 세로 막대. 3월이 강조되어 있다.',
+  color: (d) => d.cohort === '2026-03' ? dash.colors[0] : 'var(--cds-chart-muted)'
+}));
+dash.draw('monthlyBody', (el) => PR.tbody(el, 'monthly', [['month'], ['orders', 'int'], ['daily_avg', 'dec'], ['coupon_avg', 'won'], ['cm', 'man'], ['cm_per_order', 'won'], ['loss_pct', 'pct'], ['new_pct', 'pct'], ['cancel_pct', 'pct']], (d) => d.month === '2026-03'));
+</script>

@@ -1,0 +1,12 @@
+# 비밀 정보 (절대 올리지 않음)
+.env
+*.env
+!.env.example
+password*.txt
+
+# 로컬 도구 설정·캐시
+.claude/
+__pycache__/
+*.pkl
+.DS_Store
+Thumbs.db

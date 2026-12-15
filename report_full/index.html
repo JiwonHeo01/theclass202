@@ -1,0 +1,579 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.pr { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1100px; margin: 0 auto; }
+.pr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.pr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pr-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.pr-lead { font-size: var(--cds-font-size-body); line-height: 1.7; margin: 0 0 var(--cds-gap-lg); }
+.pr-lead b { font-weight: var(--cds-font-weight-medium); }
+.pr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.pr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-lg); min-width: 0; }
+.pr-kpis .pr-card { margin-bottom: 0; }
+.pr-k-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-k-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+.pr-k-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-bad { color: var(--color-bad); }
+.pr-desc { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); line-height: 1.6; }
+.pr-scroll { position: relative; overflow-x: auto; min-height: 230px; }
+.pr-chart { position: relative; min-height: 200px; }
+.pr-hint { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+.pr svg text { font-family: var(--font-anthropic-sans); }
+.pr-axis text, .pr-tick { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr-tick-we { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pr-month { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.pr-grid { stroke: var(--cds-chart-grid); stroke-width: 1; }
+.pr-base { stroke: var(--cds-chart-axis); stroke-width: 1; }
+.pr-band { fill: var(--cds-chart-reference); opacity: 0.08; }
+.pr-band-label { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-ref { stroke: var(--color-fg); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.pr-ref-label { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.pr-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr-lab { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+.pr-hit { fill: transparent; cursor: crosshair; }
+.pr-hl { fill: none; stroke: var(--color-fg); stroke-width: 1.5; }
+.pr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.pr-tip div + div { color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.pr-tip .pr-tip-t { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.pr-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pr-sw-promo { background: var(--cds-chart-muted); }
+.pr-sw-normal { background: var(--cds-chart-muted); }
+.pr-sw-ref { width: 16px; height: 0; border-top: 2px dashed var(--color-fg); border-radius: 0; vertical-align: 3px; }
+.pr-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.pr-grid2 .pr-card { margin-bottom: 0; }
+.pr-row { margin-bottom: var(--cds-gap-lg); }
+.pr-tablewrap { overflow-x: auto; }
+.pr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr th, .pr td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pr th:first-child, .pr td:first-child { text-align: left; }
+.pr th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.pr tr.pr-hi td { font-weight: var(--cds-font-weight-medium); background: color-mix(in srgb, var(--cds-chart-reference) 8%, transparent); }
+.pr-recs { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+.pr-recs li { margin-bottom: var(--cds-gap-xs); }
+.pr-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+.pr summary { cursor: pointer; color: var(--color-fg); }
+@media print { .pr-scroll { overflow: visible; } .pr-hint { display: none; } }
+</style>
+<style>
+.pr-sec { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); }
+.pr-sec-desc { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-md); line-height: 1.6; }
+.pr-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-lg); margin-bottom: var(--cds-gap-lg); }
+.pr-grid3 .pr-card { margin-bottom: 0; }
+.pr-find { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+.pr-find li { margin-bottom: var(--cds-gap-xs); }
+.pr-heat-v { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pr-dimcell { color: var(--color-fg-muted); }
+</style>
+
+<div class="pr">
+  <h1 id="title">더클래스 주문 데이터 전체 EDA</h1>
+  <p class="pr-sub">theclass202.csv · 주문일자 <span data-draw="t" data-source="summary" data-field="start" data-row="0">—</span> ~ <span data-draw="t" data-source="summary" data-field="end" data-row="0">—</span> · 고객, 유입, 상품, 가격, 시점, 품질, 취소, 공급(클래스)까지 12개 관점</p>
+
+  <p class="pr-lead" id="lead">23개월 동안 주문 <b data-draw="v" data-source="summary" data-field="orders" data-row="0">—</b>건, 회원 <b data-draw="v" data-source="summary" data-field="members" data-row="0">—</b>명, 클래스 <b data-draw="v" data-source="summary" data-field="classes" data-row="0">—</b>개의 데이터입니다. 월 주문은 2025년 1월 <b data-draw="v" data-source="monthly" data-field="orders" data-where="month=2025-01">—</b>건에서 2026년 11월 <b data-draw="v" data-source="monthly" data-field="orders" data-where="month=2026-11">—</b>건으로 늘었습니다. 성별·연령·요일·지역 같은 대부분의 구분에서는 객단가·취소율·평점이 거의 같았습니다. <b>차이가 크게 나는 축은 카테고리, 수강인원, 유입채널(신규 비중), 기기(Web 취소율)</b> 네 가지입니다.</p>
+
+  <div class="pr-kpis">
+    <div class="pr-card" id="kpi-orders" data-embeddable>
+      <div class="pr-k-label">전체 주문</div>
+      <div class="pr-k-val"><span data-draw="v" data-source="summary" data-field="orders" data-row="0">—</span>건</div>
+      <div class="pr-k-note">회원 1인당 <span data-draw="v" data-source="summary" data-field="orders_per_member" data-row="0" data-fmt="dec2">—</span>건</div>
+    </div>
+    <div class="pr-card" id="kpi-gmv" data-embeddable>
+      <div class="pr-k-label">거래액 (실결제 합계)</div>
+      <div class="pr-k-val" data-draw="v" data-source="summary" data-field="gmv" data-row="0" data-fmt="eok">—</div>
+      <div class="pr-k-note">주문당 평균 <span data-draw="v" data-source="summary" data-field="aov" data-row="0" data-fmt="won">—</span></div>
+    </div>
+    <div class="pr-card" id="kpi-cm" data-embeddable>
+      <div class="pr-k-label">공헌이익 합계</div>
+      <div class="pr-k-val" data-draw="v" data-source="summary" data-field="cm" data-row="0" data-fmt="eok">—</div>
+      <div class="pr-k-note">수수료 <span data-draw="v" data-source="summary" data-field="fee" data-row="0" data-fmt="eok">—</span>에서 쿠폰을 뺀 값</div>
+    </div>
+    <div class="pr-card" id="kpi-cancel" data-embeddable>
+      <div class="pr-k-label">취소·노쇼율</div>
+      <div class="pr-k-val"><span data-draw="v" data-source="summary" data-field="cancel_pct" data-row="0" data-fmt="pct">—</span></div>
+      <div class="pr-k-note">수강 결과가 확정된 주문 기준</div>
+    </div>
+    <div class="pr-card" id="kpi-rating" data-embeddable>
+      <div class="pr-k-label">평균 평점 (5점 만점)</div>
+      <div class="pr-k-val"><span data-draw="v" data-source="summary" data-field="rating" data-row="0" data-fmt="dec2">—</span></div>
+      <div class="pr-k-note">수강완료 중 리뷰 작성 <span data-draw="v" data-source="summary" data-field="review_pct" data-row="0" data-fmt="pct">—</span></div>
+    </div>
+    <div class="pr-card" id="kpi-repeat" data-embeddable>
+      <div class="pr-k-label">2회 이상 구매한 회원</div>
+      <div class="pr-k-val"><span data-draw="v" data-source="summary" data-field="repeat_member_pct" data-row="0" data-fmt="pct">—</span></div>
+      <div class="pr-k-note">평균 수강인원 <span data-draw="v" data-source="summary" data-field="headcount" data-row="0" data-fmt="dec2">—</span>명</div>
+    </div>
+  </div>
+
+  <div class="pr-card" id="findings">
+    <h2>한눈에 보는 결과</h2>
+    <ol class="pr-find">
+      <li><b>성장은 재구매가 이끌었습니다.</b> 신규 주문 비중이 2025년 1월 <span data-draw="v" data-source="monthly" data-field="new_pct" data-where="month=2025-01" data-fmt="pct">—</span>에서 2026년 11월 <span data-draw="v" data-source="monthly" data-field="new_pct" data-where="month=2026-11" data-fmt="pct">—</span>로 줄었습니다.</li>
+      <li><b>객단가는 수강인원이 정합니다.</b> 1명 주문은 평균 <span data-draw="v" data-source="seg" data-field="aov" data-where="dim=인원&amp;segment=1명" data-fmt="won">—</span>, 4명 주문은 <span data-draw="v" data-source="seg" data-field="aov" data-where="dim=인원&amp;segment=4명" data-fmt="won">—</span>입니다.</li>
+      <li><b>카테고리 간 차이가 가장 큽니다.</b> 주문당 공헌이익은 뷰티_퍼스널컬러 <span data-draw="v" data-source="seg" data-field="cm_per_order" data-where="dim=카테고리&amp;segment=뷰티_퍼스널컬러" data-fmt="won">—</span>, 음악_댄스 <span data-draw="v" data-source="seg" data-field="cm_per_order" data-where="dim=카테고리&amp;segment=음악_댄스" data-fmt="won">—</span>로 약 3배 차이입니다.</li>
+      <li><b>성별·연령대에 따른 차이는 거의 없습니다.</b> 연령대마다 카테고리 선호 비율까지 비슷합니다. 고객층은 여성 <span data-draw="v" data-source="seg" data-field="share" data-where="dim=성별&amp;segment=여성" data-fmt="pct">—</span>, 20~30대 약 80%로 좁습니다.</li>
+      <li><b>거래액은 일부 클래스에 몰려 있습니다.</b> 상위 20% 클래스가 거래액의 <span data-draw="v" data-source="pareto" data-field="gmv_share" data-where="top_pct=20" data-fmt="pct">—</span>를 차지합니다.</li>
+      <li><b>수강은 주말, 주문은 목·금요일에 몰립니다.</b> 토·일 수강이 약 70%이고, 주문부터 수강까지 중앙값은 <span data-draw="v" data-source="summary" data-field="lead_median" data-row="0">—</span>일입니다.</li>
+      <li><b>평점은 변별력이 낮습니다.</b> 5점이 <span data-draw="v" data-source="dist" data-field="pct" data-where="dim=평점&amp;bucket=5.0" data-fmt="pct">—</span>이고, 대부분의 구분에서 평균이 4.6~4.75 사이입니다.</li>
+      <li><b>재구매 주기는 깁니다.</b> 두 번째 구매까지 30일 이내인 회원은 <span data-draw="v" data-source="gap" data-field="pct" data-where="bucket=30일 이내" data-fmt="pct">—</span>뿐이고, 91일 이상이 절반이 넘습니다.</li>
+    </ol>
+  </div>
+
+  <!-- 1. 시간 추세 -->
+  <h2 class="pr-sec" id="sec-trend">1. 월별 추세</h2>
+  <p class="pr-sec-desc">주문일자 기준 월별 값입니다. 2026년 3월은 쿠폰 프로모션 달이라 따로 표시했습니다.</p>
+  <div class="pr-card" id="m-orders" data-embeddable data-source="monthly">
+    <h2>월별 주문수</h2>
+    <p class="pr-desc">연말(10~12월)과 봄(3~5월)에 높고 1~2월에 낮은 계절 패턴이 두 해 모두 보입니다. 막대에 마우스를 올리면 그달의 값이 보입니다.</p>
+    <div class="pr-chart" data-draw="mOrders">—</div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="m-new" data-embeddable data-source="monthly">
+      <h2>월별 신규 주문 비중</h2>
+      <p class="pr-desc">데이터가 2025년 1월에 시작해 초반에는 기존 고객도 신규로 잡힙니다. 그래도 2025년 하반기 이후 꾸준히 줄고 있습니다.</p>
+      <div class="pr-chart" data-draw="mNew">—</div>
+    </div>
+    <div class="pr-card" id="m-cm" data-embeddable data-source="monthly">
+      <h2>월별 공헌이익</h2>
+      <p class="pr-desc">주문수와 같은 모양으로 움직이고, 쿠폰을 크게 쓴 2026년 3월만 크게 꺾였습니다.</p>
+      <div class="pr-chart" data-draw="mCm">—</div>
+    </div>
+  </div>
+  <div class="pr-card" id="m-table" data-embeddable>
+    <h2>월별 상세</h2>
+    <p class="pr-desc">객단가·평점은 23개월 내내 거의 일정합니다. 2026년 11월의 취소·노쇼율이 높은 것은 아직 수강 전인 주문이 빠져서, 일찍 일어나는 취소가 상대적으로 많이 잡힌 영향으로 보입니다.</p>
+    <div class="pr-tablewrap">
+      <table data-source="monthly" data-row-key="month">
+        <thead><tr><th data-field="month">월</th><th data-field="orders">주문수</th><th data-field="members">구매 회원</th><th data-field="gmv">거래액</th><th data-field="cm">공헌이익</th><th data-field="aov">객단가</th><th data-field="coupon_avg">평균 쿠폰</th><th data-field="new_pct">신규 비중</th><th data-field="cancel_pct">취소·노쇼</th><th data-field="rating">평점</th></tr></thead>
+        <tbody data-draw="monthlyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. 고객 -->
+  <h2 class="pr-sec" id="sec-customer">2. 고객</h2>
+  <p class="pr-sec-desc">고객 구성은 한쪽으로 치우쳐 있지만, 구분별 구매 행동(객단가·취소율·평점)은 거의 같습니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="c-gender" data-embeddable data-source="seg">
+      <h2>성별 주문 비중</h2>
+      <div class="pr-chart" data-draw="cGender" style="min-height:70px">—</div>
+    </div>
+    <div class="pr-card" id="c-age" data-embeddable data-source="seg">
+      <h2>연령대별 주문 비중</h2>
+      <div class="pr-chart" data-draw="cAge">—</div>
+    </div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="c-freq" data-embeddable data-source="dist">
+      <h2>회원별 구매 횟수</h2>
+      <p class="pr-desc">회원의 37%는 한 번만 샀고, 6회 이상 산 단골도 13%입니다.</p>
+      <div class="pr-chart" data-draw="cFreq">—</div>
+    </div>
+    <div class="pr-card" id="c-gap" data-embeddable data-source="gap">
+      <h2>첫 구매에서 두 번째 구매까지 걸린 기간</h2>
+      <p class="pr-desc">2회 이상 산 회원 기준입니다. 3개월 안에 다시 사는 회원은 약 1/3입니다.</p>
+      <div class="pr-chart" data-draw="cGap">—</div>
+    </div>
+  </div>
+  <div class="pr-card" id="c-heat" data-embeddable data-source="cross">
+    <h2>연령대별 카테고리 선호 (연령대 안에서의 주문 비율)</h2>
+    <p class="pr-desc">가로로 읽으면 각 연령대가 어떤 카테고리를 샀는지입니다. 모든 연령대가 거의 같은 비율로 사서, 연령대만으로 추천을 나누기는 어렵습니다. 유입채널별 연령 구성도 같은 모습이었습니다(채널마다 20대 44%, 30대 36% 안팎).</p>
+    <div class="pr-scroll" data-draw="cHeat" style="min-height:200px">—</div>
+  </div>
+
+  <!-- 3. 유입·기기 -->
+  <h2 class="pr-sec" id="sec-channel">3. 유입채널과 기기</h2>
+  <p class="pr-sec-desc">채널마다 맡은 역할이 다릅니다. 인스타그램·네이버검색은 신규를 데려오고, 앱푸시_CRM은 재구매만 만듭니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="ch-share" data-embeddable data-source="seg">
+      <h2>유입채널별 주문 비중</h2>
+      <div class="pr-chart" data-draw="chShare">—</div>
+    </div>
+    <div class="pr-card" id="ch-new" data-embeddable data-source="seg">
+      <h2>유입채널별 신규 주문 비중</h2>
+      <p class="pr-desc">유튜브_블로그는 전부 신규, 앱푸시_CRM은 전부 재구매입니다.</p>
+      <div class="pr-chart" data-draw="chNew">—</div>
+    </div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="ch-cm" data-embeddable data-source="seg">
+      <h2>유입채널별 주문당 공헌이익</h2>
+      <p class="pr-desc">인스타그램 주문은 쿠폰 사용이 많아 다른 채널보다 낮습니다.</p>
+      <div class="pr-chart" data-draw="chCm">—</div>
+    </div>
+    <div class="pr-card" id="dv-cancel" data-embeddable data-source="seg">
+      <h2>기기별 취소·노쇼율</h2>
+      <p class="pr-desc">Web 주문만 취소가 눈에 띄게 많습니다. 기기별 주문 비중은 iOS 52%, Android 36%, Web 12%입니다.</p>
+      <div class="pr-chart" data-draw="dvCancel" style="min-height:100px">—</div>
+    </div>
+  </div>
+
+  <!-- 4. 카테고리·지역 -->
+  <h2 class="pr-sec" id="sec-product">4. 카테고리와 지역</h2>
+  <p class="pr-sec-desc">카테고리는 이 데이터에서 차이가 가장 크게 나는 축입니다. 지역은 객단가 차이가 조금 있을 뿐 나머지는 비슷합니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="p-share" data-embeddable data-source="seg">
+      <h2>카테고리별 주문 비중</h2>
+      <div class="pr-chart" data-draw="pShare">—</div>
+    </div>
+    <div class="pr-card" id="p-cm" data-embeddable data-source="seg">
+      <h2>카테고리별 주문당 공헌이익</h2>
+      <p class="pr-desc">뷰티는 객단가와 수수료율(16.5%)이 모두 높고, 음악_댄스·드로잉은 객단가가 낮습니다.</p>
+      <div class="pr-chart" data-draw="pCm">—</div>
+    </div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="p-cancel" data-embeddable data-source="seg">
+      <h2>카테고리별 취소·노쇼율</h2>
+      <p class="pr-desc">야외 활동이 많은 액티비티_스포츠가 가장 높습니다.</p>
+      <div class="pr-chart" data-draw="pCancel">—</div>
+    </div>
+    <div class="pr-card" id="p-rating" data-embeddable data-source="seg">
+      <h2>카테고리별 평균 평점</h2>
+      <p class="pr-desc">취소율이 높은 카테고리가 평점도 낮습니다. 차이 폭은 0.2점 안쪽입니다.</p>
+      <div class="pr-chart" data-draw="pRating">—</div>
+    </div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="r-share" data-embeddable data-source="seg">
+      <h2>지역별 주문 비중</h2>
+      <div class="pr-chart" data-draw="rShare">—</div>
+    </div>
+    <div class="pr-card" id="r-aov" data-embeddable data-source="seg">
+      <h2>지역별 객단가</h2>
+      <p class="pr-desc">제주·서울_기타·경기_인천이 높고, 주문이 가장 많은 서울_성수가 가장 낮습니다.</p>
+      <div class="pr-chart" data-draw="rAov">—</div>
+    </div>
+  </div>
+
+  <!-- 5. 가격·인원 -->
+  <h2 class="pr-sec" id="sec-price">5. 수강인원과 가격대</h2>
+  <p class="pr-sec-desc">한 주문의 크기는 1인당 가격보다 몇 명이 함께 오는지에 더 크게 좌우됩니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="h-share" data-embeddable data-source="seg">
+      <h2>수강인원별 주문 비중</h2>
+      <p class="pr-desc">혼자 오는 주문과 2명 주문이 90%입니다.</p>
+      <div class="pr-chart" data-draw="hShare">—</div>
+    </div>
+    <div class="pr-card" id="h-cm" data-embeddable data-source="seg">
+      <h2>수강인원별 주문당 공헌이익</h2>
+      <p class="pr-desc">인원에 거의 비례해서 늘어납니다. 2명 이상 주문을 늘리는 것이 객단가를 올리는 가장 직접적인 방법입니다.</p>
+      <div class="pr-chart" data-draw="hCm">—</div>
+    </div>
+  </div>
+  <div class="pr-card" id="pr-band" data-embeddable data-source="seg">
+    <h2>1인당 가격대별 주문 비중</h2>
+    <p class="pr-desc">정가총액을 수강인원으로 나눈 1인당 가격입니다. 4~8만 원이 82%로, 가격대가 좁게 모여 있습니다.</p>
+    <div class="pr-chart" data-draw="prBand">—</div>
+  </div>
+
+  <!-- 6. 시점 -->
+  <h2 class="pr-sec" id="sec-time">6. 언제 주문하고 언제 수강하나</h2>
+  <p class="pr-sec-desc">주문은 주 후반에, 수강은 주말에 몰립니다. 미리 예약하는 기간이 길든 짧든 취소율은 같았습니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="t-orderday" data-embeddable data-source="seg">
+      <h2>주문 요일</h2>
+      <p class="pr-desc">금요일이 가장 많고 일·월요일이 가장 적습니다.</p>
+      <div class="pr-chart" data-draw="tOrderDay">—</div>
+    </div>
+    <div class="pr-card" id="t-classday" data-embeddable data-source="seg">
+      <h2>수강 요일</h2>
+      <p class="pr-desc">토·일 수강이 70%입니다. 평일 클래스는 공급이나 수요가 적습니다.</p>
+      <div class="pr-chart" data-draw="tClassDay">—</div>
+    </div>
+  </div>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="t-lead" data-embeddable data-source="seg">
+      <h2>주문부터 수강까지 걸린 기간</h2>
+      <p class="pr-desc">8~14일 전 예약이 가장 많습니다. 가장 긴 예약은 27일 전이었습니다.</p>
+      <div class="pr-chart" data-draw="tLead">—</div>
+    </div>
+    <div class="pr-card" id="t-leadcancel" data-embeddable data-source="seg">
+      <h2>예약 기간별 취소·노쇼율</h2>
+      <p class="pr-desc">일찍 예약할수록 일정이 바뀌어 취소가 많을 것 같지만, 실제로는 거의 차이가 없습니다.</p>
+      <div class="pr-chart" data-draw="tLeadCancel">—</div>
+    </div>
+  </div>
+
+  <!-- 7. 품질 -->
+  <h2 class="pr-sec" id="sec-quality">7. 평점과 취소</h2>
+  <p class="pr-sec-desc">평점은 높게 몰려 있어 클래스 품질을 가려내기 어렵습니다. 취소는 고객 쪽 사유가 대부분입니다.</p>
+  <div class="pr-row pr-grid2">
+    <div class="pr-card" id="q-rating" data-embeddable data-source="dist">
+      <h2>평점 분포</h2>
+      <p class="pr-desc">0.5점 단위이고, 3점 미만은 한 건도 없습니다. 4.5점 이상이 87%입니다.</p>
+      <div class="pr-chart" data-draw="qRating">—</div>
+    </div>
+    <div class="pr-card" id="q-status" data-embeddable data-source="dist">
+      <h2>주문 상태</h2>
+      <p class="pr-desc">예약확정은 아직 수강일이 오지 않은 주문입니다.</p>
+      <div class="pr-chart" data-draw="qStatus">—</div>
+    </div>
+  </div>
+  <div class="pr-card" id="q-reason" data-embeddable data-source="dist">
+    <h2>취소 사유</h2>
+    <p class="pr-desc">일정변경과 단순변심이 75%입니다. 플랫폼이 줄일 수 있는 것은 인원미달·호스트사정(20%)입니다.</p>
+    <div class="pr-chart" data-draw="qReason">—</div>
+  </div>
+
+  <!-- 8. 공급 -->
+  <h2 class="pr-sec" id="sec-supply">8. 클래스 집중도</h2>
+  <p class="pr-sec-desc">클래스 320개는 각각 한 카테고리·한 지역에 속합니다. 클래스당 주문은 최소 122건, 중앙값 208건, 최대 3,395건입니다.</p>
+  <div class="pr-card" id="s-pareto" data-embeddable data-source="pareto">
+    <h2>거래액 상위 클래스가 차지하는 누적 비중</h2>
+    <p class="pr-desc">거래액 순으로 줄 세운 클래스의 상위 몇 %가 전체 거래액의 몇 %를 차지하는지입니다. 상위 5%(16개)가 약 1/4을 냅니다.</p>
+    <div class="pr-chart" data-draw="sPareto">—</div>
+  </div>
+  <div class="pr-card" id="s-top" data-embeddable>
+    <h2>거래액 상위 10개 클래스</h2>
+    <p class="pr-desc">1·2위 클래스는 주문이 3천 건이 넘어, 3위의 약 2배입니다. 상위 클래스의 평점·취소율은 전체 평균과 비슷합니다.</p>
+    <div class="pr-tablewrap">
+      <table data-source="topclass" data-row-key="rank">
+        <thead><tr><th data-field="rank">순위</th><th data-field="class">클래스</th><th data-field="cat">카테고리</th><th data-field="region">지역</th><th data-field="orders">주문수</th><th data-field="gmv">거래액</th><th data-field="rating">평점</th><th data-field="cancel_pct">취소·노쇼</th></tr></thead>
+        <tbody data-draw="topBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 9. 전체 표 -->
+  <h2 class="pr-sec" id="sec-all">9. 구분별 전체 지표</h2>
+  <div class="pr-card" id="seg-table" data-embeddable>
+    <h2>모든 구분의 지표 한 표에 보기</h2>
+    <p class="pr-desc">위 차트에 쓰인 값 전체입니다. 실효 수수료율은 취소 주문(수수료 0)까지 포함한 비율이라, 취소가 많은 구분일수록 낮게 나옵니다.</p>
+    <div class="pr-tablewrap">
+      <table data-source="seg" data-row-key="dim,segment">
+        <thead><tr><th data-field="dim">구분</th><th data-field="segment">값</th><th data-field="orders">주문수</th><th data-field="share">비중</th><th data-field="aov">객단가</th><th data-field="cm_per_order">주문당 공헌이익</th><th data-field="fee_rate">실효 수수료율</th><th data-field="cancel_pct">취소·노쇼</th><th data-field="rating">평점</th><th data-field="review_pct">리뷰 작성률</th><th data-field="new_pct">신규 비중</th></tr></thead>
+        <tbody data-draw="segBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <details id="method">
+    <summary>분석 방법과 정의</summary>
+    <p>객단가는 주문당 실결제금액 평균입니다. 공헌이익 = 플랫폼수수료 − 쿠폰할인액이고, 취소 주문은 0입니다. 취소·노쇼율은 결과가 확정된 주문(수강완료·취소·노쇼)만으로 계산했고 아직 수강 전인 예약확정 주문은 뺐습니다.</p>
+    <p>평점과 리뷰 작성률은 수강완료 주문 기준입니다. 예약 기간은 수강예정일 − 주문일자입니다. 1인당 가격은 정가총액 ÷ 수강인원입니다. 재구매 간격은 회원의 첫 주문과 두 번째 주문 사이 일수입니다.</p>
+    <p>신규_재구매는 원본 데이터의 표시를 그대로 썼습니다. 데이터가 2025년 1월에 시작하므로 그 이전부터 있던 고객도 초반에는 신규로 잡혔을 수 있습니다.</p>
+  </details>
+</div>
+
+<script>
+window.PR = (function () {
+  const loc = (n) => Math.round(n).toLocaleString('ko-KR');
+  function fmt(v, f) {
+    if (v == null || v === '' || isNaN(+v)) return '—';
+    const n = +v;
+    switch (f) {
+      case 'won': return (n < 0 ? '−' : '') + loc(Math.abs(n)) + '원';
+      case 'man': return (n < 0 ? '−' : '') + loc(Math.abs(n) / 1e4) + '만 원';
+      case 'eok': return (n / 1e8).toFixed(1) + '억 원';
+      case 'pct': return n.toFixed(1) + '%';
+      case 'dec': return n.toFixed(1);
+      case 'dec2': return n.toFixed(2);
+      default: return loc(n);
+    }
+  }
+  function placeholder(el, st, what) {
+    el.replaceChildren();
+    if (st === 'error') { const p = document.createElement('p'); p.className = 'pr-empty'; p.textContent = what + ' 데이터를 불러오지 못했습니다.'; el.append(p); }
+    else el.textContent = '—';
+  }
+  function makeTip(el) { const t = document.createElement('div'); t.className = 'pr-tip'; t.style.display = 'none'; el.append(t); return t; }
+  function tipShow(el, tip, lines, x, y) {
+    tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); if (i === 0) d.className = 'pr-tip-t'; d.textContent = t; return d; }));
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth, maxX = el.scrollLeft + el.clientWidth - 4;
+    let left = x + 12; if (left + tw > maxX) left = x - tw - 12;
+    tip.style.left = Math.max(el.scrollLeft + 4, left) + 'px';
+    tip.style.top = y + 'px';
+  }
+  function rowsOf(source, filter) {
+    const r = dash.data(source);
+    if (r.status !== 'ok') return { st: r.status };
+    return { rows: filter ? r.data.filter(filter) : r.data };
+  }
+
+  // 가로 막대 (값 라벨 직접 표시)
+  function hbar(el, o) {
+    const q = rowsOf(o.source, o.filter);
+    if (!q.rows) return placeholder(el, q.st, o.what || '');
+    const rows = q.rows.map((d) => Object.assign({}, d, { val: +d[o.field], lab: String(d[o.label]) }));
+    el.replaceChildren();
+    const rowH = 28, mt = 2, mb = 2, H = mt + mb + rows.length * rowH;
+    const W = el.clientWidth;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-lab').attr('dy', '0.32em').text((d) => d.lab);
+    const ml = (d3.max(labs.nodes(), (n) => n.getComputedTextLength()) || 40) + 12;
+    const vals = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-val').attr('dy', '0.32em').text((d) => fmt(d.val, o.fmt));
+    const vw = (d3.max(vals.nodes(), (n) => n.getComputedTextLength()) || 30) + 8;
+    const lo = o.min != null ? o.min : 0;
+    const x = d3.scaleLinear().domain([lo, o.max != null ? o.max : d3.max(rows, (d) => d.val)]).range([ml, Math.max(ml + 20, W - vw)]);
+    const y = d3.scaleBand().domain(rows.map((d) => d.lab)).range([mt, H - mb]).paddingInner(0.3);
+    labs.attr('x', 0).attr('y', (d) => y(d.lab) + y.bandwidth() / 2);
+    svg.insert('g', ':first-child').selectAll('rect').data(rows).join('rect')
+      .attr('x', x(lo)).attr('width', (d) => Math.max(1, x(d.val) - x(lo)))
+      .attr('y', (d) => y(d.lab)).attr('height', y.bandwidth()).attr('rx', 2)
+      .style('fill', (d) => o.color ? o.color(d) : dash.colors[0]);
+    svg.append('line').attr('class', 'pr-base').attr('x1', x(lo)).attr('x2', x(lo)).attr('y1', mt).attr('y2', H - mb);
+    vals.attr('y', (d) => y(d.lab) + y.bandwidth() / 2).attr('x', (d) => x(d.val) + 4);
+  }
+
+  // 세로 막대 (범주가 적을 때, 값 라벨 직접 표시)
+  function vbar(el, o) {
+    const q = rowsOf(o.source, o.filter);
+    if (!q.rows) return placeholder(el, q.st, o.what || '');
+    const rows = q.rows.map((d) => Object.assign({}, d, { val: +d[o.field], lab: String(d[o.label]) }));
+    el.replaceChildren();
+    const W = el.clientWidth, H = o.h || 200, mt = 20, mb = 26, ml = 2, mr = 2;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleBand().domain(rows.map((d) => d.lab)).range([ml, W - mr]).paddingInner(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.val) * 1.15]).range([H - mb, mt]);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.lab)).attr('width', x.bandwidth()).attr('y', (d) => y(d.val)).attr('height', (d) => y(0) - y(d.val)).attr('rx', 2)
+      .style('fill', (d) => o.color ? o.color(d) : dash.colors[0]);
+    svg.append('line').attr('class', 'pr-base').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-val').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(d.lab) + x.bandwidth() / 2).attr('y', (d) => y(d.val) - 5).text((d) => fmt(d.val, o.fmt));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-tick').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(d.lab) + x.bandwidth() / 2).attr('y', H - mb + 16).text((d) => o.tick ? o.tick(d) : d.lab);
+  }
+
+  // 월별 막대 (23개월, 툴팁)
+  function months(el, o) {
+    const r = dash.data('monthly');
+    if (r.status !== 'ok') return placeholder(el, r.status, '월별');
+    const rows = r.data.map((d) => Object.assign({}, d, { val: +d[o.field] }));
+    el.replaceChildren();
+    const W = el.clientWidth, H = o.h || 220, mt = 12, mb = 40, mr = 4;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.val) * 1.08]).nice(4).range([H - mb, mt]);
+    const ticks = y.ticks(4);
+    const tl = svg.append('g').attr('class', 'pr-axis').selectAll('text').data(ticks).join('text').attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text((d) => o.tick(d));
+    const ml = (d3.max(tl.nodes(), (n) => n.getComputedTextLength()) || 20) + 10;
+    tl.attr('x', ml - 6);
+    const x = d3.scaleBand().domain(rows.map((d) => d.month)).range([ml, W - mr]).paddingInner(0.2);
+    svg.insert('g', ':first-child').selectAll('line').data(ticks.filter((t) => t > 0)).join('line').attr('class', 'pr-grid').attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.month)).attr('width', x.bandwidth()).attr('y', (d) => y(d.val)).attr('height', (d) => y(0) - y(d.val)).attr('rx', 2)
+      .style('fill', (d) => d.month === '2026-03' ? 'var(--cds-chart-status-warning)' : dash.colors[0]);
+    svg.append('line').attr('class', 'pr-base').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0));
+    const every = x.bandwidth() < 22 ? 3 : 1;
+    svg.append('g').selectAll('text').data(rows.filter((d, i) => (+d.month.slice(5) - 1) % every === 0)).join('text').attr('class', 'pr-tick').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', H - mb + 14).text((d) => +d.month.slice(5));
+    svg.append('g').selectAll('text').data(rows.filter((d) => d.month.endsWith('-01'))).join('text').attr('class', 'pr-month')
+      .attr('x', (d) => x(d.month)).attr('y', H - mb + 32).text((d) => d.month.slice(0, 4) + '년');
+    const tip = makeTip(el);
+    const hl = svg.append('rect').attr('class', 'pr-hl').style('display', 'none');
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('class', 'pr-hit')
+      .attr('x', (d) => x(d.month) - x.step() * 0.1).attr('width', x.step()).attr('y', mt).attr('height', H - mt - mb)
+      .on('pointerenter pointermove', function (ev, d) {
+        hl.style('display', null).attr('x', x(d.month) - 1).attr('width', x.bandwidth() + 2).attr('y', y(d.val) - 1).attr('height', y(0) - y(d.val) + 2);
+        tipShow(el, tip, [d.month.replace('-', '년 ') + '월' + (d.month === '2026-03' ? ' · 쿠폰 프로모션' : ''), '주문 ' + fmt(d.orders) + '건', '공헌이익 ' + fmt(d.cm, 'man'), '신규 비중 ' + fmt(d.new_pct, 'pct')], x(d.month) + x.bandwidth() / 2, mt);
+      })
+      .on('pointerleave', () => { tip.style.display = 'none'; hl.style('display', 'none'); });
+  }
+
+  // 히트맵
+  function heat(el, o) {
+    const q = rowsOf('cross', (d) => d.pair === o.pair);
+    if (!q.rows) return placeholder(el, q.st, '교차표');
+    const rows = q.rows.map((d) => Object.assign({}, d, { val: +d.pct }));
+    el.replaceChildren();
+    const rKeys = [...new Set(rows.map((d) => d.row))], cKeys = [...new Set(rows.map((d) => d.col))];
+    const ml = 76, mt = 40, cellH = 30;
+    const W = Math.max(el.clientWidth, ml + cKeys.length * 66), H = mt + rKeys.length * cellH + 4;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleBand().domain(cKeys).range([ml, W]).paddingInner(0.04);
+    const y = d3.scaleBand().domain(rKeys).range([mt, H - 4]).paddingInner(0.08);
+    const mx = d3.max(rows, (d) => d.val);
+    const op = d3.scaleLinear().domain([0, mx]).range([0.06, 0.9]);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.col)).attr('y', (d) => y(d.row)).attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 2)
+      .style('fill', dash.colors[0]).style('fill-opacity', (d) => op(d.val));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'pr-heat-v').attr('text-anchor', 'middle').attr('dy', '0.32em')
+      .attr('x', (d) => x(d.col) + x.bandwidth() / 2).attr('y', (d) => y(d.row) + y.bandwidth() / 2)
+      .style('fill', (d) => op(d.val) > 0.5 ? 'var(--color-bg, #fff)' : 'var(--color-fg)').text((d) => fmt(d.val, 'pct'));
+    svg.append('g').selectAll('text').data(rKeys).join('text').attr('class', 'pr-lab').attr('x', 0).attr('dy', '0.32em').attr('y', (d) => y(d) + y.bandwidth() / 2).text((d) => d);
+    const cl = svg.append('g').selectAll('text').data(cKeys).join('text').attr('class', 'pr-tick').attr('text-anchor', 'middle').attr('x', (d) => x(d) + x.bandwidth() / 2);
+    cl.each(function (d) { const parts = d.split('_'); const t = d3.select(this); parts.forEach((p, i) => t.append('tspan').attr('x', x(d) + x.bandwidth() / 2).attr('y', mt - 22 + i * 13 + (parts.length === 1 ? 6 : 0)).text(p)); });
+  }
+
+  function tbody(el, source, cols, hiFn) {
+    const r = dash.data(source);
+    el.replaceChildren();
+    if (r.status !== 'ok') { if (r.status === 'error') { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.className = 'pr-empty'; td.textContent = '데이터를 불러오지 못했습니다.'; } return; }
+    r.data.forEach((d) => {
+      const tr = el.insertRow();
+      if (hiFn && hiFn(d)) tr.className = 'pr-hi';
+      cols.forEach(([f, k]) => { tr.insertCell().textContent = k ? fmt(d[f], k) : d[f]; });
+    });
+  }
+  return { fmt, hbar, vbar, months, heat, tbody };
+})();
+</script>
+
+<script>
+function prFind(r, el) {
+  if (el.dataset.where) {
+    const conds = el.dataset.where.split('&').map((p) => { const i = p.indexOf('='); return [p.slice(0, i), decodeURIComponent(p.slice(i + 1))]; });
+    return r.data.find((d) => conds.every(([k, v]) => String(d[k]) === v));
+  }
+  return r.data[+(el.dataset.row || 0)];
+}
+dash.draw('v', (el) => {
+  const r = dash.data(el.dataset.source);
+  if (r.status !== 'ok' || !Array.isArray(r.data)) { el.textContent = '—'; return; }
+  const row = prFind(r, el);
+  el.textContent = row ? PR.fmt(row[el.dataset.field], el.dataset.fmt) : '—';
+});
+dash.draw('t', (el) => {
+  const r = dash.data(el.dataset.source);
+  if (r.status !== 'ok' || !Array.isArray(r.data)) { el.textContent = '—'; return; }
+  const row = prFind(r, el);
+  el.textContent = row ? String(row[el.dataset.field]) : '—';
+});
+
+const SEG = (dim) => (d) => d.dim === dim;
+const MUTED = 'var(--cds-chart-muted)', BAD = 'var(--cds-chart-status-critical)';
+const hiTop = (k) => (d) => d.segment === k ? dash.colors[0] : MUTED;
+
+dash.draw('mOrders', (el) => PR.months(el, { field: 'orders', tick: (v) => PR.fmt(v), aria: '2025년 1월부터 2026년 11월까지 월별 주문수 막대. 꾸준히 늘었고 2026년 3월이 프로모션으로 튄다.' }));
+dash.draw('mNew', (el) => PR.months(el, { field: 'new_pct', h: 190, tick: (v) => v + '%', aria: '월별 신규 주문 비중 막대. 95.6%에서 13.1%로 계속 줄었다.' }));
+dash.draw('mCm', (el) => PR.months(el, { field: 'cm', h: 190, tick: (v) => PR.fmt(v / 1e6) + '백만', aria: '월별 공헌이익 막대. 주문과 같이 늘었고 2026년 3월만 꺾였다.' }));
+dash.draw('monthlyBody', (el) => PR.tbody(el, 'monthly', [['month'], ['orders', 'int'], ['members', 'int'], ['gmv', 'eok'], ['cm', 'man'], ['aov', 'won'], ['coupon_avg', 'won'], ['new_pct', 'pct'], ['cancel_pct', 'pct'], ['rating', 'dec2']], (d) => d.month === '2026-03'));
+
+dash.draw('cGender', (el) => PR.hbar(el, { source: 'seg', filter: SEG('성별'), field: 'share', label: 'segment', fmt: 'pct', max: 100, aria: '성별 주문 비중. 여성 72%, 남성 28%.' }));
+dash.draw('cAge', (el) => PR.hbar(el, { source: 'seg', filter: SEG('연령대'), field: 'share', label: 'segment', fmt: 'pct', aria: '연령대별 주문 비중. 20대 44%, 30대 36%.' }));
+dash.draw('cFreq', (el) => PR.vbar(el, { source: 'dist', filter: SEG('구매횟수'), field: 'pct', label: 'bucket', fmt: 'pct', aria: '회원별 구매 횟수 분포 막대. 1회가 37%로 가장 많다.' }));
+dash.draw('cGap', (el) => PR.hbar(el, { source: 'gap', field: 'pct', label: 'bucket', fmt: 'pct', aria: '첫 구매에서 두 번째 구매까지 기간 분포. 91일 이상이 절반이 넘는다.' }));
+dash.draw('cHeat', (el) => PR.heat(el, { pair: '연령대×카테고리', aria: '연령대별 카테고리 주문 비율 히트맵. 모든 연령대에서 비율이 거의 같다.' }));
+
+dash.draw('chShare', (el) => PR.hbar(el, { source: 'seg', filter: SEG('유입채널'), field: 'share', label: 'segment', fmt: 'pct', aria: '유입채널별 주문 비중.' }));
+dash.draw('chNew', (el) => PR.hbar(el, { source: 'seg', filter: SEG('유입채널'), field: 'new_pct', label: 'segment', fmt: 'pct', max: 100, aria: '유입채널별 신규 주문 비중. 유튜브_블로그 100%, 앱푸시_CRM 0%.' }));
+dash.draw('chCm', (el) => PR.hbar(el, { source: 'seg', filter: SEG('유입채널'), field: 'cm_per_order', label: 'segment', fmt: 'won', color: (d) => d.segment === '인스타그램' ? BAD : dash.colors[0], aria: '유입채널별 주문당 공헌이익. 인스타그램이 가장 낮다.' }));
+dash.draw('dvCancel', (el) => PR.hbar(el, { source: 'seg', filter: SEG('디바이스'), field: 'cancel_pct', label: 'segment', fmt: 'pct', color: (d) => d.segment === 'Web' ? BAD : MUTED, aria: '기기별 취소·노쇼율. Web이 17.2%로 가장 높다.' }));
+
+dash.draw('pShare', (el) => PR.hbar(el, { source: 'seg', filter: SEG('카테고리'), field: 'share', label: 'segment', fmt: 'pct', aria: '카테고리별 주문 비중.' }));
+dash.draw('pCm', (el) => PR.hbar(el, { source: 'seg', filter: SEG('카테고리'), field: 'cm_per_order', label: 'segment', fmt: 'won', aria: '카테고리별 주문당 공헌이익. 뷰티가 가장 높고 음악_댄스가 가장 낮다.' }));
+dash.draw('pCancel', (el) => PR.hbar(el, { source: 'seg', filter: SEG('카테고리'), field: 'cancel_pct', label: 'segment', fmt: 'pct', color: (d) => +d.cancel_pct >= 15 ? BAD : MUTED, aria: '카테고리별 취소·노쇼율. 액티비티_스포츠 19.2%, 음악_댄스 16.0%.' }));
+dash.draw('pRating', (el) => PR.hbar(el, { source: 'seg', filter: SEG('카테고리'), field: 'rating', label: 'segment', fmt: 'dec2', min: 4.4, max: 4.8, aria: '카테고리별 평균 평점. 4.57에서 4.75 사이. 축은 4.4에서 시작.' }));
+dash.draw('rShare', (el) => PR.hbar(el, { source: 'seg', filter: SEG('지역'), field: 'share', label: 'segment', fmt: 'pct', aria: '지역별 주문 비중.' }));
+dash.draw('rAov', (el) => PR.hbar(el, { source: 'seg', filter: SEG('지역'), field: 'aov', label: 'segment', fmt: 'won', aria: '지역별 객단가.' }));
+
+dash.draw('hShare', (el) => PR.vbar(el, { source: 'seg', filter: SEG('인원'), field: 'share', label: 'segment', fmt: 'pct', aria: '수강인원별 주문 비중. 1명 49%, 2명 40%.' }));
+dash.draw('hCm', (el) => PR.vbar(el, { source: 'seg', filter: SEG('인원'), field: 'cm_per_order', label: 'segment', fmt: 'won', aria: '수강인원별 주문당 공헌이익. 인원에 비례해 늘어난다.' }));
+dash.draw('prBand', (el) => PR.vbar(el, { source: 'seg', filter: SEG('가격대'), field: 'share', label: 'segment', fmt: 'pct', aria: '1인당 가격대별 주문 비중. 4~8만 원이 82%.' }));
+
+dash.draw('tOrderDay', (el) => PR.vbar(el, { source: 'seg', filter: SEG('주문요일'), field: 'share', label: 'segment', fmt: 'pct', color: hiTop('금'), aria: '주문 요일별 주문 비중. 금요일이 가장 많다.' }));
+dash.draw('tClassDay', (el) => PR.vbar(el, { source: 'seg', filter: SEG('수강요일'), field: 'share', label: 'segment', fmt: 'pct', color: (d) => ['토', '일'].includes(d.segment) ? dash.colors[0] : MUTED, aria: '수강 요일별 주문 비중. 토·일이 70%.' }));
+dash.draw('tLead', (el) => PR.vbar(el, { source: 'seg', filter: SEG('리드타임구간'), field: 'share', label: 'segment', fmt: 'pct', aria: '주문부터 수강까지 기간별 주문 비중. 8~14일이 가장 많다.' }));
+dash.draw('tLeadCancel', (el) => PR.vbar(el, { source: 'seg', filter: SEG('리드타임구간'), field: 'cancel_pct', label: 'segment', fmt: 'pct', color: () => MUTED, aria: '예약 기간별 취소·노쇼율. 모든 구간이 13~14%로 같다.' }));
+
+dash.draw('qRating', (el) => PR.vbar(el, { source: 'dist', filter: SEG('평점'), field: 'pct', label: 'bucket', fmt: 'pct', aria: '평점 분포. 5점 52%, 4.5점 36%.' }));
+dash.draw('qStatus', (el) => PR.hbar(el, { source: 'dist', filter: SEG('주문상태'), field: 'pct', label: 'bucket', fmt: 'pct', color: (d) => ['취소', '노쇼'].includes(d.bucket) ? BAD : MUTED, aria: '주문 상태 비중. 수강완료 85%, 취소 11%, 노쇼 3%.' }));
+dash.draw('qReason', (el) => PR.hbar(el, { source: 'dist', filter: SEG('취소사유'), field: 'pct', label: 'bucket', fmt: 'pct', color: (d) => ['일정변경', '단순변심'].includes(d.bucket) ? dash.colors[0] : MUTED, aria: '취소 사유 비중. 일정변경 41%, 단순변심 34%.' }));
+
+dash.draw('sPareto', (el) => PR.vbar(el, { source: 'pareto', field: 'gmv_share', label: 'top_pct', fmt: 'pct', tick: (d) => '상위 ' + d.top_pct + '%', color: (d) => +d.top_pct === 20 ? dash.colors[0] : MUTED, aria: '거래액 상위 클래스의 누적 거래액 비중. 상위 20%가 48%.' }));
+dash.draw('topBody', (el) => PR.tbody(el, 'topclass', [['rank'], ['class'], ['cat'], ['region'], ['orders', 'int'], ['gmv', 'eok'], ['rating', 'dec2'], ['cancel_pct', 'pct']]));
+dash.draw('segBody', (el) => PR.tbody(el, 'seg', [['dim'], ['segment'], ['orders', 'int'], ['share', 'pct'], ['aov', 'won'], ['cm_per_order', 'won'], ['fee_rate', 'pct'], ['cancel_pct', 'pct'], ['rating', 'dec2'], ['review_pct', 'pct'], ['new_pct', 'pct']]));
+</script>
