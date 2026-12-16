@@ -17,10 +17,13 @@ POST /api/member?a=host_login  {email, password}
 POST /api/member?a=host_demo   체험용 호스트(HST-112)로 로그인
 POST /api/member?a=host_logout
 GET  /api/member?a=host_dash&period=3m|12m|all   내 클래스 실적·회차·후기·문의·수강생 구성
+GET  /api/member?a=host_classes                  내 클래스 목록 (오픈 회차 수·예약·대기 합계)
+GET  /api/member?a=host_class&id=CLS-xxx          클래스 1개: 오픈 회차별 신청자 명단(이름·연락처 가림)·대기 인원, 최근 진행 회차
 
 환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
 비밀번호는 pbkdf2-sha256(21만 회)로만 저장하고, 응답·로그에 남기지 않는다.
 """
+import collections
 import datetime as dt
 import hashlib
 import hmac
@@ -337,6 +340,79 @@ def _rows(cur, sql, args):
     return out
 
 
+def _mask_name(n):
+    n = n or ""
+    return n[:1] + "*" if len(n) <= 2 else n[:1] + "*" * (len(n) - 2) + n[-1:]
+
+
+_OPEN_SQL = """select s.class_id, s.session_id, s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.capacity cap, s.min_size mn,
+                      s.booked + coalesce(x.n, 0) booked, coalesce(x.n, 0) site, s.waitlist wl
+               from sessions s join classes c using (class_id)
+               left join (select class_id, class_date, start_time, sum(headcount) n from site_bookings where status = '예약확정' group by 1, 2, 3) x
+                 on x.class_id = s.class_id and x.class_date = s.class_date and x.start_time = s.start_time
+               where c.host_id = %s and s.status = '모집중' and s.class_date >= %s {extra} order by s.class_date, s.start_time"""
+
+
+def _host_head(cur, hid):
+    return _rows(cur, "select host_id, studio_name, owner_name, host_type, main_category, main_region from hosts where host_id = %s", (hid,))[0]
+
+
+def host_classes(cur, hid):
+    today = _today()
+    rows = _rows(cur, """select c.class_id, c.class_name, c.category, c.price_per_person price, c.capacity, c.min_size, c.duration_min,
+               c.sido, c.sigungu, c.address, c.onboard_date,
+               (select round(avg(o.rating), 2) from orders o where o.class_id = c.class_id) rating,
+               (select count(*) from sessions s where s.class_id = c.class_id and s.status = '진행완료') done
+            from classes c where c.host_id = %s order by c.class_id""", (hid,))
+    opens = collections.defaultdict(list)
+    for s in _rows(cur, _OPEN_SQL.format(extra=""), (hid, today)):
+        opens[s["class_id"]].append(s)
+    for c in rows:
+        ss = opens.get(c["class_id"], [])
+        c.update(open=len(ss), next=ss[0]["d"] + " " + ss[0]["t"] if ss else None, booked=sum(s["booked"] for s in ss),
+                 seats=sum(s["cap"] for s in ss), wl=sum(s["wl"] for s in ss),
+                 confirmed=sum(1 for s in ss if s["booked"] >= s["mn"]), risk=sum(1 for s in ss if s["booked"] < s["mn"]
+                                                                                   and (dt.date.fromisoformat(s["d"]) - today).days <= 3))
+    rows.sort(key=lambda c: (-c["open"], c["class_id"]))
+    return {"today": today.isoformat(), "host": _host_head(cur, hid), "classes": rows}
+
+
+def host_class(cur, hid, class_id):
+    today = _today()
+    info = _rows(cur, """select class_id, class_name, category, price_per_person price, capacity, min_size, duration_min, sido, sigungu, address
+                         from classes where class_id = %s and host_id = %s""", (class_id, hid))
+    if not info:
+        raise Fail(404, "내 클래스가 아니거나 없는 클래스예요")
+    sessions = _rows(cur, _OPEN_SQL.format(extra="and s.class_id = %s"), (hid, today, class_id))
+    # 신청자: 원본 예약(주문) + 사이트 예약. 체험 계정은 누구나 볼 수 있으니 이름·연락처는 가린다
+    people = _rows(cur, """select os.session_id, '원본' src, o.order_id no, o.member_id, m.name, m.gender, m.age_group, m.phone,
+               o.headcount ppl, o.order_date booked_on, o.paid_amount amt, o.channel
+            from order_sessions os join orders o using (order_id) join members m using (member_id)
+            join sessions s on s.session_id = os.session_id
+            where s.class_id = %s and s.status = '모집중' and s.class_date >= %s and o.status = '예약확정'
+            union all
+            select s.session_id, '사이트', b.booking_id, b.member_id, m.name, m.gender, m.age_group, m.phone,
+               b.headcount, b.created_at::date, b.paid_amount, '사이트'
+            from site_bookings b join members m using (member_id)
+            join sessions s on s.class_id = b.class_id and s.class_date = b.class_date and s.start_time = b.start_time
+            where b.class_id = %s and b.class_date >= %s and b.status = '예약확정'
+            order by 1, 10""", (class_id, today, class_id, today))
+    cur.execute("""select o.member_id, count(*) from orders o join classes c using (class_id)
+                   where c.host_id = %s and o.status = '수강완료' group by 1""", (hid,))
+    visits = dict(cur.fetchall())
+    by = collections.defaultdict(list)
+    for p in people:
+        by[p["session_id"]].append({"src": p["src"], "no": p["no"], "name": _mask_name(p["name"]), "gender": p["gender"],
+                                    "age": p["age_group"], "phone": _mask_phone(p["phone"]), "ppl": p["ppl"], "on": p["booked_on"],
+                                    "amt": p["amt"], "channel": p["channel"], "visits": visits.get(p["member_id"], 0)})
+    for s in sessions:
+        s["people"] = by.get(s["session_id"], [])
+    recent = _rows(cur, """select s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.status, s.booked, s.capacity cap, s.attended, s.no_show, s.cancelled
+            from sessions s where s.class_id = %s and s.status <> '모집중' and s.class_date < %s order by s.class_date desc, s.start_time desc limit 8""",
+                   (class_id, today))
+    return {"today": today.isoformat(), "host": _host_head(cur, hid), "cls": info[0], "sessions": sessions, "recent": recent}
+
+
 def host_dash(cur, hid, period):
     today = _today()
     # 실적은 원본 데이터가 끝나는 날(마지막 수강일)까지를 기준으로 기간을 자른다. 다가오는 회차만 오늘 기준.
@@ -445,22 +521,27 @@ def handle(method, path, headers, body):
         return _json(200, {"ok": True}, [("Set-Cookie", f"{COOKIE}=; {flags}; Max-Age=0")])
     if a == "host_logout":
         return _json(200, {"ok": True}, [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")])
-    if a in ("host_login", "host_demo", "host_dash"):
-        if (a == "host_dash") == (method == "POST"):
+    if a in ("host_login", "host_demo", "host_dash", "host_classes", "host_class"):
+        if (a.startswith("host_dash") or a in ("host_classes", "host_class")) == (method == "POST"):
             return _json(400, {"error": "알 수 없는 요청이에요"})
         hid = _who(headers.get("cookie"), HOST_COOKIE, "host|")
-        if a == "host_dash" and not hid:
+        if a not in ("host_login", "host_demo") and not hid:
             return _json(401, {"error": "호스트 로그인이 필요해요"})
         try:
             with _connect() as conn, conn.cursor() as cur:
+                qs = parse_qs(urlparse(path).query)
                 if a == "host_dash":
-                    period = parse_qs(urlparse(path).query).get("period", ["12m"])[0]
+                    period = qs.get("period", ["12m"])[0]
                     return _json(200, host_dash(cur, hid, period if period in ("3m", "12m", "all") else "12m"))
+                if a == "host_classes":
+                    return _json(200, host_classes(cur, hid))
+                if a == "host_class":
+                    return _json(200, host_class(cur, hid, qs.get("id", [""])[0][:20]))
                 hid = host_login(cur, b, demo=(a == "host_demo"))
                 conn.commit()
                 return _json(200, {"host_id": hid}, [("Set-Cookie", f"{HOST_COOKIE}={_sign(hid, 1, 'host|')}; {flags}; Max-Age=86400")])
         except Fail as e:
-            extra = [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")] if e.status == 401 and a == "host_dash" else []
+            extra = [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")] if e.status == 401 and a not in ("host_login", "host_demo") else []
             return _json(e.status, {"error": e.msg}, extra)
         except Exception as e:  # 접속 정보·입력값은 로그에 남기지 않는다
             print("host api error", a, type(e).__name__, str(e)[:200].split("@")[-1])

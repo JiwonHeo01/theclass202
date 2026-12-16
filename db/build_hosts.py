@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from load import connect  # noqa: E402
 from build_members import SUR_N, SUR_W, GIVEN  # noqa: E402
 
-DEMO_HOST = "HST-112"
+DEMO_HOST = "HST-045"   # 오픈 회차에 신청자가 있는 호스트 (명단 화면 체험용)
 DEMO_EMAIL = "host-demo@theclass202.example"
 WORD = {
     "베이킹_디저트": "오븐 버터 슈가 브레드 크럼블 바닐라 머랭", "공예_DIY": "라탄 도예 캔들 우드 실버 클레이 니트",
