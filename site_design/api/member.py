@@ -12,6 +12,12 @@ POST /api/member?a=move     {booking_id, class_date, time, free}   일반 변경
                             free=true: 수업 3일 전부터 최소 인원 미달인 예약의 무료 변경(1번, 일반 횟수와 별도)
 POST /api/member?a=cancel   {booking_id}
 
+호스트 센터 (쿠키 tc202h, 회원 로그인과 따로)
+POST /api/member?a=host_login  {email, password}
+POST /api/member?a=host_demo   체험용 호스트(HST-112)로 로그인
+POST /api/member?a=host_logout
+GET  /api/member?a=host_dash&period=3m|12m|all   내 클래스 실적·회차·후기·문의·수강생 구성
+
 환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
 비밀번호는 pbkdf2-sha256(21만 회)로만 저장하고, 응답·로그에 남기지 않는다.
 """
@@ -29,6 +35,8 @@ from urllib.parse import parse_qs, urlparse
 import psycopg
 
 COOKIE = "tc202m"
+HOST_COOKIE = "tc202h"
+HOST_DEMO_EMAIL = "host-demo@theclass202.example"
 ITER = 210_000
 DEMO_EMAIL = "demo@theclass202.example"
 COUPONS = {  # 화면의 쿠폰과 같은 조건 (금액은 서버에서 다시 계산)
@@ -50,20 +58,20 @@ def _key():
     return hashlib.sha256(b"theclass202-site-session-v1|" + os.environ.get("DATABASE_URL", "").encode()).digest()
 
 
-def _sign(mid, days):
+def _sign(mid, days, role=""):
     exp = int(time.time()) + days * 86400
     msg = f"{mid}.{exp}"
-    return msg + "." + hmac.new(_key(), msg.encode(), hashlib.sha256).hexdigest()
+    return msg + "." + hmac.new(_key(), (role + msg).encode(), hashlib.sha256).hexdigest()
 
 
-def _who(cookie_header):
+def _who(cookie_header, name=COOKIE, role=""):
     for part in (cookie_header or "").split(";"):
         k, _, v = part.strip().partition("=")
-        if k != COOKIE:
+        if k != name:
             continue
         mid, _, rest = v.partition(".")
         exp, _, sig = rest.partition(".")
-        good = hmac.new(_key(), f"{mid}.{exp}".encode(), hashlib.sha256).hexdigest()
+        good = hmac.new(_key(), (role + f"{mid}.{exp}").encode(), hashlib.sha256).hexdigest()
         if exp.isdigit() and int(exp) > time.time() and hmac.compare_digest(sig, good):
             return mid
     return None
@@ -299,6 +307,118 @@ def cancel(cur, mid, b):
     return {"ok": True}
 
 
+# ---------------- 호스트 센터 ----------------
+def host_login(cur, b, demo=False):
+    if demo:
+        cur.execute("select host_id from hosts where email = %s", (HOST_DEMO_EMAIL,))
+        r = cur.fetchone()
+        if not r:
+            raise Fail(503, "체험용 호스트 계정이 준비되지 않았어요")
+        return r[0]
+    email, pw = str(b.get("email", "")).strip().lower(), str(b.get("password", ""))
+    cur.execute("select host_id, password_hash from hosts where email = %s", (email,))
+    r = cur.fetchone()
+    if not r or not r[1] or not _check(pw, r[1]):
+        time.sleep(0.6)
+        raise Fail(401, "이메일 또는 비밀번호가 맞지 않아요")
+    cur.execute("update hosts set last_login_at = now() where host_id = %s", (r[0],))
+    return r[0]
+
+
+def _rows(cur, sql, args):
+    cur.execute(sql, args)
+    cols = [c.name for c in cur.description]
+    out = []
+    for r in cur.fetchall():
+        row = {}
+        for k, v in zip(cols, r):
+            row[k] = v.isoformat() if isinstance(v, (dt.date, dt.time)) else float(v) if hasattr(v, "as_integer_ratio") and not isinstance(v, (int, bool)) else v
+        out.append(row)
+    return out
+
+
+def host_dash(cur, hid, period):
+    today = _today()
+    # 실적은 원본 데이터가 끝나는 날(마지막 수강일)까지를 기준으로 기간을 자른다. 다가오는 회차만 오늘 기준.
+    cur.execute("select max(class_date) from orders where status in ('수강완료','노쇼') and class_date <= %s", (today,))
+    end = cur.fetchone()[0] or today
+    days = {"3m": 91, "12m": 365}.get(period)
+    start = end - dt.timedelta(days=days - 1) if days else dt.date(2000, 1, 1)
+    prev = (start - dt.timedelta(days=days), start - dt.timedelta(days=1)) if days else None
+    one = lambda sql, a: _rows(cur, sql, a)[0]
+    host = one("""select host_id, studio_name, owner_name, email, host_type, main_category, main_region, onboard_date, response_hours
+                  from hosts where host_id = %s""", (hid,))
+    classes = _rows(cur, """select class_id, class_name, category, price_per_person price, capacity, min_size, sido, sigungu
+                            from classes where host_id = %s order by class_id""", (hid,))
+    ok_sql = """select coalesce(sum(o.paid_amount) filter (where o.status in ('수강완료','노쇼')), 0) revenue,
+                       coalesce(sum(o.paid_amount - o.platform_fee) filter (where o.status in ('수강완료','노쇼')), 0) settle,
+                       coalesce(sum(o.headcount) filter (where o.status = '수강완료'), 0) students,
+                       count(*) orders, count(*) filter (where o.status = '취소') cancelled,
+                       count(*) filter (where o.status = '노쇼') noshow, count(*) filter (where o.status in ('수강완료','노쇼')) attended,
+                       round(avg(o.rating), 2) rating, count(o.rating) ratings, count(distinct o.member_id) members
+                from orders o join classes c using (class_id) where c.host_id = %s and o.class_date between %s and %s"""
+    kpi = one(ok_sql, (hid, start, end))
+    kpi["prev"] = one(ok_sql, (hid, *prev)) if prev else None
+    rep = one("""select count(*) filter (where n >= 2) repeaters, count(*) members from (
+                   select o.member_id, count(*) n from orders o join classes c using (class_id)
+                   where c.host_id = %s and o.status <> '취소' and o.class_date between %s and %s group by 1) x""", (hid, start, end))
+    kpi.update(rep)
+    ses_sql = """select count(*) sessions, count(*) filter (where s.status = '진행완료') done,
+                        count(*) filter (where s.status = '폐강_인원미달') closed_min, count(*) filter (where s.status = '폐강_호스트사정') closed_host,
+                        round(sum(s.booked) filter (where s.status = '진행완료')::numeric / nullif(sum(s.capacity) filter (where s.status = '진행완료'), 0), 4) fill
+                 from sessions s join classes c using (class_id) where {w} and s.status <> '모집중' and s.class_date between %s and %s"""
+    kpi["ses"] = one(ses_sql.format(w="c.host_id = %s"), (hid, start, end))
+    bench = one(ses_sql.format(w="c.category = %s"), (host["main_category"], start, end))
+    bench.update(one("""select round(avg(o.rating), 2) rating, round(count(*) filter (where o.status = '취소')::numeric / nullif(count(*), 0), 4) cancel_rate
+                        from orders o where o.category = %s and o.class_date between %s and %s""", (host["main_category"], start, end)))
+    monthly = _rows(cur, """select to_char(date_trunc('month', o.class_date), 'YYYY-MM') m,
+                              coalesce(sum(o.paid_amount) filter (where o.status in ('수강완료','노쇼')), 0) revenue,
+                              coalesce(sum(o.headcount) filter (where o.status = '수강완료'), 0) students
+                            from orders o join classes c using (class_id) where c.host_id = %s and o.class_date <= %s group by 1 order by 1""", (hid, end))
+    msess = {r["m"]: r for r in _rows(cur, """select to_char(date_trunc('month', s.class_date), 'YYYY-MM') m, count(*) filter (where s.status = '진행완료') done,
+                              count(*) filter (where s.status like '폐강%%') closed from sessions s join classes c using (class_id)
+                              where c.host_id = %s and s.class_date <= %s group by 1""", (hid, end))}
+    for r in monthly:
+        r.update({k: msess.get(r["m"], {}).get(k, 0) for k in ("done", "closed")})
+    per_class = _rows(cur, """select c.class_id,
+               coalesce(sum(o.paid_amount) filter (where o.status in ('수강완료','노쇼')), 0) revenue,
+               coalesce(sum(o.headcount) filter (where o.status = '수강완료'), 0) students,
+               round(avg(o.rating), 2) rating, count(o.rating) ratings,
+               round(count(*) filter (where o.status = '취소')::numeric / nullif(count(o.*), 0), 4) cancel_rate
+            from classes c left join orders o on o.class_id = c.class_id and o.class_date between %s and %s
+            where c.host_id = %s group by 1 order by 2 desc""", (start, end, hid))
+    pses = {r["class_id"]: r for r in _rows(cur, """select s.class_id, count(*) sessions,
+               round(sum(s.booked) filter (where s.status = '진행완료')::numeric / nullif(sum(s.capacity) filter (where s.status = '진행완료'), 0), 4) fill,
+               round(count(*) filter (where s.status = '폐강_인원미달')::numeric / nullif(count(*), 0), 4) close_rate
+            from sessions s join classes c using (class_id) where c.host_id = %s and s.status <> '모집중' and s.class_date between %s and %s
+            group by 1""", (hid, start, end))}
+    for r in per_class:
+        r.update({k: pses.get(r["class_id"], {}).get(k) for k in ("sessions", "fill", "close_rate")})
+    upcoming = _rows(cur, """select s.class_id, s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.capacity cap, s.min_size mn,
+               s.booked + coalesce(x.n, 0) booked, coalesce(x.n, 0) site, s.waitlist wl
+            from sessions s join classes c using (class_id)
+            left join (select class_id, class_date, start_time, sum(headcount) n from site_bookings where status = '예약확정' group by 1, 2, 3) x
+              on x.class_id = s.class_id and x.class_date = s.class_date and x.start_time = s.start_time
+            where c.host_id = %s and s.status = '모집중' and s.class_date >= %s order by s.class_date, s.start_time limit 40""", (hid, today))
+    reviews = _rows(cur, """select v.written_date d, v.class_id, v.rating, v.content from voc v join classes c using (class_id)
+            where c.host_id = %s and v.source = '수강리뷰' order by v.written_date desc, v.voc_id desc limit 6""", (hid,))
+    rdist = _rows(cur, """select round(o.rating)::int star, count(*) n from orders o join classes c using (class_id)
+            where c.host_id = %s and o.rating is not null and o.class_date between %s and %s group by 1 order by 1 desc""", (hid, start, end))
+    cs = _rows(cur, """select v.inquiry_type k, count(*) n, count(*) filter (where v.resolution_status = '미해결') open,
+               round(avg(v.first_response_hours), 1) hours
+            from voc v join classes c using (class_id) where c.host_id = %s and v.source = 'CS문의' and v.written_date between %s and %s
+            group by 1 order by 2 desc""", (hid, start, end))
+    reasons = _rows(cur, """select v.inquiry_type k, count(*) n from voc v join classes c using (class_id)
+            where c.host_id = %s and v.source = '취소설문' and v.written_date between %s and %s group by 1 order by 2 desc""", (hid, start, end))
+    mix = {}
+    for col in ("age_group", "gender", "channel", "customer_type"):
+        mix[col] = _rows(cur, f"""select o.{col} k, sum(o.headcount) n from orders o join classes c using (class_id)
+            where c.host_id = %s and o.status = '수강완료' and o.class_date between %s and %s group by 1 order by 2 desc""", (hid, start, end))
+    return {"today": today.isoformat(), "end": end.isoformat(), "period": period if days else "all", "start": start.isoformat() if days else None,
+            "host": host, "classes": classes, "kpi": kpi, "bench": bench, "monthly": monthly, "per_class": per_class,
+            "upcoming": upcoming, "reviews": reviews, "rdist": rdist, "cs": cs, "reasons": reasons, "mix": mix}
+
+
 # ---------------- 요청 처리 ----------------
 def _json(status, obj, extra=()):
     return status, [("Content-Type", "application/json; charset=utf-8"), ("Cache-Control", "no-store"), *extra], \
@@ -323,6 +443,28 @@ def handle(method, path, headers, body):
         b = {}
     if a == "logout":
         return _json(200, {"ok": True}, [("Set-Cookie", f"{COOKIE}=; {flags}; Max-Age=0")])
+    if a == "host_logout":
+        return _json(200, {"ok": True}, [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")])
+    if a in ("host_login", "host_demo", "host_dash"):
+        if (a == "host_dash") == (method == "POST"):
+            return _json(400, {"error": "알 수 없는 요청이에요"})
+        hid = _who(headers.get("cookie"), HOST_COOKIE, "host|")
+        if a == "host_dash" and not hid:
+            return _json(401, {"error": "호스트 로그인이 필요해요"})
+        try:
+            with _connect() as conn, conn.cursor() as cur:
+                if a == "host_dash":
+                    period = parse_qs(urlparse(path).query).get("period", ["12m"])[0]
+                    return _json(200, host_dash(cur, hid, period if period in ("3m", "12m", "all") else "12m"))
+                hid = host_login(cur, b, demo=(a == "host_demo"))
+                conn.commit()
+                return _json(200, {"host_id": hid}, [("Set-Cookie", f"{HOST_COOKIE}={_sign(hid, 1, 'host|')}; {flags}; Max-Age=86400")])
+        except Fail as e:
+            extra = [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")] if e.status == 401 and a == "host_dash" else []
+            return _json(e.status, {"error": e.msg}, extra)
+        except Exception as e:  # 접속 정보·입력값은 로그에 남기지 않는다
+            print("host api error", a, type(e).__name__, str(e)[:200].split("@")[-1])
+            return _json(502, {"error": "잠시 후 다시 시도해 주세요"})
     need_post = {"signup", "login", "demo", "book", "move", "cancel"}
     if (a in need_post) != (method == "POST") or a not in need_post | {"me", "history", "taken"}:
         return _json(400, {"error": "알 수 없는 요청이에요"})

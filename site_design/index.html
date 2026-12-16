@@ -54,6 +54,51 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .hic .join{flex-direction:row;font-size:13.5px;font-weight:600;color:var(--text2);padding:0 8px}
 .hic .me i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
 .hic .out{flex-direction:row;font-size:12.5px;color:var(--muted);padding:4px 6px}
+/* 호스트 센터 */
+.hc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:28px}
+.hc-top .lab{font-size:12.5px;font-weight:700;color:var(--link);letter-spacing:.5px}
+.hc-top h1{margin:4px 0 6px;font-size:28px;letter-spacing:-.6px}
+.hc-top .meta{color:var(--muted);font-size:13.5px}
+.hc-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 a{padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--text2)}.seg2 a+a{border-left:1px solid var(--line)}
+.seg2 a.on{background:var(--navy);color:#fff}
+.hc-note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.kpi{border:1px solid var(--border);border-radius:16px;padding:16px 18px;background:#fff}
+.kpi .k{font-size:13px;color:var(--text2);font-weight:600}
+.kpi b{display:block;font-size:24px;letter-spacing:-.6px;margin:6px 0 2px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi .up{color:var(--ok);font-weight:700}.kpi .dn{color:var(--bad);font-weight:700}
+.hc-sec{border:1px solid var(--border);border-radius:18px;padding:20px 22px;background:#fff;margin-top:16px}
+.hc-sec h2{margin:0 0 4px;font-size:18px;letter-spacing:-.3px}.hc-sec .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.hc-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hc-2 .hc-sec{margin-top:16px}
+.mchart{display:flex;align-items:flex-end;gap:4px;height:200px;border-bottom:1px solid var(--line);padding:8px 0 0 48px;position:relative}
+.mchart .mb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;outline:none}
+.mchart .mb i{display:block;background:#1A7FD6;border-radius:4px 4px 0 0;min-height:1px}
+.mchart .mb.off i{background:#B8D9F5}
+.mchart .mb:hover i,.mchart .mb:focus i{background:#0B5FA8}
+.mgrid{position:absolute;left:48px;right:0;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+.mgrid span{position:absolute;right:calc(100% + 6px);top:-8px;white-space:nowrap}
+.mlab{display:flex;gap:4px;margin-top:6px;padding-left:48px}.mlab span{flex:1;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.hbars{display:grid;gap:8px}
+.hbar{display:grid;grid-template-columns:92px 1fr 64px;gap:10px;align-items:center;font-size:13.5px;outline:none}
+.hbar .tr{height:10px;background:var(--s2);border-radius:5px;overflow:hidden}.hbar .tr i{display:block;height:100%;background:#1A7FD6;border-radius:5px}
+.hbar .v{text-align:right;color:var(--text2);font-variant-numeric:tabular-nums}
+.hbar .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmix h4{margin:14px 0 8px;font-size:13.5px;color:var(--text2)}.hmix h4:first-child{margin-top:0}
+.tbl-w{overflow-x:auto;margin:0 -4px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 6px;border-bottom:1px solid var(--divider);vertical-align:middle}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fillb{display:flex;align-items:center;gap:8px;min-width:130px}.fillb .tr{flex:1;height:8px;background:var(--s2);border-radius:4px;overflow:hidden;position:relative}
+.fillb .tr i{display:block;height:100%;background:#1A7FD6}.fillb .tr em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
+.rv-h{border-top:1px solid var(--divider);padding:12px 0}.rv-h:first-child{border-top:0}.rv-h p{margin:4px 0 0;font-size:13.5px;color:var(--text2)}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--navy);color:#fff;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow);max-width:240px}
+#tip[hidden]{display:none}
+details.tview summary{cursor:pointer;font-size:12.5px;color:var(--link);margin-top:10px}
+@media (max-width:820px){.kpis{grid-template-columns:1fr 1fr}.hc-2{grid-template-columns:1fr}.mlab span:nth-child(odd){visibility:hidden}.kpis{gap:8px}.kpi{padding:14px 12px}.kpi b{font-size:18px;letter-spacing:-.8px;white-space:nowrap}.hc-sec{padding:16px 14px}.mchart{padding-left:40px}.mgrid{left:40px}.mlab{padding-left:40px}}
 /* 알림 */
 .al{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid var(--border);border-radius:16px;padding:18px 20px;background:#fff;margin-bottom:12px}
 .al.risk{border-color:#F5C26B;background:#FFFBF2}.al .ic{font-size:24px;line-height:1}
@@ -406,10 +451,11 @@ footer b{display:block;color:var(--text);margin-bottom:8px}
   <div><b>더클래스<span class="g202">202</span></b>320개 공방·스튜디오와 34,734명의 수강생이 함께 만드는 원데이 클래스 플랫폼.<br>고객센터 1588-0202 · 평일 10:00~18:00</div>
   <div><b>클래스</b>베이킹·디저트<br>공예·DIY<br>쿠킹·음료<br>플라워·가드닝</div>
   <div><b>지역</b><a href="#/classes?reg=0">서울</a> · <a href="#/classes?reg=1">경기</a> · <a href="#/classes?reg=2">인천</a><br><a href="#/classes?reg=3">부산</a> · <a href="#/classes?reg=16">제주</a><br><a href="#/classes">전국 보기</a></div>
-  <div><b>안내</b>환불·변경 규정<br>호스트 지원<br>이용약관 · 개인정보처리방침</div>
+  <div><b>안내</b>환불·변경 규정<br><a href="#/host">호스트 센터</a><br>이용약관 · 개인정보처리방침</div>
 </div></footer>
 <div class="proto">디자인 시안 · 결제는 실제로 되지 않습니다</div>
 <div class="toast" id="toast"><i></i><span></span></div>
+<div id="tip" hidden role="tooltip"></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 
 <script src="site_data.js?v=3"></script>
@@ -897,7 +943,7 @@ function login(q) {
     <p class="hint" style="text-align:center;margin:6px 0 0">원본 데이터의 회원 한 명(수강 이력 있음)으로 로그인해요</p>
     <div class="or">또는 간편 로그인</div>
     <div class="soc"><button type="button" class="btn sb-k" data-soon="카카오 간편 로그인은 준비 중이에요">카카오로 시작하기</button><button type="button" class="btn sb-n" data-soon="네이버 간편 로그인은 준비 중이에요">네이버로 시작하기</button><button type="button" class="btn sb-g" data-soon="Google 간편 로그인은 준비 중이에요">Google로 계속하기</button></div>
-    <p class="foot">아직 회원이 아니신가요? <a href="#/signup?next=${nx}">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span></p>
+    <p class="foot">아직 회원이 아니신가요? <a href="#/signup?next=${nx}">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span><br><span class="muted" style="font-size:12.5px">클래스를 운영하시나요? <a href="#/host">호스트 센터</a></span></p>
   </form></div>`;
 }
 // 로그인 뒤: 홈에서 왔으면 전체 클래스로, 찜·결제처럼 로그인이 필요했던 화면에서 왔으면 그 화면으로
@@ -957,6 +1003,118 @@ function bindSignup(q) {
   $("sgE").focus();
 }
 
+/* ============ 호스트 센터 ============ */
+// 호스트 로그인은 회원 로그인과 따로 (쿠키 tc202h). 실적은 원본 데이터 마지막 수강일 기준, 다가오는 회차는 오늘 기준
+let HD = null, HD_LOADING = false, HD_ERR = null;
+const pct = (v, k = 1) => v == null ? "–" : (v * 100).toFixed(k) + "%";
+const manwon = v => v >= 1e8 ? (v / 1e8).toFixed(v >= 1e9 ? 0 : 1) + "억" : Math.round(v / 1e4).toLocaleString("ko-KR") + "만";
+const wonK = v => { const e = Math.floor(v / 1e8), m = Math.round(v % 1e8 / 1e4); return v >= 1e8 ? `${e}억${m ? " " + m.toLocaleString("ko-KR") + "만" : ""}원` : v >= 1e4 ? Math.round(v / 1e4).toLocaleString("ko-KR") + "만원" : won(v); };
+const ymd2 = s => s ? s.replaceAll("-", ".") : "";
+async function loadHost(period) {
+  if (HD_LOADING) return; HD_LOADING = true; HD_ERR = null;
+  try { HD = await api("host_dash&period=" + period); } catch (e) { HD = null; HD_ERR = e; }
+  HD_LOADING = false; if (location.hash.startsWith("#/host")) render();
+}
+function hostLogin() {
+  return `<div class="wrap"><form class="auth" id="hf" novalidate>
+    <div style="font-size:12.5px;font-weight:700;color:var(--link);letter-spacing:.5px">HOST CENTER</div>
+    <h1>호스트 센터 로그인</h1><p class="sub">내 클래스의 매출·모객·후기를 한눈에 확인하세요</p>
+    <div class="note"><span>ℹ️</span><span>시안 서비스예요. 호스트 정보(공방 이름·연락처 등)는 원본 데이터를 바탕으로 만든 가상 값이에요.</span></div>
+    <label>이메일<input class="inp" id="hfE" type="email" placeholder="host@example.com" autocomplete="username"></label>
+    <label>비밀번호<input class="inp" id="hfP" type="password" autocomplete="current-password"></label>
+    <div class="err" id="hfErr"></div>
+    <button class="btn btn-p" id="hfB" disabled>로그인</button>
+    <button type="button" class="btn btn-s demo" id="hfDemo">체험용 호스트로 둘러보기</button>
+    <p class="hint" style="text-align:center;margin:6px 0 0">클래스 5개를 운영하는 호스트(니트 아틀리에)로 로그인해요</p>
+    <p class="foot">수강생이신가요? <a href="#/login">회원 로그인</a></p></form></div>`;
+}
+function bindHostLogin() {
+  const E = $("hfE"), P = $("hfP"), B = $("hfB"), ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.value.trim()) && P.value.length >= 1;
+  E.oninput = P.oninput = () => { B.disabled = !ok(); $("hfErr").textContent = ""; };
+  const go = async (a, body) => { try { await api(a, body); HD = null; HD_ERR = null; render(); } catch (e) { $("hfErr").textContent = e.message; B.disabled = !ok(); B.textContent = "로그인"; } };
+  $("hf").onsubmit = e => { e.preventDefault(); if (!ok()) return; B.disabled = true; B.textContent = "확인하는 중…"; go("host_login", {email: E.value.trim(), password: P.value}); P.value = ""; };
+  $("hfDemo").onclick = () => go("host_demo", {});
+  E.focus();
+}
+async function hostLogout() { try { await api("host_logout", {}); } catch (e) {} HD = null; HD_ERR = {status: 401}; toast("호스트 센터에서 로그아웃했어요"); render(); }
+function host(q) {
+  const period = ["3m", "12m", "all"].includes(q.get("p")) ? q.get("p") : "12m";
+  if (HD_ERR && HD_ERR.status === 401) return hostLogin();
+  if (HD_ERR) return `<div class="wrap empty"><p>${esc(HD_ERR.message)}</p><button class="btn btn-s btn-sm" onclick="HD_ERR=null;render()">다시 시도</button></div>`;
+  if (!HD || HD.period !== period) { loadHost(period); return `<div class="wrap empty"><p>호스트 데이터를 불러오는 중이에요…</p></div>`; }
+  const H = HD.host, K = HD.kpi, B = HD.bench, S = K.ses, P = K.prev, cn = id => (BYID[id] || {}).n || id;
+  const delta = (a, b) => !P || !b ? "" : (a >= b ? `<span class="up">▲ ${pct(a / b - 1)}</span>` : `<span class="dn">▼ ${pct(1 - a / b)}</span>`) + " 직전 기간 대비";
+  const closeRate = S.sessions ? S.closed_min / S.sessions : null, bClose = B.sessions ? B.closed_min / B.sessions : null;
+  const cancelRate = K.orders ? K.cancelled / K.orders : null, noshow = K.attended ? K.noshow / K.attended : null;
+  const cat = H.main_category.replace("_", "·");
+  const kpis = [
+    ["매출", `<span data-tip="${won(K.revenue)}">${wonK(K.revenue)}</span>`, delta(K.revenue, P && P.revenue)],
+    ["정산 예정 금액", `<span data-tip="${won(K.settle)}">${wonK(K.settle)}</span>`, "플랫폼 수수료 제외"],
+    ["수강생", K.students.toLocaleString() + "명", delta(K.students, P && P.students)],
+    ["평균 평점", `<span class="star">★</span> ${K.rating ?? "–"}`, `${cat} 평균 ${B.rating ?? "–"} · 평가 ${K.ratings.toLocaleString()}개`],
+    ["모객률", pct(S.fill), `진행 회차 정원 대비 · ${cat} 평균 ${pct(B.fill)}`],
+    ["폐강률 (인원 미달)", pct(closeRate), `${S.closed_min}회 / ${S.sessions}회 · ${cat} 평균 ${pct(bClose)}`],
+    ["취소율 · 노쇼율", `${pct(cancelRate)} · ${pct(noshow)}`, `${cat} 평균 취소율 ${pct(B.cancel_rate)}`],
+    ["재구매 고객", pct(K.members ? K.repeaters / K.members : null), `2번 이상 들은 수강생 ${K.repeaters.toLocaleString()}명 / ${K.members.toLocaleString()}명`]];
+  // 월별 매출 (선택 기간은 진한 색)
+  const M = HD.monthly, mx = Math.max(1, ...M.map(m => m.revenue)), step = Math.pow(10, Math.floor(Math.log10(mx))) * (mx / Math.pow(10, Math.floor(Math.log10(mx))) > 5 ? 2 : 1);
+  const grid = [1, 2, 3, 4, 5].map(i => i * step).filter(v => v <= mx * 1.02);
+  const inP = m => !HD.start || m.m >= HD.start.slice(0, 7);
+  const chart = `<div class="mchart" role="img" aria-label="월별 매출 막대 그래프">${grid.map(v => `<div class="mgrid" style="bottom:${v / mx * 100}%"><span>${manwon(v)}</span></div>`).join("")}
+      ${M.map(m => `<div class="mb ${inP(m) ? "" : "off"}" tabindex="0" data-tip="<b>${m.m.replace("-", "년 ")}월</b><br>매출 ${won(m.revenue)}<br>수강생 ${m.students.toLocaleString()}명<br>진행 ${m.done}회 · 폐강 ${m.closed}회"><i style="height:${m.revenue / mx * 100}%"></i></div>`).join("")}</div>
+    <div class="mlab">${M.map(m => `<span>${m.m.slice(2).replace("-", ".")}</span>`).join("")}</div>
+    <details class="tview"><summary>표로 보기</summary><div class="tbl-w"><table class="tbl"><thead><tr><th>월</th><th class="n">매출</th><th class="n">수강생</th><th class="n">진행 회차</th><th class="n">폐강 회차</th></tr></thead>
+      <tbody>${M.map(m => `<tr><td>${m.m}</td><td class="n">${won(m.revenue)}</td><td class="n">${m.students.toLocaleString()}</td><td class="n">${m.done}</td><td class="n">${m.closed}</td></tr>`).join("")}</tbody></table></div></details>`;
+  // 다가오는 회차
+  const dd = s => Math.round((new Date(s + "T00:00:00") - new Date(HD.today + "T00:00:00")) / 864e5);
+  const st = u => u.booked >= u.cap ? `<span class="badge b-navy">● 마감</span>` : u.booked >= u.mn ? `<span class="badge b-ok">✓ 개설 확정</span>`
+    : dd(u.d) <= 3 ? `<span class="badge b-bad">⚠ 미달 위험</span>` : `<span class="badge b-warn">◔ 최소 인원 전</span>`;
+  const U = HD.upcoming, risky = U.filter(u => u.booked < u.mn && dd(u.d) <= 3).length;
+  const upc = U.length ? `<div class="tbl-w"><table class="tbl"><thead><tr><th>일시</th><th>클래스</th><th>예약 / 정원</th><th class="n">최소</th><th>상태</th></tr></thead><tbody>
+      ${U.slice(0, 12).map(u => { const d0 = new Date(u.d + "T00:00:00"); return `<tr><td class="num" style="white-space:nowrap">${fmtS(d0)} ${u.t}<br><span class="muted" style="font-size:12px">${dd(u.d) ? "D-" + dd(u.d) : "오늘"}</span></td><td>${esc(cn(u.class_id))}</td>
+        <td><div class="fillb" data-tip="예약 ${u.booked}명 (사이트 ${u.site}명) / 정원 ${u.cap}명 · 최소 ${u.mn}명${u.wl ? ` · 대기 ${u.wl}명` : ""}"><div class="tr"><i style="width:${Math.min(100, u.booked / u.cap * 100)}%"></i><em style="left:${u.mn / u.cap * 100}%"></em></div><span class="num">${u.booked}/${u.cap}</span></div></td>
+        <td class="n">${u.mn}명</td><td>${st(u)}</td></tr>`; }).join("")}</tbody></table></div>
+      ${U.length > 12 ? `<p class="hc-note">가까운 12개 회차만 보여요 (전체 모집 중 ${U.length}회 이상)</p>` : ""}` : `<div class="nos">모집 중인 회차가 없어요.</div>`;
+  // 클래스별
+  const PC = HD.per_class, pcm = Math.max(1, ...PC.map(x => x.revenue));
+  const classes = `<div class="tbl-w"><table class="tbl"><thead><tr><th>클래스</th><th class="n">가격</th><th>매출</th><th class="n">수강생</th><th class="n">평점</th><th class="n">모객률</th><th class="n">폐강률</th><th class="n">취소율</th></tr></thead><tbody>
+    ${PC.map(x => { const c = BYID[x.class_id]; return `<tr><td><a href="#/class/${x.class_id}" class="btn-t" style="font-weight:600">${esc(cn(x.class_id))}</a><br><span class="muted" style="font-size:12px">${c ? loc(c) : ""} · ${x.class_id}</span></td>
+      <td class="n">${c ? won(c.p) : ""}</td><td><div class="fillb"><div class="tr"><i style="width:${x.revenue / pcm * 100}%"></i></div><span class="num">${manwon(x.revenue)}</span></div></td>
+      <td class="n">${x.students.toLocaleString()}</td><td class="n">${x.rating ? `<span class="star">★</span> ${x.rating}` : "–"}<br><span class="muted" style="font-size:12px">${x.ratings}개</span></td>
+      <td class="n">${pct(x.fill)}</td><td class="n">${pct(x.close_rate)}</td><td class="n">${pct(x.cancel_rate)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  // 막대 목록 (수강생 구성·후기·문의)
+  const bars = (rows, unit = "명", lab = x => x.k) => { const t = rows.reduce((s, x) => s + x.n, 0) || 1, m = Math.max(1, ...rows.map(x => x.n));
+    return rows.length ? `<div class="hbars">${rows.map(x => `<div class="hbar" tabindex="0" data-tip="${esc(lab(x))}: ${x.n.toLocaleString()}${unit} (${pct(x.n / t)})"><span class="k">${esc(lab(x))}</span><span class="tr"><i style="width:${x.n / m * 100}%"></i></span><span class="v">${pct(x.n / t, 0)}</span></div>`).join("")}</div>` : `<p class="muted" style="font-size:13px;margin:0">이 기간 데이터가 없어요</p>`; };
+  const mix = HD.mix;
+  const rd = [5, 4, 3, 2, 1].map(s => ({k: "★ " + s, n: (HD.rdist.find(x => x.star === s) || {n: 0}).n}));
+  const cs = HD.cs, csN = cs.reduce((s, x) => s + x.n, 0), csOpen = cs.reduce((s, x) => s + x.open, 0), csH = csN ? (cs.reduce((s, x) => s + x.hours * x.n, 0) / csN).toFixed(1) : "–";
+  const pl = {"3m": "최근 3개월", "12m": "최근 12개월", all: "전체 기간"};
+  return `<div class="wrap" style="max-width:1120px;padding-bottom:40px">
+    <div class="hc-top"><div><div class="lab">HOST CENTER</div><h1>${esc(H.studio_name)}</h1>
+      <div class="meta">대표 ${esc(H.owner_name)} · ${esc(H.host_type)} · ${cat} · ${esc(H.main_region)} · 입점 ${ymd2(H.onboard_date)} · 평균 응답 ${H.response_hours}시간</div></div>
+      <div class="hc-ctl"><div class="seg2">${Object.entries(pl).map(([k, v]) => `<a href="#/host?p=${k}" class="${period === k ? "on" : ""}">${v}</a>`).join("")}</div><button class="btn btn-s btn-sm" onclick="hostLogout()">로그아웃</button></div></div>
+    <p class="hc-note">실적 기간: ${HD.start ? ymd2(HD.start) : "처음"} ~ ${ymd2(HD.end)} (원본 데이터의 마지막 수강일 기준) · 다가오는 회차는 오늘(${ymd2(HD.today)}) 기준</p>
+    <div class="kpis">${kpis.map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><b class="num">${v}</b><div class="s">${s}</div></div>`).join("")}</div>
+    <div class="hc-sec"><h2>월별 매출</h2><p class="sub">막대에 마우스를 올리면 수강생·회차 수도 보여요 · 진한 막대가 선택한 기간</p>${chart}</div>
+    <div class="hc-sec"><h2>다가오는 회차 ${risky ? `<span class="badge b-bad" style="vertical-align:middle">⚠ 미달 위험 ${risky}회</span>` : ""}</h2><p class="sub">막대의 세로선이 최소 인원이에요. 수업 3일 전까지 최소 인원이 안 차면 미달 위험으로 표시하고, 수강생에게 무료 일정 변경 알림이 가요.</p>${upc}</div>
+    <div class="hc-sec"><h2>클래스별 성과</h2><p class="sub">${pl[period]} · 매출이 큰 순서</p>${classes}</div>
+    <div class="hc-2"><div class="hc-sec hmix"><h2>수강생 구성</h2><p class="sub">수강 완료 인원 기준</p>
+        <h4>연령대</h4>${bars(mix.age_group)}<h4>성별</h4>${bars(mix.gender)}<h4>유입 채널</h4>${bars(mix.channel)}<h4>신규 · 재구매</h4>${bars(mix.customer_type)}</div>
+      <div class="hc-sec"><h2>후기</h2><p class="sub">평점 분포 (${pl[period]}) · 최근 후기</p>${bars(rd, "개")}
+        <div style="margin-top:14px">${HD.reviews.map(v => `<div class="rv-h"><div style="font-size:13px"><span class="star">${"★".repeat(Math.round(v.rating || 0))}</span> <b>${esc(cn(v.class_id))}</b> <span class="muted">· ${ymd2(v.d)}</span></div><p>${esc(v.content)}</p></div>`).join("") || `<p class="muted">아직 후기가 없어요</p>`}</div></div></div>
+    <div class="hc-2"><div class="hc-sec"><h2>고객 문의</h2><p class="sub">${csN}건 · 미해결 ${csOpen}건 · 첫 응답 평균 ${csH}시간</p>${bars(cs, "건")}</div>
+      <div class="hc-sec"><h2>취소 사유</h2><p class="sub">수강생 취소 설문</p>${bars(HD.reasons, "건")}</div></div>
+  </div>`;
+}
+function bindHost() { if (!$("hf")) return; bindHostLogin(); }
+// 공용 툴팁: data-tip 이 있는 요소에 마우스를 올리거나 키보드로 포커스하면 보여 준다
+(() => { const T = $("tip"); const show = (el, x, y) => { T.innerHTML = el.dataset.tip; T.hidden = false; const w = T.offsetWidth, h = T.offsetHeight;
+    T.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; T.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px"; };
+  document.addEventListener("mouseover", e => { const el = e.target.closest("[data-tip]"); if (el) show(el, e.clientX, e.clientY); else T.hidden = true; });
+  document.addEventListener("mousemove", e => { const el = e.target.closest("[data-tip]"); if (el && !T.hidden) show(el, e.clientX, e.clientY); });
+  document.addEventListener("focusin", e => { const el = e.target.closest("[data-tip]"); if (el) { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); } else T.hidden = true; });
+  document.addEventListener("scroll", () => T.hidden = true, true); })();
+
 /* ============ 라우터 ============ */
 function render() {
   const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
@@ -972,6 +1130,7 @@ function render() {
   else if (v === "likes") A.innerHTML = likes();
   else if (v === "coupons") A.innerHTML = coupons();
   else if (v === "alerts") { A.innerHTML = alerts(); bindAlerts(); }
+  else if (v === "host") { A.innerHTML = host(q); bindHost(); }
   else if (v === "login") { A.innerHTML = login(q); bindLogin(q); }
   else if (v === "signup") { A.innerHTML = signup(q); bindSignup(q); }
   else A.innerHTML = home();
