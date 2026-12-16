@@ -785,7 +785,7 @@ function detail(id) {
     <div class="dsec" id="d-pol"><h3>환불·변경 규정</h3><ul class="policy">
       <li><b>날짜 변경</b>: 수업 2일 전까지 수수료 없이 같은 클래스의 다른 회차로 바꿀 수 있어요. 내 예약에서 바로 바꾸세요.</li>
       <li><b>취소</b>: 수업 3일 전까지 전액, 2일 전 50% 환불, 전날·당일은 환불되지 않아요.</li>
-      <li><b>폐강</b>: 최소 인원(2명)이 모이지 않으면 수업 2일 전에 알려 드리고 전액 환불하거나 다른 회차로 옮겨 드려요.</li></ul></div>
+      <li><b>폐강</b>: <b>수업 24시간 전까지</b> 최소 인원(${(sessionsOf(c)[0] || {}).mn || 2}명)이 모이지 않으면 자동으로 폐강되고 전액 환불돼요. 3일 전부터 🔔 알림으로 미리 알려 드리고, 무료로 다른 회차로 옮길 수 있어요.</li></ul></div>
   </div>
   <aside class="panel" id="panel">${panel(c)}</aside></div>
   <div class="mbar"><div style="flex:1"><b class="num" style="font-size:17px">${won(c.p)}</b><div class="muted" style="font-size:12px">1인 · ${c.dur}분 · 월~목 8% 할인</div></div><button class="btn btn-p" onclick="document.getElementById('panel').scrollIntoView({behavior:'smooth'})">회차 선택하기</button></div>
@@ -804,7 +804,7 @@ function panel(c) {
   const maxP = sel ? Math.min(sel.left, 6) : 6; if (PICK.ppl > maxP) PICK.ppl = Math.max(1, maxP);
   const pr = price(c, sel, PICK.ppl);
   let note = "";
-  if (sel && sel.left > 0) note = `<div class="note ok"><span style="color:var(--ok)">●</span><span><b>${fmtD(sel.d)} ${sel.t}</b> 회차를 골랐어요.${sel.bk < sel.mn ? ` 최소 인원까지 <b>${sel.mn - sel.bk}명</b> 남았어요.` : ""}</span></div>`;
+  if (sel && sel.left > 0) note = `<div class="note ok"><span style="color:var(--ok)">●</span><span><b>${fmtD(sel.d)} ${sel.t}</b> 회차를 골랐어요.${sel.bk < sel.mn ? ` 최소 인원까지 <b>${sel.mn - sel.bk}명</b> 남았어요. 수업 24시간 전까지 안 차면 폐강되고 전액 환불돼요.` : ""}</span></div>`;
   const full = daySs.find(s => s.key === PICK.key && s.left <= 0);
   if (full) { const alt = ss.find(s => s.left > 0 && isWeekday(s.d)) || ss.find(s => s.left > 0);
     note = `<div class="note warn"><span>⚡</span><span><b>이 회차는 마감</b>됐어요 (대기 ${full.wl}명). 대기 신청하면 같은 날 다른 시간이 열릴 때 🔔 알림으로 알려 드려요.${alt ? `<br>대신 <b>${fmtD(alt.d)} ${alt.t}</b>은 ${alt.left}자리 남았어요${isWeekday(alt.d) ? " · 평일 8% 할인" : ""}.` : ""}</span></div>
@@ -921,17 +921,17 @@ function my(q) {
     cx: items.filter(x => x.status === "취소")};
   const L = G[tab] || G.up, ymd = s => s.replaceAll("-", ".");
   const row = x => { const c = BYID[x.class_id], dd = new Date(x.date + "T00:00:00"), up = x.status === "예약확정" && x.date >= today;
-    const badge = x.host_cx ? `<span class="badge b-bad">✕ 호스트가 취소</span>` : x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
+    const badge = x.min_cx ? `<span class="badge b-bad">✕ 인원 미달 폐강</span>` : x.host_cx ? `<span class="badge b-bad">✕ 호스트가 취소</span>` : x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
       : x.status === "노쇼" ? `<span class="badge b-warn">미참석</span>` : up ? `<span class="badge b-ok">● 예약 확정</span>` : `<span class="badge b-navy">수강일 지남</span>`;
     let act;
     if (up && x.kind === "site") act = `<div class="act">${x.risk && !x.free_used ? `<button class="btn btn-p btn-sm" data-free="${x.no}">무료 일정 변경</button>` : ""}${x.moved ? `<button class="btn btn-s btn-sm" disabled title="날짜 변경은 예약당 1번만 할 수 있어요">날짜 변경 완료</button>` : `<button class="btn ${x.risk && !x.free_used ? "btn-s" : "btn-p"} btn-sm" data-move="${x.no}">날짜 변경 (1회)</button>`}<a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><a class="btn btn-s btn-sm" href="#/my?tab=msg&c=${c.id}">💬 호스트 문의</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
     else if (up) act = `<div class="act"><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><a class="btn btn-s btn-sm" href="#/my?tab=msg&c=${c.id}">💬 호스트 문의</a></div>`;
     else if (x.status === "수강완료") act = `<div class="act">${x.rating ? `<span class="btn btn-s btn-sm" style="cursor:default"><span class="star">★</span> 내 평점 ${x.rating}</span>` : `<button class="btn btn-s btn-sm" onclick="toast('후기 작성 화면은 다음에 만들어요')">후기 쓰기</button>`}<a class="btn btn-t btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
-    else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">${x.host_cx ? "다른 회차 보기" : "다시 신청"}</a>${x.host_cx ? `<a class="btn btn-s btn-sm" href="#/my?tab=msg&c=${c.id}">💬 호스트 문의</a>` : ""}</div>`;
+    else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">${x.host_cx || x.min_cx ? "다른 회차 보기" : "다시 신청"}</a>${x.host_cx ? `<a class="btn btn-s btn-sm" href="#/my?tab=msg&c=${c.id}">💬 호스트 문의</a>` : ""}</div>`;
     return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
       ${badge} ${x.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}${x.free_used ? ` <span class="badge b-info">무료 일정 변경함</span>` : ""}
       <div class="when num">${fmtD(dd)}${x.time ? " " + x.time : ""}</div><div style="font-weight:600">${esc(c.n)}</div>
-      <div class="muted num" style="font-size:13px">${loc(c)} · ${x.ppl}명 · ${won(x.amt)}</div><div class="sub num">${x.kind === "site" ? "예약번호" : "주문번호"} ${x.no} · 신청 ${ymd(x.ordered)}</div>${x.host_cx ? `<div class="risk" style="background:#FDF1EE;color:var(--bad)">호스트가 이 회차를 취소했어요${x.cx_reason ? ` · 사유: ${esc(x.cx_reason)}` : ""} · 결제 금액은 전액 환불돼요</div>` : ""}${up && x.risk ? `<div class="risk">⚠️ 아직 최소 인원(${x.risk.min}명)이 안 찼어요 (지금 ${x.risk.booked}명). ${x.free_used ? "" : "무료로 일정을 바꿀 수 있어요."}</div>` : ""}</div>${act}</div>`; };
+      <div class="muted num" style="font-size:13px">${loc(c)} · ${x.ppl}명 · ${won(x.amt)}</div><div class="sub num">${x.kind === "site" ? "예약번호" : "주문번호"} ${x.no} · 신청 ${ymd(x.ordered)}</div>${x.min_cx ? `<div class="risk" style="background:#FDF1EE;color:var(--bad)">수업 24시간 전까지 최소 인원이 모이지 않아 폐강됐어요 · 결제 금액은 전액 환불돼요</div>` : ""}${x.host_cx ? `<div class="risk" style="background:#FDF1EE;color:var(--bad)">호스트가 이 회차를 취소했어요${x.cx_reason ? ` · 사유: ${esc(x.cx_reason)}` : ""} · 결제 금액은 전액 환불돼요</div>` : ""}${up && x.risk ? `<div class="risk">⚠️ 아직 최소 인원(${x.risk.min}명)이 안 찼어요 (지금 ${x.risk.booked}명). 수업 24시간 전까지 안 차면 폐강돼요. ${x.free_used ? "" : "무료로 일정을 바꿀 수 있어요."}</div>` : ""}</div>${act}</div>`; };
   const empty = {up: "다가오는 수업이 없어요.", past: "아직 수강한 클래스가 없어요.", cx: "취소한 예약이 없어요."}[tab] || "";
   return `<div class="wrap" style="max-width:880px"><div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>마이페이지</h1><p>수강 내역과 예약을 한 곳에서 확인하세요</p></div><button class="btn btn-s btn-sm" onclick="logout()">로그아웃</button></div>
     <div class="prof"><div class="av">${esc(m.name.slice(0, 1))}</div><div>
@@ -1020,7 +1020,7 @@ function alerts() {
   const cxCard = x => `<div class="al cx"><div class="ic">❌</div><div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p>
       <div class="act">${BYID[x.class_id] && !BYID[x.class_id].closed ? `<a class="btn btn-p btn-sm" href="#/class/${x.class_id}">다른 회차 보기</a>` : ""}<a class="btn btn-s btn-sm" href="#/my?tab=msg&c=${x.class_id}">💬 호스트에게 문의</a><a class="btn btn-s btn-sm" href="#/my?tab=cx">취소 내역</a></div>
       <small>${ymd2(x.sent)} · ${esc(x.studio || "호스트")}</small></div></div>`;
-  const hostCard = x => { if (x.kind === "회차취소") return cxCard(x); const c = BYID[x.class_id], s = c && sessionsOf(c).find(v => v.key === keyOf(x.class_id, x.d, x.t));
+  const hostCard = x => { if (x.kind === "회차취소" || x.kind === "인원미달폐강") return cxCard(x); const c = BYID[x.class_id], s = c && sessionsOf(c).find(v => v.key === keyOf(x.class_id, x.d, x.t));
     return `<div class="al new"><div class="ic">🎉</div><div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p>
       <div class="act">${s && x.open && s.left > 0 ? `<a class="btn btn-p btn-sm" href="#/class/${x.class_id}" data-pick="${s.key}">${fmtS(s.d)} ${s.t} 신청하기 · ${s.left}자리</a>` : `<span class="btn btn-s btn-sm" style="cursor:default">마감됐거나 지난 회차예요</span>`}</div>
       <small>${ymd2(x.sent)} · ${esc(x.studio || "호스트")}</small></div></div>`; };
@@ -1031,7 +1031,7 @@ function alerts() {
   const risk = HIST.items.filter(x => x.kind === "site" && x.status === "예약확정" && x.risk && BYID[x.class_id]), likes = likeAlerts();
   const riskCard = x => { const c = BYID[x.class_id], dd = new Date(x.date + "T00:00:00");
     return `<div class="al risk"><div class="ic">⚠️</div><div><h4>최소 인원이 모이지 않을 것 같아요</h4>
-      <p><b>${esc(c.n)}</b> · ${fmtD(dd)} ${x.time} (${x.risk.days ? `D-${x.risk.days}` : "오늘"})<br>최소 ${x.risk.min}명이 모여야 열리는데 지금 ${x.risk.booked}명이에요. 인원이 안 차면 수업이 취소될 수 있어요.</p>
+      <p><b>${esc(c.n)}</b> · ${fmtD(dd)} ${x.time} (${x.risk.days ? `D-${x.risk.days}` : "오늘"})<br>최소 ${x.risk.min}명이 모여야 열리는데 지금 ${x.risk.booked}명이에요. <b>수업 24시간 전까지</b> 안 차면 자동으로 폐강되고 전액 환불돼요.</p>
       <div class="act">${x.free_used ? `<span class="btn btn-s btn-sm" style="cursor:default">무료 일정 변경을 이미 썼어요</span>` : `<button class="btn btn-p btn-sm" data-free="${x.no}">무료로 일정 변경</button>`}<a class="btn btn-s btn-sm" href="#/my">마이페이지에서 보기</a></div>
       ${x.free_used ? "" : `<small>이 변경은 날짜 변경 1회 횟수에서 빠져요.</small>`}</div></div>`; };
   const likeCard = ({c, s}) => `<div class="al"><div class="ic">⏰</div><div><h4>찜한 클래스가 곧 마감돼요</h4>
@@ -1352,10 +1352,10 @@ function hostClass(D) {
       <div style="display:flex;gap:8px;flex-wrap:wrap">${c.status === "운영종료" ? `<span class="badge b-navy" style="align-self:center">운영 종료 · ${ymd2((c.closed_at || "").slice(0, 10))}</span>`
         : `<a class="btn btn-s btn-sm" href="#/class/${c.class_id}">수강생 화면에서 보기 ↗</a><button class="btn btn-t btn-sm" id="cxC" style="color:var(--bad)">클래스 운영 종료</button><button class="btn btn-p btn-sm" id="nsB">➕ 회차 개설</button>`}</div></div>
     <div class="hs-sum"><div><span>모집 중 회차</span><b>${S.length}회</b></div><div><span>신청 인원</span><b>${ppl}명</b></div><div><span>대기 인원</span><b>${wl}명</b></div><div><span>개설 확정</span><b>${S.filter(u => u.booked >= u.mn).length}회</b></div><div><span>미달 위험</span><b class="${S.some(u => u.booked < u.mn && ddays(u.d, D.today) <= 3) ? "bad" : ""}">${S.filter(u => u.booked < u.mn && ddays(u.d, D.today) <= 3).length}회</b></div></div>
-    <div class="hc-sec"><h2>모집 중인 회차</h2><p class="sub">회차를 누르면 신청자 명단이 열려요. 이름과 연락처는 개인정보 보호를 위해 일부를 가려서 보여 줘요.</p>
+    <div class="hc-sec"><h2>모집 중인 회차</h2><p class="sub">회차를 누르면 신청자 명단이 열려요. 이름과 연락처는 개인정보 보호를 위해 일부를 가려서 보여 줘요. 수업 24시간 전까지 최소 인원이 안 찬 회차는 자동으로 폐강돼요.</p>
       ${S.length ? `<div class="ses-h"><span>일시</span><span>예약 / 정원</span><span>대기</span><span>상태</span><span></span></div>${S.map(row).join("")}` : `<div class="nos">모집 중인 회차가 없어요.</div>`}</div>
     <div class="hc-sec"><h2>취소한 회차 · 지난 회차</h2><p class="sub">호스트 센터에서 취소한 회차를 먼저 보여 줘요</p>${D.recent.length ? `<div class="tbl-w"><table class="tbl"><thead><tr><th>일시</th><th>결과</th><th class="n">예약 / 정원</th><th class="n">참석</th><th class="n">노쇼</th><th class="n">취소</th></tr></thead><tbody>
-      ${D.recent.map(r => { const [cl, t] = (st[r.status] || "b-info|" + r.status).split("|"); return `<tr><td class="num">${ymd2(r.d)} ${r.t}</td><td>${r.host_cx ? `<span class="badge b-warn">✕ 호스트 취소</span>${r.reason ? `<br><span class="muted" style="font-size:12px">${esc(r.reason)}</span>` : ""}` : `<span class="badge ${cl}">${t}</span>`}</td><td class="n">${r.booked}/${r.cap}</td><td class="n">${r.attended}</td><td class="n">${r.no_show}</td><td class="n">${r.cancelled}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">지난 회차가 없어요</p>`}</div>`;
+      ${D.recent.map(r => { const [cl, t] = (st[r.status] || "b-info|" + r.status).split("|"); return `<tr><td class="num">${ymd2(r.d)} ${r.t}</td><td>${r.auto_cx ? `<span class="badge b-bad">✕ 인원 미달 자동 폐강</span>` : r.host_cx ? `<span class="badge b-warn">✕ 호스트 취소</span>${r.reason ? `<br><span class="muted" style="font-size:12px">${esc(r.reason)}</span>` : ""}` : `<span class="badge ${cl}">${t}</span>`}</td><td class="n">${r.booked}/${r.cap}</td><td class="n">${r.attended}</td><td class="n">${r.no_show}</td><td class="n">${r.cancelled}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">지난 회차가 없어요</p>`}</div>`;
 }
 function hostDash(HD, period) {
   const H = HD.host, K = HD.kpi, B = HD.bench, S = K.ses, P = K.prev, cn = id => (BYID[id] || {}).n || id;
@@ -1412,7 +1412,7 @@ function hostDash(HD, period) {
       <div class="ib-l">${HD.inbox.map(x => `<span><b>${esc(x.name)}</b> · ${esc(shortName(x.class_name))} — ${esc((x.last || "").slice(0, 40))}</span>`).join("")}</div><span class="ib-go">문의함 열기 →</span></a>` : ""}
     <div class="kpis">${kpis.map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><b class="num">${v}</b><div class="s">${s}</div></div>`).join("")}</div>
     <div class="hc-sec"><h2>월별 매출</h2><p class="sub">막대에 마우스를 올리면 수강생·회차 수도 보여요 · 진한 막대가 선택한 기간</p>${chart}</div>
-    <div class="hc-sec"><h2>다가오는 회차 ${risky ? `<span class="badge b-bad" style="vertical-align:middle">⚠ 미달 위험 ${risky}회</span>` : ""}</h2><p class="sub">막대의 세로선이 최소 인원이에요. 수업 3일 전까지 최소 인원이 안 차면 미달 위험으로 표시하고, 수강생에게 무료 일정 변경 알림이 가요.</p>${upc}</div>
+    <div class="hc-sec"><h2>다가오는 회차 ${risky ? `<span class="badge b-bad" style="vertical-align:middle">⚠ 미달 위험 ${risky}회</span>` : ""}</h2><p class="sub">막대의 세로선이 최소 인원이에요. 수업 3일 전부터 최소 인원이 안 찼으면 미달 위험으로 표시하고 수강생에게 무료 일정 변경 알림이 가요. <b>수업 24시간 전까지 안 차면 자동으로 폐강</b>되고 신청자에게 알림·전액 환불이 돼요.</p>${upc}</div>
     <div class="hc-sec"><h2>클래스별 성과</h2><p class="sub">${pl[period]} · 매출이 큰 순서</p>${classes}</div>
     <div class="hc-2"><div class="hc-sec hmix"><h2>수강생 구성</h2><p class="sub">수강 완료 인원 기준</p>
         <h4>연령대</h4>${bars(mix.age_group)}<h4>성별</h4>${bars(mix.gender)}<h4>유입 채널</h4>${bars(mix.channel)}<h4>신규 · 재구매</h4>${bars(mix.customer_type)}</div>

@@ -46,6 +46,7 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
@@ -61,6 +62,9 @@ SLOTS = ("10:30", "11:00", "14:00", "16:30", "19:00")   # 사이트 회차 시�
 CATEGORIES = ("베이킹_디저트", "공예_DIY", "쿠킹_음료", "플라워_가드닝", "드로잉_미술", "뷰티_퍼스널컬러", "음악_댄스", "액티비티_스포츠")
 WD_KO = "월화수목금토일"
 OPEN_DAYS = 60   # 오늘부터 60일 안의 회차만 열 수 있다
+CLOSE_HOURS = 24  # 수업 시작 24시간 전까지 최소 인원이 안 차면 자동 폐강(인원 미달)
+_AUTO_AT = 0.0    # 자동 폐강 확인을 마지막으로 돌린 시각 (함수 인스턴스마다 1분에 한 번)
+_AUTO_LOCK = threading.Lock()   # 동시에 들어온 요청은 확인이 끝날 때까지 기다린다
 COUPONS = {  # 화면의 쿠폰과 같은 조건 (금액은 서버에서 다시 계산)
     "welcome": dict(v=3000, min=35000), "weekend": dict(v=5000, min=50000, weekend=True),
     "duo": dict(v=8000, min=80000, ppl=2), "vip": dict(v=10000, min=100000), "special": dict(v=15000, min=150000)}
@@ -129,6 +133,10 @@ class Fail(Exception):
     def __init__(self, status, msg):
         super().__init__(msg)
         self.status, self.msg = status, msg
+
+
+def _now():
+    return dt.datetime.utcnow() + dt.timedelta(hours=9)  # 한국 시각 (시간대 정보 없음, DB 의 date+time 과 비교)
 
 
 def _today():
@@ -220,19 +228,21 @@ def _risk(cur, mid, booking_id=None):
 def history(cur, mid):
     cur.execute("""select 'order', o.order_id, o.class_id, o.class_date, to_char(s.start_time, 'HH24:MI'), o.headcount, o.paid_amount,
                           case when o.status = '예약확정' and s.cancelled_at is not null then '취소' else o.status end,
-                          o.rating, false, null, o.order_date, false, o.status = '예약확정' and s.cancelled_at is not null, s.cancel_reason
+                          o.rating, false, null, o.order_date, false, case when o.status = '예약확정' and s.cancelled_at is not null then s.status end, s.cancel_reason
                    from orders o left join order_sessions os using (order_id) left join sessions s on s.session_id = os.session_id
                    where o.member_id = %s
                    union all
                    select 'site', b.booking_id, b.class_id, b.class_date, to_char(b.start_time, 'HH24:MI'), b.headcount, b.paid_amount,
-                          b.status, null, b.date_changed, b.coupon_id, b.created_at::date, b.free_change_used, b.cancel_reason = '호스트취소', s.cancel_reason
+                          b.status, null, b.date_changed, b.coupon_id, b.created_at::date, b.free_change_used,
+                          case b.cancel_reason when '호스트취소' then '폐강_호스트사정' when '인원미달폐강' then '폐강_인원미달' end, s.cancel_reason
                    from site_bookings b left join sessions s on s.session_id = b.session_id where b.member_id = %s
                    order by 4 desc, 2 desc""", (mid, mid))
     rows, risk = cur.fetchall(), _risk(cur, mid)
     return {"today": _today().isoformat(), "items": [
         {"kind": r[0], "no": r[1], "class_id": r[2], "date": r[3].isoformat(), "time": r[4], "ppl": r[5], "amt": r[6],
          "status": r[7], "rating": float(r[8]) if r[8] is not None else None, "moved": r[9], "coupon": r[10],
-         "ordered": r[11].isoformat(), "free_used": r[12], "risk": risk.get(r[1]), "host_cx": bool(r[13]), "cx_reason": r[14] if r[13] else None}
+         "ordered": r[11].isoformat(), "free_used": r[12], "risk": risk.get(r[1]), "host_cx": r[13] == "폐강_호스트사정", "min_cx": r[13] == "폐강_인원미달",
+         "cx_reason": r[14] if r[13] == "폐강_호스트사정" else None}
         for r in rows]}
 
 
@@ -249,15 +259,18 @@ def _session(cur, class_id, date_s, time_s, ppl, exclude=None):
         raise Fail(400, "회차 날짜·시간을 확인해 주세요")
     if d < _today():
         raise Fail(400, "이미 지난 회차예요")
-    cur.execute("""select s.session_id, s.status, s.capacity - s.booked, c.price_per_person from sessions s join classes c using (class_id)
+    cur.execute("""select s.session_id, s.status, s.capacity - s.booked, c.price_per_person, s.booked, s.min_size from sessions s join classes c using (class_id)
                    where s.class_id = %s and s.class_date = %s and s.start_time = %s""", (class_id, d, t))
     r = cur.fetchone()
     if not r or r[1] != "모집중":
         raise Fail(400, "신청할 수 없는 회차예요")
     cur.execute("""select coalesce(sum(headcount), 0) from site_bookings where class_id = %s and class_date = %s and start_time = %s
                    and status = '예약확정' and booking_id is distinct from %s""", (class_id, d, t, exclude))
-    if r[2] - cur.fetchone()[0] < ppl:
+    site = cur.fetchone()[0]
+    if r[2] - site < ppl:
         raise Fail(409, "남은 자리가 부족해요")
+    if dt.datetime.combine(d, t) <= _now() + dt.timedelta(hours=CLOSE_HOURS) and r[4] + site + ppl < r[5]:
+        raise Fail(409, f"수업 {CLOSE_HOURS}시간 전까지 최소 인원({r[5]}명)이 모이지 않아 폐강되는 회차예요. 다른 회차를 골라 주세요")
     return r[0], d, t, r[3]
 
 
@@ -521,7 +534,7 @@ def host_class(cur, hid, class_id):
         s["notified_n"] = len({w["member_id"] for w in same_day if (w["member_id"], s["session_id"]) in sent})
         s["owl_day"] = sum(o["owl"] for o in sessions if o["d"] == s["d"] and o["session_id"] != s["session_id"])
     recent = _rows(cur, """select s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.status, s.booked, s.capacity cap, s.attended, s.no_show, s.cancelled,
-                   s.cancelled_at is not null host_cx, s.cancel_reason reason
+                   s.cancelled_at is not null and s.status = '폐강_호스트사정' host_cx, s.cancelled_at is not null and s.status = '폐강_인원미달' auto_cx, s.cancel_reason reason
             from sessions s where s.class_id = %s and ((s.status <> '모집중' and s.class_date < %s) or s.cancelled_at is not null)
             order by s.cancelled_at is not null desc, s.class_date desc, s.start_time desc limit 10""", (class_id, today))
     busy = _rows(cur, """select s.class_id, c.class_name n, s.class_date d, to_char(s.start_time, 'HH24:MI') t, c.duration_min dur
@@ -550,20 +563,22 @@ def _reason(b):
     return re.sub(r"\s+", " ", str(b.get("reason", "") or "")).strip()[:100]
 
 
-def _cancel_session(cur, hid, sid, reason):
-    """회차 1개 취소: 회차 상태 변경 → 사이트 예약 취소(전액 환불) → 신청자·대기자에게 알림. 신청자 수를 돌려준다"""
-    cur.execute("""select s.class_id, s.class_date, s.start_time, s.status, c.class_name, h.studio_name from sessions s
+def _cancel_session(cur, hid, sid, reason, auto=False):
+    """회차 1개 폐강: 회차 상태 변경 → 사이트 예약 취소(전액 환불) → 신청자·대기자에게 알림. 신청자 수를 돌려준다
+    auto=False: 호스트가 취소 (폐강_호스트사정) / auto=True: 24시간 전 최소 인원 미달 자동 폐강 (폐강_인원미달)"""
+    cur.execute("""select s.class_id, s.class_date, s.start_time, s.status, c.class_name, h.studio_name, c.host_id from sessions s
                    join classes c using (class_id) join hosts h on h.host_id = c.host_id
-                   where s.session_id = %s and c.host_id = %s for update of s""", (sid, hid))
+                   where s.session_id = %s and (%s::text is null or c.host_id = %s) for update of s""", (sid, hid, hid))
     r = cur.fetchone()
     if not r:
         raise Fail(404, "내 회차가 아니거나 없는 회차예요")
-    class_id, d, t, status, cname, studio = r
+    class_id, d, t, status, cname, studio, hid = r
     if status != "모집중" or d < _today():
         raise Fail(400, "모집 중인 회차만 취소할 수 있어요")
-    cur.execute("""update sessions set status = '폐강_호스트사정', cancelled_at = now(), cancel_reason = %s where session_id = %s""", (reason or None, sid))
-    cur.execute("""update site_bookings set status = '취소', cancel_reason = '호스트취소', cancelled_at = now(), updated_at = now()
-                   where session_id = %s and status = '예약확정' returning member_id, paid_amount""", (sid,))
+    cur.execute("""update sessions set status = %s, cancelled_at = now(), cancel_reason = %s where session_id = %s""",
+                ("폐강_인원미달" if auto else "폐강_호스트사정", reason or None, sid))
+    cur.execute("""update site_bookings set status = '취소', cancel_reason = %s, cancelled_at = now(), updated_at = now()
+                   where session_id = %s and status = '예약확정' returning member_id, paid_amount""", ("인원미달폐강" if auto else "호스트취소", sid))
     paid = collections.Counter()
     for m, amt in cur.fetchall():
         paid[m] += amt
@@ -574,14 +589,36 @@ def _cancel_session(cur, hid, sid, reason):
     cur.execute("""update site_waitlist set status = '취소', closed_at = now() where session_id = %s and status = '대기' returning member_id""", (sid,))
     waiters = {x[0] for x in cur.fetchall()} - set(paid)
     day, hm, cn = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]})", t.strftime("%H:%M"), _clean_name(cname)
-    why = f" 사유: {reason}." if reason else ""
-    rows = [(m, f"{studio}에서 {cn} {day} {hm} 회차를 취소했어요.{why} 결제하신 {amt:,}원은 전액 환불돼요. 다른 회차를 고르거나 호스트에게 문의할 수 있어요.") for m, amt in paid.items()]
-    rows += [(m, f"{studio}에서 대기 신청하신 {cn} {day} {hm} 회차를 취소했어요.{why} 다른 회차를 확인해 보세요.") for m in waiters]
+    why = f" 사유: {reason}." if reason and not auto else ""
+    if auto:
+        kind, title = "인원미달폐강", "최소 인원이 모이지 않아 회차가 폐강됐습니다"
+        rows = [(m, f"{cn} {day} {hm} 회차가 수업 {CLOSE_HOURS}시간 전까지 최소 인원이 모이지 않아 폐강됐어요. 결제하신 {amt:,}원은 전액 환불돼요. 다른 회차를 골라 보세요.") for m, amt in paid.items()]
+        rows += [(m, f"대기 신청하신 {cn} {day} {hm} 회차가 최소 인원 미달로 폐강됐어요. 다른 회차를 확인해 보세요.") for m in waiters]
+    else:
+        kind, title = "회차취소", "호스트가 해당 회차를 취소했습니다"
+        rows = [(m, f"{studio}에서 {cn} {day} {hm} 회차를 취소했어요.{why} 결제하신 {amt:,}원은 전액 환불돼요. 다른 회차를 고르거나 호스트에게 문의할 수 있어요.") for m, amt in paid.items()]
+        rows += [(m, f"{studio}에서 대기 신청하신 {cn} {day} {hm} 회차를 취소했어요.{why} 다른 회차를 확인해 보세요.") for m in waiters]
     for m, body in rows:
         cur.execute("""insert into member_alerts (member_id, kind, host_id, class_id, session_id, class_date, start_time, title, body)
-                       values (%s, '회차취소', %s, %s, %s, %s, %s, '호스트가 해당 회차를 취소했습니다', %s) on conflict do nothing""",
-                    (m, hid, class_id, sid, d, t, body))
+                       values (%s, %s, %s, %s, %s, %s, %s, %s, %s) on conflict do nothing""",
+                    (m, kind, hid, class_id, sid, d, t, title, body))
     return {"people": len(paid), "waiters": len(waiters)}
+
+
+def auto_close(cur):
+    """수업 시작 24시간 전이 됐는데 최소 인원이 안 찬 모집 중 회차를 폐강한다 (오늘 이후 회차만).
+    따로 예약 작업(cron) 없이, API 요청이 들어올 때 1분에 한 번씩 확인한다"""
+    cur.execute("""select s.session_id from sessions s
+                   left join (select class_id, class_date, start_time, sum(headcount) n from site_bookings where status = '예약확정' group by 1, 2, 3) x
+                     on x.class_id = s.class_id and x.class_date = s.class_date and x.start_time = s.start_time
+                   where s.status = '모집중' and s.class_date >= %s and s.class_date + s.start_time <= %s
+                     and s.booked + coalesce(x.n, 0) < s.min_size
+                   order by s.class_date, s.start_time for update of s skip locked""", (_today(), _now() + dt.timedelta(hours=CLOSE_HOURS)))
+    n = 0
+    for (sid,) in cur.fetchall():
+        _cancel_session(cur, None, sid, f"최소 인원 미달 (수업 {CLOSE_HOURS}시간 전 자동 폐강)", auto=True)
+        n += 1
+    return n
 
 
 def host_cancel_session(cur, hid, b):
@@ -878,8 +915,30 @@ def _json(status, obj, extra=()):
         json.dumps(obj, ensure_ascii=False).encode()
 
 
+def _maybe_auto_close():
+    global _AUTO_AT
+    with _AUTO_LOCK:
+        if time.time() - _AUTO_AT < 60:
+            return
+        _AUTO_AT = time.time()
+        _auto_close_once()
+
+
+def _auto_close_once():
+    try:
+        with _connect() as conn, conn.cursor() as cur:
+            n = auto_close(cur)
+            conn.commit()
+        if n:
+            print("auto close", n)
+    except Exception as e:  # 접속 정보는 로그에 남기지 않는다
+        print("auto close error", type(e).__name__, str(e)[:200].split("@")[-1])
+
+
 def handle(method, path, headers, body):
     a = parse_qs(urlparse(path).query).get("a", [""])[0]
+    if a not in ("logout", "host_logout"):
+        _maybe_auto_close()
     host = headers.get("host", "")
     local = host.startswith(("localhost", "127.0.0.1"))
     flags = "Path=/; HttpOnly; SameSite=Lax" + ("" if local else "; Secure")
