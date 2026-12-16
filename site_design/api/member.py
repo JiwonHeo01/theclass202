@@ -8,7 +8,7 @@ GET  /api/member?a=me       내 정보·등급·요약·사용한 쿠폰
 GET  /api/member?a=history  수강·신청 내역 (원본 주문 + 사이트 예약)
 GET  /api/member?a=taken    회차별 사이트 예약 인원 (로그인 불필요, 합계만)
 POST /api/member?a=book     {class_id, class_date, time, headcount, coupon_id, pay_method}
-POST /api/member?a=move     {booking_id, class_date, time}
+POST /api/member?a=move     {booking_id, class_date, time}   예약당 1번만
 POST /api/member?a=cancel   {booking_id}
 
 환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
@@ -243,8 +243,8 @@ def book(cur, mid, b):
 
 
 def _mine(cur, mid, booking_id):
-    cur.execute("select class_id, headcount, coupon_id, paid_amount, status from site_bookings where booking_id = %s and member_id = %s",
-                (booking_id, mid))
+    cur.execute("""select class_id, headcount, coupon_id, paid_amount, status, date_changed from site_bookings
+                   where booking_id = %s and member_id = %s for update""", (booking_id, mid))
     r = cur.fetchone()
     if not r:
         raise Fail(404, "예약을 찾을 수 없어요")
@@ -255,7 +255,9 @@ def _mine(cur, mid, booking_id):
 
 def move(cur, mid, b):
     bid = str(b.get("booking_id", ""))
-    class_id, ppl, coupon, old, _ = _mine(cur, mid, bid)
+    class_id, ppl, coupon, old, _, changed = _mine(cur, mid, bid)
+    if changed:
+        raise Fail(409, "날짜 변경은 예약당 1번만 할 수 있어요. 이미 변경한 예약이에요")
     sid, d, t, price = _session(cur, class_id, b.get("class_date"), b.get("time"), ppl, exclude=bid)
     base, wd, coupon, cv, paid = _amounts(price, ppl, d, coupon)
     cur.execute("""update site_bookings set session_id = %s, class_date = %s, start_time = %s, list_amount = %s, weekday_discount = %s,

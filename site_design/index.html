@@ -55,6 +55,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .hic .me i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
 .hic .out{flex-direction:row;font-size:12.5px;color:var(--muted);padding:4px 6px}
 /* 마이페이지 */
+.mv-cf{border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.mv-cf small{display:block;font-size:12px;color:var(--muted);font-weight:500}.mv-cf b{font-size:16px;white-space:nowrap}
+.mv-cf .ar{color:var(--muted);font-size:14px;padding-left:4px}.mv-cf .to b{color:var(--blue)}
+.mv-cf .amt{border-top:1px solid var(--divider);margin-top:8px;padding-top:10px}.mv-cf .amt b{font-size:15px}.mv-cf .amt span{display:block;font-size:13px;color:var(--text2);margin-top:2px}
 .prof{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border:1px solid var(--border);border-radius:18px;padding:22px 24px;background:#fff;margin-top:20px}
 .prof .av{width:58px;height:58px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:800}
 .prof h2{margin:0;font-size:21px;letter-spacing:-.4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -668,7 +672,7 @@ function panel(c) {
     ${sel && sel.left > 0 ? `<div class="lab" style="align-items:center">인원 <div class="stepper"><button data-pp="-1" ${PICK.ppl <= 1 ? "disabled" : ""} aria-label="인원 줄이기">−</button><output class="num">${PICK.ppl}</output><button data-pp="1" ${PICK.ppl >= maxP ? "disabled" : ""} aria-label="인원 늘리기">+</button></div></div>
     <div class="sum num"><div><span>${won(c.p)} × ${PICK.ppl}명</span><span>${won(pr.base)}</span></div>${pr.wd ? `<div class="dc"><span>평일 할인 8%</span><span>−${won(pr.wd)}</span></div>` : ""}<div class="tot"><span>결제 예정 금액</span><span>${won(pr.tot)}</span></div></div>
     <button class="btn btn-p" style="width:100%;margin-top:16px" id="goPay">이 회차 신청하기</button>` : ""}
-    <p class="muted" style="font-size:12.5px;text-align:center;margin:12px 0 0">수업 2일 전까지 날짜 변경 무료 · 쿠폰은 다음 단계에서</p>`;
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:12px 0 0">수업 2일 전까지 날짜 변경 1회 무료 · 쿠폰은 다음 단계에서</p>`;
 }
 function bindDetail(id) {
   const c = BYID[id]; if (!c) return;
@@ -741,7 +745,7 @@ function done(no) {
   const c = BYID[b.id], d = dayOf(b.off);
   return `<div class="wrap"><div class="done"><div class="ck">✓</div><h1>신청이 완료됐어요</h1><p class="muted">예약번호 <b style="color:var(--text)">${b.no}</b> · 알림톡으로도 보내 드렸어요</p>
     <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${esc(c.ad)}</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
-    <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>마이페이지에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
+    <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>마이페이지에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료 없이 1번 바꿀 수 있어요.</span></div>
     <div class="note info" style="text-align:left"><span>🎁</span><span><b>친구랑 같이 들으면 8,000원 할인</b> — 초대 링크를 보내면 친구도 첫 수강 쿠폰을 받아요.</span></div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">마이페이지에서 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
 }
@@ -765,7 +769,7 @@ function my(q) {
     const badge = x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
       : x.status === "노쇼" ? `<span class="badge b-warn">미참석</span>` : up ? `<span class="badge b-ok">● 예약 확정</span>` : `<span class="badge b-navy">수강일 지남</span>`;
     let act;
-    if (up && x.kind === "site") act = `<div class="act"><button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경</button><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
+    if (up && x.kind === "site") act = `<div class="act">${x.moved ? `<button class="btn btn-s btn-sm" disabled title="날짜 변경은 예약당 1번만 할 수 있어요">날짜 변경 완료</button>` : `<button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경 (1회)</button>`}<a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
     else if (up) act = `<div class="act"><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-s btn-sm" onclick="toast('이 예약의 변경·취소는 고객센터(1588-0202)로 문의해 주세요')">변경·취소 문의</button></div>`;
     else if (x.status === "수강완료") act = `<div class="act">${x.rating ? `<span class="btn btn-s btn-sm" style="cursor:default"><span class="star">★</span> 내 평점 ${x.rating}</span>` : `<button class="btn btn-s btn-sm" onclick="toast('후기 작성 화면은 다음에 만들어요')">후기 쓰기</button>`}<a class="btn btn-t btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
     else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
@@ -786,6 +790,20 @@ function my(q) {
 function modal(html) { $("mbox").innerHTML = html; $("modal").hidden = false; }
 $("modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) $("modal").hidden = true; };
 async function afterChange(msg) { $("modal").hidden = true; HIST = null; await Promise.all([refreshMe(), refreshTaken()]); render(); toast(msg); }
+// 날짜 변경 확인 팝업: 지금 → 바꿀 회차, 금액 차이, 1회 제한을 보여 주고 한 번 더 묻는다
+function confirmMove(b, c, cur, s, btn) {
+  const cp = COUPONS.find(k => k.id === b.coupon), now = price(c, s, b.ppl, cp && price(c, s, b.ppl).base - price(c, s, b.ppl).wd >= cp.min ? cp : null).tot, df = now - b.amt;
+  modal(`<h3>날짜를 정말 바꿀까요?</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명</p>
+    <div class="mv-cf"><div><small>지금</small><b>${fmtD(dayOf(cur))} ${b.time}</b></div><div class="ar">↓</div><div class="to"><small>바꿀 날짜</small><b>${fmtD(s.d)} ${s.t}</b></div>
+      <div class="amt num"><small>결제 금액</small><b>${won(b.amt)} → ${won(now)}</b>${df ? `<span>${df > 0 ? won(df) + " 추가 결제" : won(-df) + " 환불"}</span>` : ""}</div></div>
+    <div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾸고 나면 <b>다시 바꿀 수 없고</b>, 일정이 안 맞으면 취소만 할 수 있어요.</span></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px"><button class="btn btn-s btn-sm" id="mvBack">다시 고르기</button><button class="btn btn-p btn-sm" id="mvOk">네, 이 날짜로 바꿀게요</button></div>`);
+  $("mvBack").onclick = () => btn.click();
+  $("mvOk").onclick = async () => { const B = $("mvOk"); B.disabled = true; B.textContent = "바꾸는 중…";
+    try { const r = await api("move", {booking_id: b.no, class_date: iso(s.d), time: s.t});
+      afterChange(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (r.diff < 0 ? ` · ${won(-r.diff)} 환불` : r.diff > 0 ? ` · ${won(r.diff)} 추가 결제` : ""));
+    } catch (e) { toast(e.message); $("modal").hidden = true; HIST = null; render(); } };
+}
 function bindMy() {
   if (!HIST) return;
   const find = no => HIST.items.find(x => x.no === no);
@@ -795,21 +813,17 @@ function bindMy() {
     modal(`<h3>날짜 변경</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(cur))} ${b.time}</p>
       ${opts.length ? `<div class="slots">${opts.map(s => `<button class="slot" data-to="${s.key}"><span class="tm num">${s.t}</span><span><b style="font-size:14px">${fmtD(s.d)}</b><span class="seat"> · ${s.left}자리 남음</span></span>${isWeekday(s.d) ? '<span class="badge b-info">8%↓</span>' : ""}</button>`).join("")}</div>`
         : `<div class="nos">바꿀 수 있는 다른 회차가 없어요.</div>`}
-      <p class="muted" style="font-size:12.5px;margin:12px 0 0">수업 2일 전까지 수수료 없이 바꿀 수 있어요. 금액 차이는 자동으로 결제·환불돼요.</p>
+      <div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾼 뒤에는 다시 바꿀 수 없어요.</span></div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">수업 2일 전까지 수수료 없이 바꿀 수 있어요. 금액 차이는 자동으로 결제·환불돼요.</p>
       <div style="text-align:right;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button></div>`);
-    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = async () => {
-      const s = sessionsOf(c).find(y => y.key === x.dataset.to);
-      try { const r = await api("move", {booking_id: b.no, class_date: iso(s.d), time: s.t});
-        afterChange(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (r.diff < 0 ? ` · ${won(-r.diff)} 환불` : r.diff > 0 ? ` · ${won(r.diff)} 추가 결제` : ""));
-      } catch (e) { toast(e.message); }
-    });
+    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = () => confirmMove(b, c, cur, sessionsOf(c).find(y => y.key === x.dataset.to), btn));
   });
   document.querySelectorAll("[data-cancel]").forEach(btn => btn.onclick = () => {
     const b = find(btn.dataset.cancel);
-    modal(`<h3>예약을 취소할까요?</h3><div class="note ok" style="margin:12px 0"><span style="color:var(--ok)">●</span><span><b>일정 때문이라면 날짜를 바꿔 보세요.</b> 수업 2일 전까지 수수료 없이 다른 회차로 옮길 수 있어요.</span></div>
+    modal(`<h3>예약을 취소할까요?</h3>${b.moved ? `<div class="note" style="margin:12px 0"><span>ℹ️</span><span>이 예약은 이미 날짜를 한 번 바꿔서 <b>더는 날짜를 바꿀 수 없어요.</b></span></div>` : `<div class="note ok" style="margin:12px 0"><span style="color:var(--ok)">●</span><span><b>일정 때문이라면 날짜를 바꿔 보세요.</b> 수업 2일 전까지 수수료 없이 다른 회차로 옮길 수 있어요 (1번만).</span></div>`}
       <p class="muted" style="font-size:13.5px;margin:0">지금 취소하면 규정에 따라 환불돼요 (3일 전까지 전액).</p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn btn-p btn-sm" data-close data-mv="${b.no}">날짜 바꾸기</button><button class="btn btn-s btn-sm" id="cxOk" style="color:var(--bad)">그래도 취소</button></div>`);
-    $("mbox").querySelector("[data-mv]").addEventListener("click", () => setTimeout(() => document.querySelector(`[data-move="${b.no}"]`).click(), 0));
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">${b.moved ? `<button class="btn btn-s btn-sm" data-close>닫기</button>` : `<button class="btn btn-p btn-sm" data-close data-mv="${b.no}">날짜 바꾸기</button>`}<button class="btn btn-s btn-sm" id="cxOk" style="color:var(--bad)">그래도 취소</button></div>`);
+    $("mbox").querySelector("[data-mv]")?.addEventListener("click", () => setTimeout(() => document.querySelector(`[data-move="${b.no}"]`).click(), 0));
     $("cxOk").onclick = async () => { try { await api("cancel", {booking_id: b.no}); afterChange("예약을 취소했어요"); } catch (e) { toast(e.message); } };
   });
 }
