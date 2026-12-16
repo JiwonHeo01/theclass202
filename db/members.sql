@@ -47,6 +47,8 @@ create table if not exists site_bookings (
   cancelled_at      timestamptz
 );
 comment on table site_bookings is '서비스 사이트에서 회원이 신청한 예약 1건 1행 (원본 주문은 orders)';
+alter table site_bookings add column if not exists free_change_used boolean not null default false;
+comment on column site_bookings.free_change_used is '최소 인원 미달 알림(수업 3일 전부터)으로 한 무료 일정 변경. date_changed(1회 일반 변경)와 따로 센다';
 create index if not exists site_bookings_member on site_bookings (member_id);
 create index if not exists site_bookings_session on site_bookings (class_id, class_date, start_time);
 

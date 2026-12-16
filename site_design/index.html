@@ -54,6 +54,13 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .hic .join{flex-direction:row;font-size:13.5px;font-weight:600;color:var(--text2);padding:0 8px}
 .hic .me i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
 .hic .out{flex-direction:row;font-size:12.5px;color:var(--muted);padding:4px 6px}
+/* 알림 */
+.al{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid var(--border);border-radius:16px;padding:18px 20px;background:#fff;margin-bottom:12px}
+.al.risk{border-color:#F5C26B;background:#FFFBF2}.al .ic{font-size:24px;line-height:1}
+.al h4{margin:0 0 4px;font-size:15.5px}.al p{margin:0;color:var(--text2);font-size:14px;line-height:1.55}
+.al .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.al small{color:var(--muted);font-size:12.5px}
+.alh{font-size:14px;font-weight:700;color:var(--text2);margin:26px 0 10px}
+.bk .risk{margin-top:8px;font-size:13px;color:#9A5B00;background:#FFF6E5;border-radius:8px;padding:6px 10px}
 /* 마이페이지 */
 .mv-cf{border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
 .mv-cf small{display:block;font-size:12px;color:var(--muted);font-weight:500}.mv-cf b{font-size:16px;white-space:nowrap}
@@ -491,7 +498,7 @@ function toast(msg) { const t = $("toast"); t.querySelector("span").textContent 
 function hdr() {
   const u = ME && ME.member, cur = location.hash.slice(1) || "/", next = encodeURIComponent(/^\/(login|signup)/.test(cur) ? (new URLSearchParams(cur.split("?")[1] || "").get("next") || "/") : cur);
   $("hic").innerHTML = u
-    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>💗</i><span>찜</span></a><a href="#/my" class="me" title="마이페이지"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
+    ? `<a href="#/alerts"><i>🔔</i><span>알림</span></a><a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>💗</i><span>찜</span></a><a href="#/my" class="me" title="마이페이지"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
     : `<a href="#/signup?next=${next}" class="join">회원가입</a><a href="#/login?next=${next}" class="login">로그인</a>`;
   if (u) $("logout").onclick = e => { e.preventDefault(); logout(); };
   badges();
@@ -501,7 +508,7 @@ function badges() {   // 헤더 숫자 알림은 쓰지 않음 (요소가 없으
   const l = ST.likes.length, b = ME ? ME.stats.upcoming : 0;
   $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
 }
-async function logout() { try { await api("logout", {}); } catch (e) {} ME = null; HIST = null; LAST = null; hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done)/.test(location.hash)) location.hash = "#/"; else render(); }
+async function logout() { try { await api("logout", {}); } catch (e) {} ME = null; HIST = null; LAST = null; hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done|alerts)/.test(location.hash)) location.hash = "#/"; else render(); }
 const needLogin = (msg, next) => { toast(msg); location.hash = "#/login?next=" + encodeURIComponent(next || location.hash.slice(1) || "/"); };
 function likeBtn(c) { const on = ST.likes.includes(c.id); return `<button class="like ${on ? "on" : ""}" data-like="${c.id}" aria-label="찜하기" aria-pressed="${on}">${on ? "♥" : "♡"}</button>`; }
 document.addEventListener("click", e => {
@@ -755,7 +762,7 @@ let histLoading = false;
 async function loadHist() {
   if (histLoading) return; histLoading = true;
   try { HIST = await api("history"); } catch (e) { toast(e.message); HIST = {today: iso(new Date()), items: [], err: true}; if (e.status === 401) ME = null; }
-  histLoading = false; if (location.hash.startsWith("#/my")) render();
+  histLoading = false; if (/^#\/(my|alerts)/.test(location.hash)) render();
 }
 function my(q) {
   if (!HIST) { loadHist(); return `<div class="wrap empty"><p>예약 내역을 불러오는 중이에요…</p></div>`; }
@@ -769,14 +776,14 @@ function my(q) {
     const badge = x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
       : x.status === "노쇼" ? `<span class="badge b-warn">미참석</span>` : up ? `<span class="badge b-ok">● 예약 확정</span>` : `<span class="badge b-navy">수강일 지남</span>`;
     let act;
-    if (up && x.kind === "site") act = `<div class="act">${x.moved ? `<button class="btn btn-s btn-sm" disabled title="날짜 변경은 예약당 1번만 할 수 있어요">날짜 변경 완료</button>` : `<button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경 (1회)</button>`}<a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
+    if (up && x.kind === "site") act = `<div class="act">${x.risk && !x.free_used ? `<button class="btn btn-p btn-sm" data-free="${x.no}">무료 일정 변경</button>` : ""}${x.moved ? `<button class="btn btn-s btn-sm" disabled title="날짜 변경은 예약당 1번만 할 수 있어요">날짜 변경 완료</button>` : `<button class="btn ${x.risk && !x.free_used ? "btn-s" : "btn-p"} btn-sm" data-move="${x.no}">날짜 변경 (1회)</button>`}<a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
     else if (up) act = `<div class="act"><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-s btn-sm" onclick="toast('이 예약의 변경·취소는 고객센터(1588-0202)로 문의해 주세요')">변경·취소 문의</button></div>`;
     else if (x.status === "수강완료") act = `<div class="act">${x.rating ? `<span class="btn btn-s btn-sm" style="cursor:default"><span class="star">★</span> 내 평점 ${x.rating}</span>` : `<button class="btn btn-s btn-sm" onclick="toast('후기 작성 화면은 다음에 만들어요')">후기 쓰기</button>`}<a class="btn btn-t btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
     else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
     return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
-      ${badge} ${x.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}
+      ${badge} ${x.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}${x.free_used ? ` <span class="badge b-info">무료 일정 변경함</span>` : ""}
       <div class="when num">${fmtD(dd)}${x.time ? " " + x.time : ""}</div><div style="font-weight:600">${esc(c.n)}</div>
-      <div class="muted num" style="font-size:13px">${loc(c)} · ${x.ppl}명 · ${won(x.amt)}</div><div class="sub num">${x.kind === "site" ? "예약번호" : "주문번호"} ${x.no} · 신청 ${ymd(x.ordered)}</div></div>${act}</div>`; };
+      <div class="muted num" style="font-size:13px">${loc(c)} · ${x.ppl}명 · ${won(x.amt)}</div><div class="sub num">${x.kind === "site" ? "예약번호" : "주문번호"} ${x.no} · 신청 ${ymd(x.ordered)}</div>${up && x.risk ? `<div class="risk">⚠️ 아직 최소 인원(${x.risk.min}명)이 안 찼어요 (지금 ${x.risk.booked}명). ${x.free_used ? "" : "무료로 일정을 바꿀 수 있어요."}</div>` : ""}</div>${act}</div>`; };
   const empty = {up: "다가오는 수업이 없어요.", past: "아직 수강한 클래스가 없어요.", cx: "취소한 예약이 없어요."}[tab] || "";
   return `<div class="wrap" style="max-width:880px"><div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>마이페이지</h1><p>수강 내역과 예약을 한 곳에서 확인하세요</p></div><button class="btn btn-s btn-sm" onclick="logout()">로그아웃</button></div>
     <div class="prof"><div class="av">${esc(m.name.slice(0, 1))}</div><div>
@@ -790,42 +797,78 @@ function my(q) {
 function modal(html) { $("mbox").innerHTML = html; $("modal").hidden = false; }
 $("modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) $("modal").hidden = true; };
 async function afterChange(msg) { $("modal").hidden = true; HIST = null; await Promise.all([refreshMe(), refreshTaken()]); render(); toast(msg); }
-// 날짜 변경 확인 팝업: 지금 → 바꿀 회차, 금액 차이, 1회 제한을 보여 주고 한 번 더 묻는다
-function confirmMove(b, c, cur, s, btn) {
-  const cp = COUPONS.find(k => k.id === b.coupon), now = price(c, s, b.ppl, cp && price(c, s, b.ppl).base - price(c, s, b.ppl).wd >= cp.min ? cp : null).tot, df = now - b.amt;
+// 날짜 변경: 회차 고르기 → 확인 팝업 → 변경. free=true 는 최소 인원 미달 알림으로 하는 무료 변경 (일반 1회 횟수와 별도)
+function openMove(b, free) {
+  const c = BYID[b.class_id], cur = offOf(b.date);
+  const opts = sessionsOf(c).filter(s => !(s.off === cur && s.t === b.time) && s.left >= b.ppl && iso(s.d) >= HIST.today);
+  const rule = free ? `<div class="note ok" style="margin-top:12px"><span style="color:var(--ok)">●</span><span>최소 인원이 모이지 않아 <b>무료로 1번</b> 바꿀 수 있어요. 이 변경은 <b>날짜 변경 1회 횟수에서 빠져요.</b></span></div>`
+    : `<div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾼 뒤에는 다시 바꿀 수 없어요.</span></div>`;
+  modal(`<h3>${free ? "무료 일정 변경" : "날짜 변경"}</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(cur))} ${b.time}</p>
+    ${opts.length ? `<div class="slots">${opts.map(s => `<button class="slot" data-to="${s.key}"><span class="tm num">${s.t}</span><span><b style="font-size:14px">${fmtD(s.d)}</b><span class="seat"> · ${s.left}자리 남음${s.bk >= s.mn ? " · 개설 확정" : ""}</span></span>${isWeekday(s.d) ? '<span class="badge b-info">8%↓</span>' : ""}</button>`).join("")}</div>`
+      : `<div class="nos">바꿀 수 있는 다른 회차가 없어요.</div>`}
+    ${rule}<p class="muted" style="font-size:12.5px;margin:10px 0 0">금액 차이는 자동으로 결제·환불돼요.</p>
+    <div style="text-align:right;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button></div>`);
+  $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = () => confirmMove(b, c, cur, sessionsOf(c).find(y => y.key === x.dataset.to), free));
+}
+function confirmMove(b, c, cur, s, free) {
+  const cp = COUPONS.find(k => k.id === b.coupon), pr0 = price(c, s, b.ppl), now = price(c, s, b.ppl, cp && pr0.base - pr0.wd >= cp.min ? cp : null).tot, df = now - b.amt;
+  const warn = free ? `<div class="note ok" style="margin-top:12px"><span style="color:var(--ok)">●</span><span>최소 인원 미달로 하는 <b>무료 변경</b>이에요. 날짜 변경 1회 횟수는 ${b.moved ? "이미 썼어요" : "<b>그대로 남아요</b>"}.</span></div>`
+    : `<div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾸고 나면 <b>다시 바꿀 수 없고</b>, 일정이 안 맞으면 취소만 할 수 있어요.</span></div>`;
   modal(`<h3>날짜를 정말 바꿀까요?</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명</p>
     <div class="mv-cf"><div><small>지금</small><b>${fmtD(dayOf(cur))} ${b.time}</b></div><div class="ar">↓</div><div class="to"><small>바꿀 날짜</small><b>${fmtD(s.d)} ${s.t}</b></div>
       <div class="amt num"><small>결제 금액</small><b>${won(b.amt)} → ${won(now)}</b>${df ? `<span>${df > 0 ? won(df) + " 추가 결제" : won(-df) + " 환불"}</span>` : ""}</div></div>
-    <div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾸고 나면 <b>다시 바꿀 수 없고</b>, 일정이 안 맞으면 취소만 할 수 있어요.</span></div>
+    ${warn}
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px"><button class="btn btn-s btn-sm" id="mvBack">다시 고르기</button><button class="btn btn-p btn-sm" id="mvOk">네, 이 날짜로 바꿀게요</button></div>`);
-  $("mvBack").onclick = () => btn.click();
+  $("mvBack").onclick = () => openMove(b, free);
   $("mvOk").onclick = async () => { const B = $("mvOk"); B.disabled = true; B.textContent = "바꾸는 중…";
-    try { const r = await api("move", {booking_id: b.no, class_date: iso(s.d), time: s.t});
-      afterChange(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (r.diff < 0 ? ` · ${won(-r.diff)} 환불` : r.diff > 0 ? ` · ${won(r.diff)} 추가 결제` : ""));
+    try { const r = await api("move", {booking_id: b.no, class_date: iso(s.d), time: s.t, free});
+      afterChange(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (free ? " · 무료 변경" : "") + (r.diff < 0 ? ` · ${won(-r.diff)} 환불` : r.diff > 0 ? ` · ${won(r.diff)} 추가 결제` : ""));
     } catch (e) { toast(e.message); $("modal").hidden = true; HIST = null; render(); } };
 }
 function bindMy() {
   if (!HIST) return;
   const find = no => HIST.items.find(x => x.no === no);
-  document.querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => {
-    const b = find(btn.dataset.move), c = BYID[b.class_id], cur = offOf(b.date);
-    const opts = sessionsOf(c).filter(s => !(s.off === cur && s.t === b.time) && s.left >= b.ppl && iso(s.d) >= HIST.today);
-    modal(`<h3>날짜 변경</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(cur))} ${b.time}</p>
-      ${opts.length ? `<div class="slots">${opts.map(s => `<button class="slot" data-to="${s.key}"><span class="tm num">${s.t}</span><span><b style="font-size:14px">${fmtD(s.d)}</b><span class="seat"> · ${s.left}자리 남음</span></span>${isWeekday(s.d) ? '<span class="badge b-info">8%↓</span>' : ""}</button>`).join("")}</div>`
-        : `<div class="nos">바꿀 수 있는 다른 회차가 없어요.</div>`}
-      <div class="note warn" style="margin-top:12px"><span>⚠️</span><span>날짜 변경은 <b>예약당 1번만</b> 할 수 있어요. 바꾼 뒤에는 다시 바꿀 수 없어요.</span></div>
-      <p class="muted" style="font-size:12.5px;margin:10px 0 0">수업 2일 전까지 수수료 없이 바꿀 수 있어요. 금액 차이는 자동으로 결제·환불돼요.</p>
-      <div style="text-align:right;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button></div>`);
-    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = () => confirmMove(b, c, cur, sessionsOf(c).find(y => y.key === x.dataset.to), btn));
-  });
+  document.querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => openMove(find(btn.dataset.move), false));
+  document.querySelectorAll("[data-free]").forEach(btn => btn.onclick = () => openMove(find(btn.dataset.free), true));
   document.querySelectorAll("[data-cancel]").forEach(btn => btn.onclick = () => {
     const b = find(btn.dataset.cancel);
     modal(`<h3>예약을 취소할까요?</h3>${b.moved ? `<div class="note" style="margin:12px 0"><span>ℹ️</span><span>이 예약은 이미 날짜를 한 번 바꿔서 <b>더는 날짜를 바꿀 수 없어요.</b></span></div>` : `<div class="note ok" style="margin:12px 0"><span style="color:var(--ok)">●</span><span><b>일정 때문이라면 날짜를 바꿔 보세요.</b> 수업 2일 전까지 수수료 없이 다른 회차로 옮길 수 있어요 (1번만).</span></div>`}
       <p class="muted" style="font-size:13.5px;margin:0">지금 취소하면 규정에 따라 환불돼요 (3일 전까지 전액).</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">${b.moved ? `<button class="btn btn-s btn-sm" data-close>닫기</button>` : `<button class="btn btn-p btn-sm" data-close data-mv="${b.no}">날짜 바꾸기</button>`}<button class="btn btn-s btn-sm" id="cxOk" style="color:var(--bad)">그래도 취소</button></div>`);
-    $("mbox").querySelector("[data-mv]")?.addEventListener("click", () => setTimeout(() => document.querySelector(`[data-move="${b.no}"]`).click(), 0));
+    $("mbox").querySelector("[data-mv]")?.addEventListener("click", () => setTimeout(() => openMove(b, false), 0));
     $("cxOk").onclick = async () => { try { await api("cancel", {booking_id: b.no}); afterChange("예약을 취소했어요"); } catch (e) { toast(e.message); } };
   });
+}
+
+/* ============ 화면: 알림 ============ */
+// 1) 내 예약: 수업 3일 전부터 최소 인원 미달이면 (서버가 판단한 risk) → 무료 일정 변경
+// 2) 찜한 클래스: 7일 안의 회차가 1~3자리 남으면 마감 임박
+const LIKE_DAYS = 7, LIKE_LEFT = 3;
+function likeAlerts() {
+  return ST.likes.map(id => BYID[id]).filter(Boolean).flatMap(c => sessionsOf(c).filter(s => s.left >= 1 && s.left <= LIKE_LEFT && s.off <= LIKE_DAYS).map(s => ({c, s})))
+    .sort((a, b) => a.s.left - b.s.left || a.s.off - b.s.off);
+}
+function alerts() {
+  if (!HIST) { loadHist(); return `<div class="wrap empty"><p>알림을 불러오는 중이에요…</p></div>`; }
+  const risk = HIST.items.filter(x => x.kind === "site" && x.status === "예약확정" && x.risk && BYID[x.class_id]), likes = likeAlerts();
+  const riskCard = x => { const c = BYID[x.class_id], dd = new Date(x.date + "T00:00:00");
+    return `<div class="al risk"><div class="ic">⚠️</div><div><h4>최소 인원이 모이지 않을 것 같아요</h4>
+      <p><b>${esc(c.n)}</b> · ${fmtD(dd)} ${x.time} (${x.risk.days ? `D-${x.risk.days}` : "오늘"})<br>최소 ${x.risk.min}명이 모여야 열리는데 지금 ${x.risk.booked}명이에요. 인원이 안 차면 수업이 취소될 수 있어요.</p>
+      <div class="act">${x.free_used ? `<span class="btn btn-s btn-sm" style="cursor:default">무료 일정 변경을 이미 썼어요</span>` : `<button class="btn btn-p btn-sm" data-free="${x.no}">무료로 일정 변경</button>`}<a class="btn btn-s btn-sm" href="#/my">마이페이지에서 보기</a></div>
+      ${x.free_used ? "" : `<small>이 변경은 날짜 변경 1회 횟수에서 빠져요.</small>`}</div></div>`; };
+  const likeCard = ({c, s}) => `<div class="al"><div class="ic">⏰</div><div><h4>찜한 클래스가 곧 마감돼요</h4>
+      <p><b>${esc(c.n)}</b> · ${fmtD(s.d)} ${s.t} 회차가 <b>${s.left}자리</b> 남았어요.</p>
+      <div class="act"><a class="btn btn-p btn-sm" href="#/class/${c.id}" data-pick="${s.key}">이 회차 보기</a></div></div></div>`;
+  const none = !risk.length && !likes.length;
+  return `<div class="wrap" style="max-width:760px"><div class="ph"><h1>알림</h1><p>내 예약과 찜한 클래스 소식을 모아 보여 드려요</p></div>
+    ${none ? `<div class="empty"><div style="font-size:40px">🔔</div><p>새 알림이 없어요.<br><span class="muted" style="font-size:13.5px">찜한 클래스가 마감 임박이거나, 신청한 클래스의 인원이 부족하면 알려 드려요.</span></p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>` : ""}
+    ${risk.length ? `<div class="alh">내 예약</div>${risk.map(riskCard).join("")}` : ""}
+    ${likes.length ? `<div class="alh">찜한 클래스</div>${likes.map(likeCard).join("")}` : ""}</div>`;
+}
+function bindAlerts() {
+  if (!HIST) return;
+  document.querySelectorAll("[data-free]").forEach(btn => btn.onclick = () => openMove(HIST.items.find(x => x.no === btn.dataset.free), true));
+  document.querySelectorAll("[data-pick]").forEach(a => a.onclick = () => { const [id, off, sl] = a.dataset.pick.split("|"); PICK = {id, off: +off, key: a.dataset.pick, ppl: 1}; });
 }
 
 /* ============ 화면: 찜·쿠폰 ============ */
@@ -919,7 +962,7 @@ function render() {
   const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
   const v = seg[0] || "", A = $("app");
   document.body.classList.toggle("has-mbar", v === "class");
-  if (["my", "likes", "coupons", "checkout", "done"].includes(v) && !ME) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
+  if (["my", "likes", "coupons", "checkout", "done", "alerts"].includes(v) && !ME) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
   if ((v === "login" || v === "signup") && ME) { location.replace("#" + after(q.get("next"))); return; }
   if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
   else if (v === "class") { A.innerHTML = detail(seg[1]); bindDetail(seg[1]); }
@@ -928,6 +971,7 @@ function render() {
   else if (v === "my") { A.innerHTML = my(q); bindMy(); }
   else if (v === "likes") A.innerHTML = likes();
   else if (v === "coupons") A.innerHTML = coupons();
+  else if (v === "alerts") { A.innerHTML = alerts(); bindAlerts(); }
   else if (v === "login") { A.innerHTML = login(q); bindLogin(q); }
   else if (v === "signup") { A.innerHTML = signup(q); bindSignup(q); }
   else A.innerHTML = home();

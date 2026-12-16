@@ -8,7 +8,8 @@ GET  /api/member?a=me       내 정보·등급·요약·사용한 쿠폰
 GET  /api/member?a=history  수강·신청 내역 (원본 주문 + 사이트 예약)
 GET  /api/member?a=taken    회차별 사이트 예약 인원 (로그인 불필요, 합계만)
 POST /api/member?a=book     {class_id, class_date, time, headcount, coupon_id, pay_method}
-POST /api/member?a=move     {booking_id, class_date, time}   예약당 1번만
+POST /api/member?a=move     {booking_id, class_date, time, free}   일반 변경은 예약당 1번.
+                            free=true: 수업 3일 전부터 최소 인원 미달인 예약의 무료 변경(1번, 일반 횟수와 별도)
 POST /api/member?a=cancel   {booking_id}
 
 환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
@@ -169,20 +170,38 @@ def me(cur, mid):
             "used_coupons": used}
 
 
+RISK_DAYS = 3  # 수업 며칠 전부터 최소 인원 미달 알림
+
+
+def _risk(cur, mid, booking_id=None):
+    """수업 3일 전부터 아직 최소 인원이 안 찬 내 예약 → {booking_id: dict(booked, min, days)}"""
+    today = _today()
+    cur.execute("""select b.booking_id, s.booked + coalesce(x.n, 0), s.min_size, b.class_date - %s
+                   from site_bookings b
+                   join sessions s on s.class_id = b.class_id and s.class_date = b.class_date and s.start_time = b.start_time
+                   left join (select class_id, class_date, start_time, sum(headcount) n from site_bookings where status = '예약확정'
+                              group by 1, 2, 3) x on x.class_id = b.class_id and x.class_date = b.class_date and x.start_time = b.start_time
+                   where b.member_id = %s and b.status = '예약확정' and b.class_date between %s and %s
+                     and (%s::text is null or b.booking_id = %s)""",
+                (today, mid, today, today + dt.timedelta(days=RISK_DAYS), booking_id, booking_id))
+    return {r[0]: {"booked": int(r[1]), "min": int(r[2]), "days": int(r[3])} for r in cur.fetchall() if r[1] < r[2]}
+
+
 def history(cur, mid):
     cur.execute("""select 'order', o.order_id, o.class_id, o.class_date, to_char(s.start_time, 'HH24:MI'), o.headcount, o.paid_amount,
-                          o.status, o.rating, false, null, o.order_date
+                          o.status, o.rating, false, null, o.order_date, false
                    from orders o left join order_sessions os using (order_id) left join sessions s on s.session_id = os.session_id
                    where o.member_id = %s
                    union all
                    select 'site', booking_id, class_id, class_date, to_char(start_time, 'HH24:MI'), headcount, paid_amount,
-                          status, null, date_changed, coupon_id, created_at::date
+                          status, null, date_changed, coupon_id, created_at::date, free_change_used
                    from site_bookings where member_id = %s
                    order by 4 desc, 2 desc""", (mid, mid))
+    rows, risk = cur.fetchall(), _risk(cur, mid)
     return {"today": _today().isoformat(), "items": [
         {"kind": r[0], "no": r[1], "class_id": r[2], "date": r[3].isoformat(), "time": r[4], "ppl": r[5], "amt": r[6],
          "status": r[7], "rating": float(r[8]) if r[8] is not None else None, "moved": r[9], "coupon": r[10],
-         "ordered": r[11].isoformat()} for r in cur.fetchall()]}
+         "ordered": r[11].isoformat(), "free_used": r[12], "risk": risk.get(r[1])} for r in rows]}
 
 
 def taken(cur):
@@ -243,7 +262,7 @@ def book(cur, mid, b):
 
 
 def _mine(cur, mid, booking_id):
-    cur.execute("""select class_id, headcount, coupon_id, paid_amount, status, date_changed from site_bookings
+    cur.execute("""select class_id, headcount, coupon_id, paid_amount, status, date_changed, free_change_used from site_bookings
                    where booking_id = %s and member_id = %s for update""", (booking_id, mid))
     r = cur.fetchone()
     if not r:
@@ -255,15 +274,22 @@ def _mine(cur, mid, booking_id):
 
 def move(cur, mid, b):
     bid = str(b.get("booking_id", ""))
-    class_id, ppl, coupon, old, _, changed = _mine(cur, mid, bid)
-    if changed:
+    class_id, ppl, coupon, old, _, changed, free_used = _mine(cur, mid, bid)
+    free = bool(b.get("free"))
+    if free:  # 최소 인원 미달 알림으로 하는 변경: 조건을 서버에서 다시 확인하고, 일반 1회 횟수는 쓰지 않는다
+        if free_used:
+            raise Fail(409, "최소 인원 미달로 인한 무료 변경은 이미 사용했어요")
+        if not _risk(cur, mid, bid):
+            raise Fail(409, "이 예약은 무료 일정 변경 대상이 아니에요")
+    elif changed:
         raise Fail(409, "날짜 변경은 예약당 1번만 할 수 있어요. 이미 변경한 예약이에요")
     sid, d, t, price = _session(cur, class_id, b.get("class_date"), b.get("time"), ppl, exclude=bid)
     base, wd, coupon, cv, paid = _amounts(price, ppl, d, coupon)
     cur.execute("""update site_bookings set session_id = %s, class_date = %s, start_time = %s, list_amount = %s, weekday_discount = %s,
-                   coupon_id = %s, coupon_discount = %s, paid_amount = %s, date_changed = true, updated_at = now() where booking_id = %s""",
-                (sid, d, t, base, wd, coupon, cv, paid, bid))
-    return {"paid_amount": paid, "diff": paid - old}
+                   coupon_id = %s, coupon_discount = %s, paid_amount = %s, date_changed = date_changed or %s,
+                   free_change_used = free_change_used or %s, updated_at = now() where booking_id = %s""",
+                (sid, d, t, base, wd, coupon, cv, paid, not free, free, bid))
+    return {"paid_amount": paid, "diff": paid - old, "free": free}
 
 
 def cancel(cur, mid, b):
