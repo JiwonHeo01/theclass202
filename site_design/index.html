@@ -49,6 +49,28 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .hic a:hover{background:var(--s2)}
 .hic a i{font-style:normal;font-size:19px;line-height:1}
 .hic .cnt[hidden]{display:none}
+.hic .login{flex-direction:row;height:40px;padding:0 18px;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;font-weight:700}
+.hic .login:hover{background:#1D2B40}
+.hic .join{flex-direction:row;font-size:13.5px;font-weight:600;color:var(--text2);padding:0 8px}
+.hic .me i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
+.hic .out{flex-direction:row;font-size:12.5px;color:var(--muted);padding:4px 6px}
+/* 로그인 */
+.auth{max-width:440px;margin:48px auto 72px;padding:36px 34px;border:1px solid var(--border);border-radius:20px;background:#fff;box-shadow:0 10px 36px rgba(11,20,34,.06)}
+.auth h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px;text-align:center}
+.auth .sub{margin:0 0 22px;text-align:center;color:var(--text2);font-size:14.5px}
+.auth .note{display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:var(--warn);background:#FFF6E0;border-radius:10px;padding:10px 12px;margin-bottom:18px}
+.auth label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px}
+.auth .row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--text2);margin:4px 0 18px}
+.auth .row label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.auth .btn{width:100%}
+.auth .or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:var(--muted);font-size:12.5px}
+.auth .or:before,.auth .or:after{content:"";flex:1;height:1px;background:var(--divider)}
+.auth .soc{display:grid;gap:8px}
+.auth .soc .btn{height:46px;font-size:14.5px}
+.sb-k{background:#FEE500;color:#191919}.sb-n{background:#03C75A;color:#fff}.sb-g{background:#fff;border-color:var(--line);color:var(--text)}
+.auth .foot{margin-top:22px;text-align:center;font-size:14px;color:var(--text2)}
+.auth .foot a{color:var(--link);font-weight:700}
+.auth .err{color:var(--bad);font-size:12.5px;margin:-6px 0 10px;min-height:1em}
 .hic .cnt{position:absolute;top:0;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center}
 .catbar{display:flex;gap:26px;height:46px;align-items:center;font-size:14px;color:var(--text2);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .catbar a{height:100%;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent}
@@ -321,7 +343,7 @@ footer b{display:block;color:var(--text);margin-bottom:8px}
   .grid{grid-template-columns:repeat(2,1fr);gap:22px 12px}.hero{grid-template-columns:1fr;padding-top:28px}.hero h1{font-size:32px}.stats{grid-template-columns:repeat(2,auto)}
   .tiles{grid-template-columns:repeat(3,1fr)}.rank-wrap,.themes,.reviews{grid-template-columns:1fr}.dt,.co{grid-template-columns:1fr}
   .panel{position:static}.gal{grid-template-columns:1fr}.gal .side{display:none}.gal .thumb:first-child{border-radius:16px;min-height:240px}
-  .hd{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px 10px}.search{order:3;flex:1 1 100%;max-width:none;height:40px}.hic a{padding:4px 7px}
+  .hd{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px 10px}.search{order:3;flex:1 1 100%;max-width:none;height:40px}.hic a{padding:4px 7px}.hic .join,.hic .out{display:none}.hic .login{height:36px;padding:0 14px;font-size:13.5px}.auth{margin:20px auto 48px;padding:28px 20px;border:0;box-shadow:none}
   .facts{grid-template-columns:1fr 1fr}.hic a span{display:none}.logo small{display:none}.filters{top:150px}
   .bk{grid-template-columns:72px 1fr}.bk .act{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr}.form,.pay{grid-template-columns:1fr}
   footer .cols{grid-template-columns:1fr 1fr}
@@ -340,11 +362,7 @@ footer b{display:block;color:var(--text);margin-bottom:8px}
     <nav class="hnav"><a href="#/classes" data-n="classes">클래스 탐색</a><a href="#/classes?sort=rank" data-n="rank">인기 랭킹</a><a href="#/classes?when=weekday" data-n="weekday">평일 할인</a></nav>
     <form class="search" id="sf" role="search"><span>🔍</span><input id="q" placeholder="성수 베이킹, 캔들, 퍼스널컬러 검색" aria-label="클래스 검색"></form>
     <div class="sp"></div>
-    <div class="hic">
-      <a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a>
-      <a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a>
-      <a href="#/my"><i>📅</i><span>내 예약</span><em class="cnt" id="bkCnt" hidden></em></a>
-    </div>
+    <div class="hic" id="hic"></div>
   </div>
   <div class="wrap"><nav class="catbar" id="catbar"></nav></div>
 </header>
@@ -422,14 +440,26 @@ function sessionsOf(c) {
 const WHEN = {weekend: s => isWeekend(s.d), weekday: s => isWeekday(s.d), eve: s => isWeekday(s.d) && s.t === "19:00"};
 function nextOpen(c, when) { return sessionsOf(c).find(s => s.left > 0 && (!when || WHEN[when](s))); }
 function toast(msg) { const t = $("toast"); t.querySelector("span").textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); }
+function hdr() {
+  const u = ST.user, cur = location.hash.slice(1) || "/", next = encodeURIComponent(cur.startsWith("/login") ? (new URLSearchParams(cur.split("?")[1] || "").get("next") || "/") : cur);
+  $("hic").innerHTML = u
+    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a><a href="#/my"><i>📅</i><span>내 예약</span><em class="cnt" id="bkCnt" hidden></em></a><a href="#/my" class="me" title="${esc(u.name)}"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
+    : `<a href="#/login?next=${next}" class="join" data-join>회원가입</a><a href="#/login?next=${next}" class="login">로그인</a>`;
+  if (u) $("logout").onclick = e => { e.preventDefault(); logout(); };
+  badges();
+}
 function badges() {
+  if (!$("likeCnt")) return;
   const l = ST.likes.length, b = ST.bookings.filter(x => x.st === "예약확정").length;
   $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
 }
+function logout() { delete ST.user; save(); hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done)/.test(location.hash)) location.hash = "#/"; else render(); }
+const needLogin = (msg, next) => { toast(msg); location.hash = "#/login?next=" + encodeURIComponent(next || location.hash.slice(1) || "/"); };
 function likeBtn(c) { const on = ST.likes.includes(c.id); return `<button class="like ${on ? "on" : ""}" data-like="${c.id}" aria-label="찜하기" aria-pressed="${on}">${on ? "♥" : "♡"}</button>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-like]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
+  if (!ST.user) return needLogin("찜하려면 로그인이 필요해요");
   const id = b.dataset.like, i = ST.likes.indexOf(id);
   i < 0 ? ST.likes.push(id) : ST.likes.splice(i, 1); save();
   document.querySelectorAll(`[data-like="${id}"]`).forEach(x => { const on = ST.likes.includes(id); x.classList.toggle("on", on); x.textContent = on ? "♥" : "♡"; });
@@ -605,7 +635,7 @@ function bindDetail(id) {
     else if (s) { PICK.key = s.dataset.key; redraw(); }
     else if (p) { PICK.ppl += +p.dataset.pp; redraw(); }
     else if (a) { const t = sessionsOf(c).find(x => x.key === a.dataset.alt); PICK.off = t.off; PICK.key = t.key; redraw(); }
-    else if (e.target.id === "goPay") location.hash = "#/checkout";
+    else if (e.target.id === "goPay") ST.user ? location.hash = "#/checkout" : needLogin("신청하려면 로그인이 필요해요", "/checkout");
   };
   document.querySelectorAll(".tabs a").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x === t)); $(t.dataset.go).scrollIntoView({behavior: "smooth"}); });
 }
@@ -626,7 +656,7 @@ function checkout() {
       <div style="margin-top:4px;font-weight:700">${fmtD(s.d)} ${s.t} · ${PICK.ppl}명 · ${c.dur}분</div>
       <a class="btn btn-t" style="margin-top:6px;font-size:13.5px" href="#/class/${c.id}">회차·인원 바꾸기</a></div></div></div>
     <div class="box"><h3>신청자 정보</h3><div class="form">
-      <label>이름<input class="inp" value="김더클" autocomplete="off"></label><label>연락처<input class="inp" value="010-0000-0202" autocomplete="off"></label></div>
+      <label>이름<input class="inp" value="${esc(ST.user && !ST.user.via ? ST.user.name : "김더클")}" autocomplete="off"></label><label>연락처<input class="inp" value="010-0000-0202" autocomplete="off"></label></div>
       <p class="muted" style="font-size:12.5px;margin:10px 0 0">수업 안내와 장소는 이 번호로 알림톡을 보내요. (시안용 예시 정보)</p></div>
     <div class="box"><h3>쿠폰 <span class="muted" style="font-weight:500;font-size:13.5px">가장 큰 할인을 자동으로 골랐어요</span></h3><div class="cp">
       <label><span><input type="radio" name="cp" value="" ${!CO.cpn ? "checked" : ""}> 쿠폰 사용 안 함</span></label>
@@ -672,7 +702,7 @@ function my(q) {
   const tab = q.get("tab") || "up";
   const L = ST.bookings.filter(b => tab === "up" ? b.st === "예약확정" : b.st === "취소");
   const n = s => ST.bookings.filter(b => b.st === s).length;
-  return `<div class="wrap" style="max-width:860px"><div class="ph"><h1>내 예약</h1><p>이 브라우저에서 신청한 예약이에요 (시안)</p></div>
+  return `<div class="wrap" style="max-width:860px"><div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>내 예약</h1><p>${esc(ST.user.name)}님이 이 브라우저에서 신청한 예약이에요 (시안)</p></div><button class="btn btn-s btn-sm" onclick="logout()">로그아웃</button></div>
     <div class="chips" style="margin:18px 0 22px"><a class="chip ${tab === "up" ? "on" : ""}" href="#/my">다가오는 수업 <span class="ct">${n("예약확정")}</span></a><a class="chip ${tab === "cx" ? "on" : ""}" href="#/my?tab=cx">취소 <span class="ct">${n("취소")}</span></a></div>
     ${L.length ? L.map(b => { const c = BYID[b.id], d = dayOf(b.off);
       return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
@@ -717,11 +747,39 @@ function coupons() {
     <div class="note info" style="margin-top:16px"><span>ℹ</span><span>평일(월~목) 회차는 쿠폰과 별도로 <b>8% 자동 할인</b>돼요.</span></div></div>`;
 }
 
+/* ============ 로그인 (시안: 계정 확인 없이 로그인, 비밀번호는 저장하지 않음) ============ */
+function login(q) {
+  return `<div class="wrap"><form class="auth" id="lf" novalidate>
+    <h1>로그인</h1><p class="sub">로그인하고 원하는 회차를 바로 신청하세요</p>
+    <div class="note"><span>⚠️</span><span>디자인 시안이에요. 실제 계정 확인 없이 로그인되니 <b>실제 비밀번호는 입력하지 마세요.</b> 비밀번호는 어디에도 저장되지 않아요.</span></div>
+    <label>이메일<input class="inp" id="lfE" type="email" placeholder="example@email.com" autocomplete="off"></label>
+    <label>비밀번호<input class="inp" id="lfP" type="password" placeholder="비밀번호" autocomplete="off"></label>
+    <div class="err" id="lfErr"></div>
+    <div class="row"><label><input type="checkbox" id="lfK" checked> 로그인 상태 유지</label><a href="#" class="btn-t" data-soon="비밀번호 찾기">비밀번호 찾기</a></div>
+    <button class="btn btn-p" id="lfB" disabled>로그인</button>
+    <div class="or">또는 간편 로그인</div>
+    <div class="soc"><button type="button" class="btn sb-k" data-soc="카카오">카카오로 시작하기</button><button type="button" class="btn sb-n" data-soc="네이버">네이버로 시작하기</button><button type="button" class="btn sb-g" data-soc="Google">Google로 계속하기</button></div>
+    <p class="foot">아직 회원이 아니신가요? <a href="#" data-soon="회원가입">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span></p>
+  </form></div>`;
+}
+function bindLogin(q) {
+  const next = q.get("next") || "/", E = $("lfE"), P = $("lfP"), B = $("lfB");
+  const ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.value.trim()) && P.value.length >= 4;
+  E.oninput = P.oninput = () => { B.disabled = !ok(); $("lfErr").textContent = ""; };
+  const done = u => { ST.user = u; save(); hdr(); toast(`환영해요, ${u.name}님`); location.hash = "#" + next; };
+  $("lf").onsubmit = e => { e.preventDefault(); if (!ok()) { $("lfErr").textContent = "이메일 형식과 비밀번호(4자 이상)를 확인해 주세요"; return; } const em = E.value.trim(); P.value = ""; done({name: em.split("@")[0].slice(0, 12), email: em}); };
+  document.querySelectorAll("[data-soc]").forEach(b => b.onclick = () => done({name: b.dataset.soc + " 회원", via: b.dataset.soc}));
+  document.querySelectorAll("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast(`${a.dataset.soon} 화면은 다음에 만들어요`); });
+  E.focus();
+}
+
 /* ============ 라우터 ============ */
 function render() {
   const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
   const v = seg[0] || "", A = $("app");
   document.body.classList.toggle("has-mbar", v === "class");
+  if (["my", "likes", "coupons", "checkout", "done"].includes(v) && !ST.user) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
+  if (v === "login" && ST.user) { location.replace("#" + (q.get("next") || "/")); return; }
   if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
   else if (v === "class") { A.innerHTML = detail(seg[1]); bindDetail(seg[1]); }
   else if (v === "checkout") { A.innerHTML = checkout(); bindCheckout(); }
@@ -729,11 +787,13 @@ function render() {
   else if (v === "my") { A.innerHTML = my(q); bindMy(); }
   else if (v === "likes") A.innerHTML = likes();
   else if (v === "coupons") A.innerHTML = coupons();
+  else if (v === "login") { A.innerHTML = login(q); bindLogin(q); }
   else A.innerHTML = home();
   const cat = v === "classes" ? (q.get("cat") ?? "") : v === "class" && BYID[seg[1]] ? String(BYID[seg[1]].c) : null;
   $("catbar").innerHTML = `<a href="#/classes" class="${cat === "" ? "on" : ""}">전체</a>` + CAT.map(c => `<a href="#/classes?cat=${c.i}" class="${cat === String(c.i) ? "on" : ""}">${c.ic} ${c.n}</a>`).join("");
   document.querySelectorAll(".hnav a").forEach(a => a.classList.toggle("on", v === "classes" && ((a.dataset.n === "rank" && q.get("sort") === "rank") || (a.dataset.n === "weekday" && q.get("when") === "weekday") || (a.dataset.n === "classes" && !q.get("when") && !q.get("sort")))));
   $("q").value = v === "classes" ? q.get("q") || "" : "";
+  hdr();
 }
 let lastPath = "";
 addEventListener("hashchange", () => { const p = location.hash.split("?")[0]; render(); if (p !== lastPath || p.startsWith("#/classes")) { if (p !== lastPath) scrollTo(0, 0); } lastPath = p; });
