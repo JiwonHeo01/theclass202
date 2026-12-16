@@ -54,6 +54,15 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .hic .join{flex-direction:row;font-size:13.5px;font-weight:600;color:var(--text2);padding:0 8px}
 .hic .me i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}
 .hic .out{flex-direction:row;font-size:12.5px;color:var(--muted);padding:4px 6px}
+/* 마이페이지 */
+.prof{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border:1px solid var(--border);border-radius:18px;padding:22px 24px;background:#fff;margin-top:20px}
+.prof .av{width:58px;height:58px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:800}
+.prof h2{margin:0;font-size:21px;letter-spacing:-.4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prof .meta{color:var(--muted);font-size:13px;margin-top:4px}
+.pstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--divider);padding-top:16px}
+.pstats div{text-align:center}.pstats div+div{border-left:1px solid var(--divider)}
+.pstats b{display:block;font-size:20px;letter-spacing:-.4px}.pstats span{font-size:12.5px;color:var(--text2)}
+.bk .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
 /* 로그인 */
 .auth{max-width:440px;margin:48px auto 72px;padding:36px 34px;border:1px solid var(--border);border-radius:20px;background:#fff;box-shadow:0 10px 36px rgba(11,20,34,.06)}
 .auth h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px;text-align:center}
@@ -70,6 +79,13 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .sb-k{background:#FEE500;color:#191919}.sb-n{background:#03C75A;color:#fff}.sb-g{background:#fff;border-color:var(--line);color:var(--text)}
 .auth .foot{margin-top:22px;text-align:center;font-size:14px;color:var(--text2)}
 .auth .foot a{color:var(--link);font-weight:700}
+.auth .demo{width:100%;margin-top:8px}
+.auth .hint{font-size:12px;color:var(--muted);font-weight:500}
+.auth .seg{display:flex;gap:8px}.auth .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:1px solid var(--line);border-radius:10px;margin:0;cursor:pointer;font-weight:600;color:var(--text)}
+.auth .seg label:has(input:checked){border-color:var(--blue);background:#EEF7FF}
+.auth .terms{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.auth .terms label{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:500;color:var(--text)}
+.auth .terms .all{font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--divider)}
 .auth .err{color:var(--bad);font-size:12.5px;margin:-6px 0 10px;min-height:1em}
 .hic .cnt{position:absolute;top:0;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center}
 .catbar{display:flex;gap:26px;height:46px;align-items:center;font-size:14px;color:var(--text2);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
@@ -173,7 +189,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .rv-mq .rv{flex:none;width:320px;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(11,20,34,.04)}
 .rv-mq .rv p{flex:1}
 .rv-mq .star{font-size:15px;letter-spacing:1px}
-@media (max-width:820px){.rv-mq .rv{width:270px}}
+@media (max-width:820px){.rv-mq .rv{width:270px}.pstats{grid-template-columns:1fr 1fr;row-gap:14px}.pstats div:nth-child(3){border-left:0}}
 
 /* 움직이는 배너 */
 .mq-hero{text-align:center;padding:48px 0 30px}
@@ -401,7 +417,18 @@ C.forEach(c => { c.dur = DUR[S.cats[c.c][0]]; c.rank = 0; });
 
 /* ============ 상태 (이 브라우저에만 저장) ============ */
 const ST = JSON.parse(localStorage.getItem("tc202-site") || '{"likes":[],"bookings":[],"used":{}}');
-const save = () => { localStorage.setItem("tc202-site", JSON.stringify(ST)); badges(); };
+const save = () => { localStorage.setItem("tc202-site", JSON.stringify(ST)); badges(); };   // 찜만 브라우저에 저장
+/* 회원·예약은 서버(/api/member → Supabase)에 저장 */
+async function api(a, body) {
+  const r = await fetch("/api/member?a=" + a, body === undefined ? {credentials: "same-origin"} : {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요"); e.status = r.status; throw e; }
+  return j;
+}
+let ME = null, HIST = null, LAST = null, TAKEN = {};
+async function refreshMe() { try { ME = await api("me"); } catch (e) { ME = null; } hdr(); }
+async function refreshTaken() { try { TAKEN = Object.fromEntries((await api("taken")).taken.map(([c, dd, t, n]) => [`${c}|${dd}|${t}`, n])); } catch (e) {} }
+const usedCp = id => !!ME && ME.used_coupons.includes(id);
 const COUPONS = [
   {id:"welcome", n:"웰컴 첫 수강 할인", v:3000, min:35000},
   {id:"weekend", n:"주말 감성 클래스 쿠폰", v:5000, min:50000},
@@ -418,6 +445,8 @@ const isWeekday = d => d.getDay() >= 1 && d.getDay() <= 4;   // 월~목 8% 할�
 const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
 const fmtD = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
 const fmtS = d => `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const offOf = s => Math.round((new Date(s + "T00:00:00") - START) / 864e5);
 const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const thumbStyle = c => `--tint:${tint(CAT[c.c].col, .45)}`;
 // 사진: photos.js(주제별 Unsplash 사진)가 있으면 쓰고, 없으면 카테고리 아이콘
@@ -430,36 +459,36 @@ const ph = (c, k = 0, w = 600) => photo(topic(c), hash(c.id) + k, w) || CAT[c.c]
 const credit = (c, k = 0) => { const L = PH[topic(c)]; if (!L || !L.length) return ""; const [, by, url, lc] = L[(hash(c.id) + k) % L.length];
   return `<span class="cr">Photo: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(by)}</a> · ${esc(lc)}</span>`; };
 const catPh = (i, w = 600) => photo("_" + S.cats[i][0], 0, w) || CAT[i].ic;
-// 회차 목록 (+ 이 브라우저에서 한 예약만큼 자리 차감)
+// 회차 목록 (+ 사이트 회원들이 예약한 인원만큼 자리 차감)
 function sessionsOf(c) {
   return (S.sess[c.id] || []).map(([off, sl, bk, wl, mn], k) => {
-    const key = `${c.id}|${off}|${sl}`, mine = ST.bookings.filter(b => b.key === key && b.st !== "취소").reduce((s, b) => s + b.ppl, 0);
-    return {key, off, d: dayOf(off), t: S.slots[sl], bk: bk + mine, wl, mn, cap: c.cap, left: c.cap - bk - mine};
+    const key = `${c.id}|${off}|${sl}`, d = dayOf(off), t = S.slots[sl], mine = TAKEN[`${c.id}|${iso(d)}|${t}`] || 0;
+    return {key, off, d, t, bk: bk + mine, wl, mn, cap: c.cap, left: c.cap - bk - mine};
   });
 }
 const WHEN = {weekend: s => isWeekend(s.d), weekday: s => isWeekday(s.d), eve: s => isWeekday(s.d) && s.t === "19:00"};
 function nextOpen(c, when) { return sessionsOf(c).find(s => s.left > 0 && (!when || WHEN[when](s))); }
 function toast(msg) { const t = $("toast"); t.querySelector("span").textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); }
 function hdr() {
-  const u = ST.user, cur = location.hash.slice(1) || "/", next = encodeURIComponent(cur.startsWith("/login") ? (new URLSearchParams(cur.split("?")[1] || "").get("next") || "/") : cur);
+  const u = ME && ME.member, cur = location.hash.slice(1) || "/", next = encodeURIComponent(/^\/(login|signup)/.test(cur) ? (new URLSearchParams(cur.split("?")[1] || "").get("next") || "/") : cur);
   $("hic").innerHTML = u
-    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a><a href="#/my"><i>📅</i><span>내 예약</span><em class="cnt" id="bkCnt" hidden></em></a><a href="#/my" class="me" title="${esc(u.name)}"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
-    : `<a href="#/login?next=${next}" class="join" data-join>회원가입</a><a href="#/login?next=${next}" class="login">로그인</a>`;
+    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a><a href="#/my"><i>📅</i><span>마이페이지</span><em class="cnt" id="bkCnt" hidden></em></a><a href="#/my" class="me" title="${esc(u.name)}"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
+    : `<a href="#/signup?next=${next}" class="join">회원가입</a><a href="#/login?next=${next}" class="login">로그인</a>`;
   if (u) $("logout").onclick = e => { e.preventDefault(); logout(); };
   badges();
 }
 function badges() {
   if (!$("likeCnt")) return;
-  const l = ST.likes.length, b = ST.bookings.filter(x => x.st === "예약확정").length;
+  const l = ST.likes.length, b = ME ? ME.stats.upcoming : 0;
   $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
 }
-function logout() { delete ST.user; save(); hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done)/.test(location.hash)) location.hash = "#/"; else render(); }
+async function logout() { try { await api("logout", {}); } catch (e) {} ME = null; HIST = null; LAST = null; hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done)/.test(location.hash)) location.hash = "#/"; else render(); }
 const needLogin = (msg, next) => { toast(msg); location.hash = "#/login?next=" + encodeURIComponent(next || location.hash.slice(1) || "/"); };
 function likeBtn(c) { const on = ST.likes.includes(c.id); return `<button class="like ${on ? "on" : ""}" data-like="${c.id}" aria-label="찜하기" aria-pressed="${on}">${on ? "♥" : "♡"}</button>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-like]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  if (!ST.user) return needLogin("찜하려면 로그인이 필요해요");
+  if (!ME) return needLogin("찜하려면 로그인이 필요해요");
   const id = b.dataset.like, i = ST.likes.indexOf(id);
   i < 0 ? ST.likes.push(id) : ST.likes.splice(i, 1); save();
   document.querySelectorAll(`[data-like="${id}"]`).forEach(x => { const on = ST.likes.includes(id); x.classList.toggle("on", on); x.textContent = on ? "♥" : "♡"; });
@@ -635,7 +664,7 @@ function bindDetail(id) {
     else if (s) { PICK.key = s.dataset.key; redraw(); }
     else if (p) { PICK.ppl += +p.dataset.pp; redraw(); }
     else if (a) { const t = sessionsOf(c).find(x => x.key === a.dataset.alt); PICK.off = t.off; PICK.key = t.key; redraw(); }
-    else if (e.target.id === "goPay") ST.user ? location.hash = "#/checkout" : needLogin("신청하려면 로그인이 필요해요", "/checkout");
+    else if (e.target.id === "goPay") ME ? location.hash = "#/checkout" : needLogin("신청하려면 로그인이 필요해요", "/checkout");
   };
   document.querySelectorAll(".tabs a").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x === t)); $(t.dataset.go).scrollIntoView({behavior: "smooth"}); });
 }
@@ -646,7 +675,7 @@ function checkout() {
   if (!PICK || !PICK.key) return `<div class="wrap empty"><p>먼저 클래스와 회차를 골라 주세요.</p><a class="btn btn-s btn-sm" href="#/classes">클래스 둘러보기</a></div>`;
   const c = BYID[PICK.id], s = sessionsOf(c).find(x => x.key === PICK.key);
   const base = c.p * PICK.ppl - price(c, s, PICK.ppl).wd;
-  const ok = cp => !ST.used[cp.id] && base >= cp.min && (!cp.ppl || PICK.ppl >= cp.ppl) && (cp.id !== "weekend" || isWeekend(s.d));
+  const ok = cp => !usedCp(cp.id) && base >= cp.min && (!cp.ppl || PICK.ppl >= cp.ppl) && (cp.id !== "weekend" || isWeekend(s.d));
   if (CO.cpn && !ok(COUPONS.find(x => x.id === CO.cpn))) CO.cpn = null;
   if (CO.cpn === null && !CO.touched) { const best = COUPONS.filter(ok).sort((a, b) => b.v - a.v)[0]; CO.cpn = best ? best.id : ""; }
   const cp = COUPONS.find(x => x.id === CO.cpn), pr = price(c, s, PICK.ppl, cp);
@@ -656,11 +685,11 @@ function checkout() {
       <div style="margin-top:4px;font-weight:700">${fmtD(s.d)} ${s.t} · ${PICK.ppl}명 · ${c.dur}분</div>
       <a class="btn btn-t" style="margin-top:6px;font-size:13.5px" href="#/class/${c.id}">회차·인원 바꾸기</a></div></div></div>
     <div class="box"><h3>신청자 정보</h3><div class="form">
-      <label>이름<input class="inp" value="${esc(ST.user && !ST.user.via ? ST.user.name : "김더클")}" autocomplete="off"></label><label>연락처<input class="inp" value="010-0000-0202" autocomplete="off"></label></div>
-      <p class="muted" style="font-size:12.5px;margin:10px 0 0">수업 안내와 장소는 이 번호로 알림톡을 보내요. (시안용 예시 정보)</p></div>
+      <label>이름<input class="inp" value="${esc(ME.member.name)}" readonly></label><label>연락처<input class="inp" value="${esc(ME.member.phone || "")}" placeholder="회원 정보에 연락처가 없어요" readonly></label></div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">회원 정보로 신청해요. 수업 안내와 장소는 이 번호로 알림톡을 보내요.</p></div>
     <div class="box"><h3>쿠폰 <span class="muted" style="font-weight:500;font-size:13.5px">가장 큰 할인을 자동으로 골랐어요</span></h3><div class="cp">
       <label><span><input type="radio" name="cp" value="" ${!CO.cpn ? "checked" : ""}> 쿠폰 사용 안 함</span></label>
-      ${COUPONS.map(x => { const can = ok(x); return `<label class="${can ? "" : "no"}"><span><input type="radio" name="cp" value="${x.id}" ${CO.cpn === x.id ? "checked" : ""} ${can ? "" : "disabled"}> ${x.n} <span class="muted" style="font-size:12.5px">${ST.used[x.id] ? "· 사용함" : `· ${won(x.min)} 이상${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 주말 회차" : ""}`}</span></span><b class="num">−${won(x.v)}</b></label>`; }).join("")}</div></div>
+      ${COUPONS.map(x => { const can = ok(x); return `<label class="${can ? "" : "no"}"><span><input type="radio" name="cp" value="${x.id}" ${CO.cpn === x.id ? "checked" : ""} ${can ? "" : "disabled"}> ${x.n} <span class="muted" style="font-size:12.5px">${usedCp(x.id) ? "· 사용함" : `· ${won(x.min)} 이상${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 주말 회차" : ""}`}</span></span><b class="num">−${won(x.v)}</b></label>`; }).join("")}</div></div>
     <div class="box"><h3>결제 수단</h3><div class="pay">${[["card","신용·체크카드"],["kakao","카카오페이"],["naver","네이버페이"]].map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${CO.pay === v ? "checked" : ""}>${t}</label>`).join("")}</div></div>
   </div>
   <aside><div class="panel" style="top:130px"><h3 style="margin:0 0 4px;font-size:17px">결제 금액</h3>
@@ -670,69 +699,102 @@ function checkout() {
       <div class="tot" style="border-top:1px solid var(--divider);padding-top:12px"><span>최종 결제 금액</span><span>${won(pr.tot)}</span></div></div>
     <label class="agree"><input type="checkbox" id="agr"> <span>환불·변경 규정과 개인정보 제공에 동의합니다. <a class="btn-t" href="#/class/${c.id}" style="font-size:13px">규정 보기</a></span></label>
     <button class="btn btn-p" style="width:100%;margin-top:16px" id="pay" disabled>${won(pr.tot)} 결제하기</button>
-    <p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">시안이라 실제 결제는 되지 않고 예약만 저장돼요</p></div></aside></div></div>`;
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">시안이라 실제 결제는 되지 않고, 예약은 회원 계정에 저장돼요</p></div></aside></div></div>`;
 }
 function bindCheckout() {
   if (!$("pay")) return;
   document.querySelectorAll("[name=cp]").forEach(r => r.onchange = () => { CO.cpn = r.value; CO.touched = true; render(); });
   document.querySelectorAll("[name=pay]").forEach(r => r.onchange = () => CO.pay = r.value);
   $("agr").onchange = e => $("pay").disabled = !e.target.checked;
-  $("pay").onclick = () => {
-    const c = BYID[PICK.id], s = sessionsOf(c).find(x => x.key === PICK.key), cp = COUPONS.find(x => x.id === CO.cpn), pr = price(c, s, PICK.ppl, cp);
-    const no = "TC-" + Date.now().toString().slice(-8);
-    ST.bookings.unshift({no, key: s.key, id: c.id, off: s.off, t: s.t, ppl: PICK.ppl, amt: pr.tot, cpn: CO.cpn || "", st: "예약확정", at: Date.now()});
-    if (cp) ST.used[cp.id] = 1;
-    save(); CO = {cpn: null, pay: "card"}; PICK = null; location.hash = "#/done/" + no;
+  $("pay").onclick = async () => {
+    const c = BYID[PICK.id], s = sessionsOf(c).find(x => x.key === PICK.key), B = $("pay");
+    B.disabled = true; B.textContent = "예약하는 중…";
+    try {
+      const r = await api("book", {class_id: c.id, class_date: iso(s.d), time: s.t, headcount: PICK.ppl, coupon_id: CO.cpn || null, pay_method: CO.pay});
+      LAST = {no: r.booking_id, id: c.id, off: s.off, t: s.t, ppl: PICK.ppl, amt: r.paid_amount};
+      HIST = null; CO = {cpn: null, pay: "card"}; PICK = null;
+      await Promise.all([refreshMe(), refreshTaken()]);
+      location.hash = "#/done/" + r.booking_id;
+    } catch (err) { toast(err.message); if (err.status === 401) { ME = null; needLogin("다시 로그인해 주세요", "/checkout"); } else render(); }
   };
 }
 
 /* ============ 화면: 완료 ============ */
 function done(no) {
-  const b = ST.bookings.find(x => x.no === no); if (!b) return home();
+  const b = LAST && LAST.no === no ? LAST : null; if (!b) { location.replace("#/my"); return ""; }
   const c = BYID[b.id], d = dayOf(b.off);
   return `<div class="wrap"><div class="done"><div class="ck">✓</div><h1>신청이 완료됐어요</h1><p class="muted">예약번호 <b style="color:var(--text)">${b.no}</b> · 알림톡으로도 보내 드렸어요</p>
     <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${loc(c)} · 상세 주소는 알림톡으로</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
-    <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>내 예약에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
+    <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>마이페이지에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
     <div class="note info" style="text-align:left"><span>🎁</span><span><b>친구랑 같이 들으면 8,000원 할인</b> — 초대 링크를 보내면 친구도 첫 수강 쿠폰을 받아요.</span></div>
-    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">내 예약 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">마이페이지에서 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
 }
 
-/* ============ 화면: 내 예약 ============ */
+/* ============ 화면: 마이페이지 ============ */
+let histLoading = false;
+async function loadHist() {
+  if (histLoading) return; histLoading = true;
+  try { HIST = await api("history"); } catch (e) { toast(e.message); HIST = {today: iso(new Date()), items: [], err: true}; if (e.status === 401) ME = null; }
+  histLoading = false; if (location.hash.startsWith("#/my")) render();
+}
 function my(q) {
-  const tab = q.get("tab") || "up";
-  const L = ST.bookings.filter(b => tab === "up" ? b.st === "예약확정" : b.st === "취소");
-  const n = s => ST.bookings.filter(b => b.st === s).length;
-  return `<div class="wrap" style="max-width:860px"><div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>내 예약</h1><p>${esc(ST.user.name)}님이 이 브라우저에서 신청한 예약이에요 (시안)</p></div><button class="btn btn-s btn-sm" onclick="logout()">로그아웃</button></div>
-    <div class="chips" style="margin:18px 0 22px"><a class="chip ${tab === "up" ? "on" : ""}" href="#/my">다가오는 수업 <span class="ct">${n("예약확정")}</span></a><a class="chip ${tab === "cx" ? "on" : ""}" href="#/my?tab=cx">취소 <span class="ct">${n("취소")}</span></a></div>
-    ${L.length ? L.map(b => { const c = BYID[b.id], d = dayOf(b.off);
-      return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
-        ${b.st === "취소" ? `<span class="badge b-bad">취소됨</span>` : `<span class="badge b-ok">● 예약 확정</span>`} ${b.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}
-        <div class="when num">${fmtD(d)} ${b.t}</div><div style="font-weight:600">${esc(c.n)}</div><div class="muted num" style="font-size:13px">${loc(c)} · ${b.ppl}명 · ${won(b.amt)} · ${b.no}</div></div>
-        ${b.st === "예약확정" ? `<div class="act"><button class="btn btn-p btn-sm" data-move="${b.no}">날짜 변경</button><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${b.no}">예약 취소</button></div>` : `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`}</div>`; }).join("")
-    : `<div class="empty"><div style="font-size:40px">📅</div><p>${tab === "up" ? "다가오는 수업이 없어요." : "취소한 예약이 없어요."}</p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>`}
+  if (!HIST) { loadHist(); return `<div class="wrap empty"><p>예약 내역을 불러오는 중이에요…</p></div>`; }
+  const m = ME.member, st = ME.stats, today = HIST.today, tab = q.get("tab") || "up";
+  const items = HIST.items.filter(x => BYID[x.class_id]);
+  const G = {up: items.filter(x => x.status === "예약확정" && x.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+    past: items.filter(x => x.status === "수강완료" || x.status === "노쇼" || (x.status === "예약확정" && x.date < today)),
+    cx: items.filter(x => x.status === "취소")};
+  const L = G[tab] || G.up, ymd = s => s.replaceAll("-", ".");
+  const row = x => { const c = BYID[x.class_id], dd = new Date(x.date + "T00:00:00"), up = x.status === "예약확정" && x.date >= today;
+    const badge = x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
+      : x.status === "노쇼" ? `<span class="badge b-warn">미참석</span>` : up ? `<span class="badge b-ok">● 예약 확정</span>` : `<span class="badge b-navy">수강일 지남</span>`;
+    let act;
+    if (up && x.kind === "site") act = `<div class="act"><button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경</button><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
+    else if (up) act = `<div class="act"><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-s btn-sm" onclick="toast('이 예약의 변경·취소는 고객센터(1588-0202)로 문의해 주세요')">변경·취소 문의</button></div>`;
+    else if (x.status === "수강완료") act = `<div class="act">${x.rating ? `<span class="btn btn-s btn-sm" style="cursor:default"><span class="star">★</span> 내 평점 ${x.rating}</span>` : `<button class="btn btn-s btn-sm" onclick="toast('후기 작성 화면은 다음에 만들어요')">후기 쓰기</button>`}<a class="btn btn-t btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
+    else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
+    return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
+      ${badge} ${x.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}
+      <div class="when num">${fmtD(dd)}${x.time ? " " + x.time : ""}</div><div style="font-weight:600">${esc(c.n)}</div>
+      <div class="muted num" style="font-size:13px">${loc(c)} · ${x.ppl}명 · ${won(x.amt)}</div><div class="sub num">${x.kind === "site" ? "예약번호" : "주문번호"} ${x.no} · 신청 ${ymd(x.ordered)}</div></div>${act}</div>`; };
+  const empty = {up: "다가오는 수업이 없어요.", past: "아직 수강한 클래스가 없어요.", cx: "취소한 예약이 없어요."}[tab] || "";
+  return `<div class="wrap" style="max-width:880px"><div class="ph" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>마이페이지</h1><p>수강 내역과 예약을 한 곳에서 확인하세요</p></div><button class="btn btn-s btn-sm" onclick="logout()">로그아웃</button></div>
+    <div class="prof"><div class="av">${esc(m.name.slice(0, 1))}</div><div>
+      <h2>${esc(m.name)}님 <span class="badge b-navy">${m.grade}</span>${m.demo ? ` <span class="badge b-info">체험 계정</span>` : ""}</h2>
+      <div class="meta num">회원번호 ${m.id} · 가입 ${ymd(m.join_date)} · ${esc(m.email)}${m.phone ? ` · <span style="white-space:nowrap">${m.phone}</span>` : ""}</div></div>
+      <div class="pstats num"><div><b>${st.completed}회</b><span>누적 수강</span></div><div><b>${st.upcoming}건</b><span>다가오는 수업</span></div><div><b>${won(st.total_paid)}</b><span>누적 결제</span></div><div><b>${st.reviews}개</b><span>남긴 평점</span></div></div></div>
+    <div class="chips" style="margin:22px 0 18px"><a class="chip ${tab === "up" ? "on" : ""}" href="#/my">다가오는 수업 <span class="ct">${G.up.length}</span></a><a class="chip ${tab === "past" ? "on" : ""}" href="#/my?tab=past">지난 수업 <span class="ct">${G.past.length}</span></a><a class="chip ${tab === "cx" ? "on" : ""}" href="#/my?tab=cx">취소 <span class="ct">${G.cx.length}</span></a></div>
+    ${L.length ? L.map(row).join("") : `<div class="empty"><div style="font-size:40px">📅</div><p>${empty}</p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>`}
   </div>`;
 }
 function modal(html) { $("mbox").innerHTML = html; $("modal").hidden = false; }
 $("modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) $("modal").hidden = true; };
+async function afterChange(msg) { $("modal").hidden = true; HIST = null; await Promise.all([refreshMe(), refreshTaken()]); render(); toast(msg); }
 function bindMy() {
+  if (!HIST) return;
+  const find = no => HIST.items.find(x => x.no === no);
   document.querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => {
-    const b = ST.bookings.find(x => x.no === btn.dataset.move), c = BYID[b.id];
-    const opts = sessionsOf(c).filter(s => s.key !== b.key && s.left >= b.ppl);
-    modal(`<h3>날짜 변경</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(b.off))} ${b.t}</p>
+    const b = find(btn.dataset.move), c = BYID[b.class_id], cur = offOf(b.date);
+    const opts = sessionsOf(c).filter(s => !(s.off === cur && s.t === b.time) && s.left >= b.ppl && iso(s.d) >= HIST.today);
+    modal(`<h3>날짜 변경</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(cur))} ${b.time}</p>
       ${opts.length ? `<div class="slots">${opts.map(s => `<button class="slot" data-to="${s.key}"><span class="tm num">${s.t}</span><span><b style="font-size:14px">${fmtD(s.d)}</b><span class="seat"> · ${s.left}자리 남음</span></span>${isWeekday(s.d) ? '<span class="badge b-info">8%↓</span>' : ""}</button>`).join("")}</div>`
         : `<div class="nos">바꿀 수 있는 다른 회차가 없어요.</div>`}
       <p class="muted" style="font-size:12.5px;margin:12px 0 0">수업 2일 전까지 수수료 없이 바꿀 수 있어요. 금액 차이는 자동으로 결제·환불돼요.</p>
       <div style="text-align:right;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button></div>`);
-    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = () => {
-      const s = sessionsOf(c).find(y => y.key === x.dataset.to), old = b.amt; b.amt = price(c, s, b.ppl, COUPONS.find(k => k.id === b.cpn)).tot; b.key = s.key; b.off = s.off; b.t = s.t; b.moved = 1; save(); $("modal").hidden = true; render(); const df = b.amt - old; toast(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (df < 0 ? ` · ${won(-df)} 환불` : df > 0 ? ` · ${won(df)} 추가 결제` : "")); });
+    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = async () => {
+      const s = sessionsOf(c).find(y => y.key === x.dataset.to);
+      try { const r = await api("move", {booking_id: b.no, class_date: iso(s.d), time: s.t});
+        afterChange(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (r.diff < 0 ? ` · ${won(-r.diff)} 환불` : r.diff > 0 ? ` · ${won(r.diff)} 추가 결제` : ""));
+      } catch (e) { toast(e.message); }
+    });
   });
   document.querySelectorAll("[data-cancel]").forEach(btn => btn.onclick = () => {
-    const b = ST.bookings.find(x => x.no === btn.dataset.cancel);
+    const b = find(btn.dataset.cancel);
     modal(`<h3>예약을 취소할까요?</h3><div class="note ok" style="margin:12px 0"><span style="color:var(--ok)">●</span><span><b>일정 때문이라면 날짜를 바꿔 보세요.</b> 수업 2일 전까지 수수료 없이 다른 회차로 옮길 수 있어요.</span></div>
       <p class="muted" style="font-size:13.5px;margin:0">지금 취소하면 규정에 따라 환불돼요 (3일 전까지 전액).</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn btn-p btn-sm" data-close data-mv="${b.no}">날짜 바꾸기</button><button class="btn btn-s btn-sm" id="cxOk" style="color:var(--bad)">그래도 취소</button></div>`);
     $("mbox").querySelector("[data-mv]").addEventListener("click", () => setTimeout(() => document.querySelector(`[data-move="${b.no}"]`).click(), 0));
-    $("cxOk").onclick = () => { b.st = "취소"; save(); $("modal").hidden = true; render(); toast("예약을 취소했어요"); };
+    $("cxOk").onclick = async () => { try { await api("cancel", {booking_id: b.no}); afterChange("예약을 취소했어요"); } catch (e) { toast(e.message); } };
   });
 }
 
@@ -743,34 +805,81 @@ function likes() {
 }
 function coupons() {
   return `<div class="wrap" style="max-width:860px"><div class="ph"><h1>쿠폰함</h1><p>결제할 때 가장 큰 할인이 자동으로 적용돼요</p></div><div class="cp" style="margin-top:24px">
-    ${COUPONS.map(x => `<label style="cursor:default;padding:18px 20px" class="${ST.used[x.id] ? "no" : ""}"><span><b style="color:var(--text);font-size:15px">${x.n}</b><br><span class="muted" style="font-size:13px">${won(x.min)} 이상 결제 시${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 토·일 회차" : ""}${ST.used[x.id] ? " · 사용함" : ""}</span></span><b class="num" style="font-size:20px">${won(x.v)}</b></label>`).join("")}</div>
+    ${COUPONS.map(x => `<label style="cursor:default;padding:18px 20px" class="${usedCp(x.id) ? "no" : ""}"><span><b style="color:var(--text);font-size:15px">${x.n}</b><br><span class="muted" style="font-size:13px">${won(x.min)} 이상 결제 시${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 토·일 회차" : ""}${usedCp(x.id) ? " · 사용함" : ""}</span></span><b class="num" style="font-size:20px">${won(x.v)}</b></label>`).join("")}</div>
     <div class="note info" style="margin-top:16px"><span>ℹ</span><span>평일(월~목) 회차는 쿠폰과 별도로 <b>8% 자동 할인</b>돼요.</span></div></div>`;
 }
 
-/* ============ 로그인 (시안: 계정 확인 없이 로그인, 비밀번호는 저장하지 않음) ============ */
+/* ============ 로그인·회원가입 ============ */
+const NOTE = `<div class="note"><span>ℹ️</span><span>시안 서비스예요. 가입 정보는 시안용 DB에 저장되니 <b>다른 곳에서 쓰는 비밀번호는 쓰지 마세요.</b> 비밀번호는 암호화해서 저장해요.</span></div>`;
 function login(q) {
+  const nx = encodeURIComponent(q.get("next") || "/");
   return `<div class="wrap"><form class="auth" id="lf" novalidate>
-    <h1>로그인</h1><p class="sub">로그인하고 원하는 회차를 바로 신청하세요</p>
-    <div class="note"><span>⚠️</span><span>디자인 시안이에요. 실제 계정 확인 없이 로그인되니 <b>실제 비밀번호는 입력하지 마세요.</b> 비밀번호는 어디에도 저장되지 않아요.</span></div>
-    <label>이메일<input class="inp" id="lfE" type="email" placeholder="example@email.com" autocomplete="off"></label>
-    <label>비밀번호<input class="inp" id="lfP" type="password" placeholder="비밀번호" autocomplete="off"></label>
+    <h1>로그인</h1><p class="sub">로그인하고 원하는 회차를 바로 신청하세요</p>${NOTE}
+    <label>이메일<input class="inp" id="lfE" type="email" placeholder="example@email.com" autocomplete="username"></label>
+    <label>비밀번호<input class="inp" id="lfP" type="password" placeholder="비밀번호" autocomplete="current-password"></label>
     <div class="err" id="lfErr"></div>
-    <div class="row"><label><input type="checkbox" id="lfK" checked> 로그인 상태 유지</label><a href="#" class="btn-t" data-soon="비밀번호 찾기">비밀번호 찾기</a></div>
+    <div class="row"><label><input type="checkbox" id="lfK" checked> 로그인 상태 유지</label><a href="#" class="btn-t" data-soon="비밀번호 찾기 화면은 다음에 만들어요">비밀번호 찾기</a></div>
     <button class="btn btn-p" id="lfB" disabled>로그인</button>
+    <button type="button" class="btn btn-s demo" id="lfDemo">체험 계정으로 둘러보기</button>
+    <p class="hint" style="text-align:center;margin:6px 0 0">원본 데이터의 회원 한 명(수강 이력 있음)으로 로그인해요</p>
     <div class="or">또는 간편 로그인</div>
-    <div class="soc"><button type="button" class="btn sb-k" data-soc="카카오">카카오로 시작하기</button><button type="button" class="btn sb-n" data-soc="네이버">네이버로 시작하기</button><button type="button" class="btn sb-g" data-soc="Google">Google로 계속하기</button></div>
-    <p class="foot">아직 회원이 아니신가요? <a href="#" data-soon="회원가입">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span></p>
+    <div class="soc"><button type="button" class="btn sb-k" data-soon="카카오 간편 로그인은 준비 중이에요">카카오로 시작하기</button><button type="button" class="btn sb-n" data-soon="네이버 간편 로그인은 준비 중이에요">네이버로 시작하기</button><button type="button" class="btn sb-g" data-soon="Google 간편 로그인은 준비 중이에요">Google로 계속하기</button></div>
+    <p class="foot">아직 회원이 아니신가요? <a href="#/signup?next=${nx}">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span></p>
   </form></div>`;
 }
+function welcome(r, next) { ME = r; HIST = null; LAST = null; hdr(); toast(`환영해요, ${r.member.name}님`); location.hash = "#" + next; }
+function soon() { document.querySelectorAll("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast(a.dataset.soon); }); }
 function bindLogin(q) {
   const next = q.get("next") || "/", E = $("lfE"), P = $("lfP"), B = $("lfB");
-  const ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.value.trim()) && P.value.length >= 4;
+  const ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.value.trim()) && P.value.length >= 1;
   E.oninput = P.oninput = () => { B.disabled = !ok(); $("lfErr").textContent = ""; };
-  const done = u => { ST.user = u; save(); hdr(); toast(`환영해요, ${u.name}님`); location.hash = "#" + next; };
-  $("lf").onsubmit = e => { e.preventDefault(); if (!ok()) { $("lfErr").textContent = "이메일 형식과 비밀번호(4자 이상)를 확인해 주세요"; return; } const em = E.value.trim(); P.value = ""; done({name: em.split("@")[0].slice(0, 12), email: em}); };
-  document.querySelectorAll("[data-soc]").forEach(b => b.onclick = () => done({name: b.dataset.soc + " 회원", via: b.dataset.soc}));
-  document.querySelectorAll("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast(`${a.dataset.soon} 화면은 다음에 만들어요`); });
-  E.focus();
+  $("lf").onsubmit = async e => { e.preventDefault(); if (!ok()) return;
+    B.disabled = true; B.textContent = "확인하는 중…";
+    try { welcome(await api("login", {email: E.value.trim(), password: P.value, keep: $("lfK").checked}), next); }
+    catch (err) { $("lfErr").textContent = err.message; B.disabled = false; B.textContent = "로그인"; P.value = ""; P.focus(); } };
+  $("lfDemo").onclick = async () => { try { welcome(await api("demo", {}), next === "/" ? "/my" : next); } catch (err) { $("lfErr").textContent = err.message; } };
+  soon(); E.focus();
+}
+function signup(q) {
+  const max = new Date(); max.setFullYear(max.getFullYear() - 14);
+  return `<div class="wrap"><form class="auth" id="sgf" novalidate>
+    <h1>회원가입</h1><p class="sub">가입하고 웰컴 쿠폰 3,000원을 받아 가세요</p>${NOTE}
+    <label>이메일<input class="inp" id="sgE" type="email" placeholder="example@email.com" autocomplete="username" maxlength="200"></label>
+    <label>비밀번호 <span class="hint">영문과 숫자를 섞어 8자 이상</span><input class="inp" id="sgP" type="password" autocomplete="new-password" maxlength="72"></label>
+    <label>비밀번호 확인<input class="inp" id="sgP2" type="password" autocomplete="new-password" maxlength="72"></label>
+    <label>이름<input class="inp" id="sgN" placeholder="홍길동" maxlength="20" autocomplete="name"></label>
+    <label>생년월일 <span class="hint">만 14세 이상 가입할 수 있어요</span><input class="inp" id="sgB" type="date" min="1920-01-01" max="${iso(max)}"></label>
+    <label>성별</label><div class="seg" style="margin:-6px 0 12px"><label><input type="radio" name="sgG" value="여성"> 여성</label><label><input type="radio" name="sgG" value="남성"> 남성</label><label><input type="radio" name="sgG" value="" checked> 선택 안 함</label></div>
+    <label>휴대폰 번호 <span class="hint">선택 · 수업 안내 알림톡용</span><input class="inp" id="sgH" type="tel" placeholder="010-1234-5678" maxlength="13" autocomplete="tel"></label>
+    <div class="terms"><label class="all"><input type="checkbox" id="sgAll"> 전체 동의</label>
+      <label><input type="checkbox" class="sgT" data-req="1"> [필수] 이용약관 동의</label><label><input type="checkbox" class="sgT" data-req="1"> [필수] 개인정보 수집·이용 동의</label><label><input type="checkbox" class="sgT" id="sgM"> [선택] 혜택·이벤트 알림 받기</label></div>
+    <div class="err" id="sgErr"></div>
+    <button class="btn btn-p" id="sgBtn">가입하기</button>
+    <p class="foot">이미 회원이신가요? <a href="#/login?next=${encodeURIComponent(q.get("next") || "/")}">로그인</a></p>
+  </form></div>`;
+}
+function bindSignup(q) {
+  const next = q.get("next") || "/", T = [...document.querySelectorAll(".sgT")], err = m => { $("sgErr").textContent = m; return false; };
+  $("sgAll").onchange = e => T.forEach(t => t.checked = e.target.checked);
+  T.forEach(t => t.onchange = () => $("sgAll").checked = T.every(x => x.checked));
+  const check = () => {
+    const em = $("sgE").value.trim(), pw = $("sgP").value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err("이메일 형식을 확인해 주세요");
+    if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return err("비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요");
+    if (pw !== $("sgP2").value) return err("비밀번호 확인이 일치하지 않아요");
+    if (!$("sgN").value.trim()) return err("이름을 입력해 주세요");
+    if (!$("sgB").value) return err("생년월일을 입력해 주세요");
+    if ($("sgH").value.trim() && !/^01[016789]-?\d{3,4}-?\d{4}$/.test($("sgH").value.trim())) return err("휴대폰 번호 형식을 확인해 주세요 (예: 010-1234-5678)");
+    if (!T.filter(t => t.dataset.req).every(t => t.checked)) return err("필수 약관에 동의해 주세요");
+    return true;
+  };
+  $("sgf").oninput = () => $("sgErr").textContent = "";
+  $("sgf").onsubmit = async e => { e.preventDefault(); if (!check()) return;
+    const B = $("sgBtn"); B.disabled = true; B.textContent = "가입하는 중…";
+    try { welcome(await api("signup", {email: $("sgE").value.trim(), password: $("sgP").value, name: $("sgN").value.trim(), birth_date: $("sgB").value,
+        gender: document.querySelector("[name=sgG]:checked").value || null, phone: $("sgH").value.trim(), marketing: $("sgM").checked, terms: true}), next); }
+    catch (x) { err(x.message); B.disabled = false; B.textContent = "가입하기"; } };
+  $("sgE").focus();
 }
 
 /* ============ 라우터 ============ */
@@ -778,8 +887,8 @@ function render() {
   const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
   const v = seg[0] || "", A = $("app");
   document.body.classList.toggle("has-mbar", v === "class");
-  if (["my", "likes", "coupons", "checkout", "done"].includes(v) && !ST.user) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
-  if (v === "login" && ST.user) { location.replace("#" + (q.get("next") || "/")); return; }
+  if (["my", "likes", "coupons", "checkout", "done"].includes(v) && !ME) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
+  if ((v === "login" || v === "signup") && ME) { location.replace("#" + (q.get("next") || "/")); return; }
   if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
   else if (v === "class") { A.innerHTML = detail(seg[1]); bindDetail(seg[1]); }
   else if (v === "checkout") { A.innerHTML = checkout(); bindCheckout(); }
@@ -788,6 +897,7 @@ function render() {
   else if (v === "likes") A.innerHTML = likes();
   else if (v === "coupons") A.innerHTML = coupons();
   else if (v === "login") { A.innerHTML = login(q); bindLogin(q); }
+  else if (v === "signup") { A.innerHTML = signup(q); bindSignup(q); }
   else A.innerHTML = home();
   const cat = v === "classes" ? (q.get("cat") ?? "") : v === "class" && BYID[seg[1]] ? String(BYID[seg[1]].c) : null;
   $("catbar").innerHTML = `<a href="#/classes" class="${cat === "" ? "on" : ""}">전체</a>` + CAT.map(c => `<a href="#/classes?cat=${c.i}" class="${cat === String(c.i) ? "on" : ""}">${c.ic} ${c.n}</a>`).join("");
@@ -798,7 +908,9 @@ function render() {
 let lastPath = "";
 addEventListener("hashchange", () => { const p = location.hash.split("?")[0]; render(); if (p !== lastPath || p.startsWith("#/classes")) { if (p !== lastPath) scrollTo(0, 0); } lastPath = p; });
 $("sf").onsubmit = e => { e.preventDefault(); const k = $("q").value.trim(); location.hash = "#/classes" + (k ? "?q=" + encodeURIComponent(k) : ""); };
-lastPath = location.hash.split("?")[0]; render(); badges();
+lastPath = location.hash.split("?")[0];
+delete ST.user; delete ST.bookings; delete ST.used; save();   // 예전 시안의 브라우저 저장값 정리
+Promise.all([refreshMe(), refreshTaken()]).finally(render);
 </script>
 </body>
 </html>

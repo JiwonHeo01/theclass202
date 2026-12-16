@@ -1,0 +1,348 @@
+"""더클래스202 서비스 사이트 회원 API (Vercel Python 함수)
+
+POST /api/member?a=signup   {email, password, name, birth_date, gender, phone, marketing, terms}  가입 후 로그인
+POST /api/member?a=login    {email, password, keep}
+POST /api/member?a=demo     체험 계정으로 로그인 (원본 데이터 회원 1명)
+POST /api/member?a=logout
+GET  /api/member?a=me       내 정보·등급·요약·사용한 쿠폰
+GET  /api/member?a=history  수강·신청 내역 (원본 주문 + 사이트 예약)
+GET  /api/member?a=taken    회차별 사이트 예약 인원 (로그인 불필요, 합계만)
+POST /api/member?a=book     {class_id, class_date, time, headcount, coupon_id, pay_method}
+POST /api/member?a=move     {booking_id, class_date, time}
+POST /api/member?a=cancel   {booking_id}
+
+환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
+비밀번호는 pbkdf2-sha256(21만 회)로만 저장하고, 응답·로그에 남기지 않는다.
+"""
+import datetime as dt
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import time
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlparse
+
+import psycopg
+
+COOKIE = "tc202m"
+ITER = 210_000
+DEMO_EMAIL = "demo@theclass202.example"
+COUPONS = {  # 화면의 쿠폰과 같은 조건 (금액은 서버에서 다시 계산)
+    "welcome": dict(v=3000, min=35000), "weekend": dict(v=5000, min=50000, weekend=True),
+    "duo": dict(v=8000, min=80000, ppl=2), "vip": dict(v=10000, min=100000), "special": dict(v=15000, min=150000)}
+EMAIL_RE = re.compile(r"^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$")
+PHONE_RE = re.compile(r"^01[016789]-?\d{3,4}-?\d{4}$")
+
+
+# ---------------- 공통 ----------------
+def _connect():
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL 환경변수가 없습니다")
+    return psycopg.connect(url, prepare_threshold=None, connect_timeout=10)
+
+
+def _key():
+    return hashlib.sha256(b"theclass202-site-session-v1|" + os.environ.get("DATABASE_URL", "").encode()).digest()
+
+
+def _sign(mid, days):
+    exp = int(time.time()) + days * 86400
+    msg = f"{mid}.{exp}"
+    return msg + "." + hmac.new(_key(), msg.encode(), hashlib.sha256).hexdigest()
+
+
+def _who(cookie_header):
+    for part in (cookie_header or "").split(";"):
+        k, _, v = part.strip().partition("=")
+        if k != COOKIE:
+            continue
+        mid, _, rest = v.partition(".")
+        exp, _, sig = rest.partition(".")
+        good = hmac.new(_key(), f"{mid}.{exp}".encode(), hashlib.sha256).hexdigest()
+        if exp.isdigit() and int(exp) > time.time() and hmac.compare_digest(sig, good):
+            return mid
+    return None
+
+
+def _hash(pw, salt=None):
+    salt = salt or secrets.token_hex(16)
+    return f"pbkdf2${ITER}${salt}$" + hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), ITER).hex()
+
+
+def _check(pw, stored):
+    try:
+        _, it, salt, h = stored.split("$")
+        return hmac.compare_digest(hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), int(it)).hex(), h)
+    except (ValueError, AttributeError):
+        return False
+
+
+def _age_group(birth, today):
+    age = today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
+    return "10대" if age < 20 else "20대" if age < 30 else "30대" if age < 40 else "40대" if age < 50 else "50대 이상"
+
+
+def _grade(done):
+    return "VIP" if done >= 10 else "골드" if done >= 5 else "실버" if done >= 2 else "일반"
+
+
+def _mask_phone(p):
+    return re.sub(r"^(\d{3})-?(\d{3,4})-?(\d{4})$", r"\1-****-\3", p) if p else None
+
+
+class Fail(Exception):
+    def __init__(self, status, msg):
+        super().__init__(msg)
+        self.status, self.msg = status, msg
+
+
+def _today():
+    return (dt.datetime.utcnow() + dt.timedelta(hours=9)).date()  # 한국 날짜
+
+
+# ---------------- 기능 ----------------
+def signup(cur, b):
+    email = str(b.get("email", "")).strip().lower()
+    pw, name = str(b.get("password", "")), str(b.get("name", "")).strip()
+    phone, gender = str(b.get("phone", "")).strip(), b.get("gender") or None
+    if not EMAIL_RE.match(email):
+        raise Fail(400, "이메일 형식을 확인해 주세요")
+    if len(pw) < 8 or len(pw) > 72 or not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
+        raise Fail(400, "비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요")
+    if not 1 <= len(name) <= 20:
+        raise Fail(400, "이름을 확인해 주세요")
+    if gender not in (None, "여성", "남성"):
+        raise Fail(400, "성별 값이 올바르지 않습니다")
+    if phone and not PHONE_RE.match(phone):
+        raise Fail(400, "휴대폰 번호 형식을 확인해 주세요")
+    try:
+        birth = dt.date.fromisoformat(str(b.get("birth_date", "")))
+    except ValueError:
+        raise Fail(400, "생년월일을 확인해 주세요")
+    today = _today()
+    if not dt.date(1920, 1, 1) <= birth <= today.replace(year=today.year - 14):
+        raise Fail(400, "만 14세 이상만 가입할 수 있어요")
+    if not b.get("terms"):
+        raise Fail(400, "필수 약관에 동의해 주세요")
+    cur.execute("select 1 from members where email = %s", (email,))
+    if cur.fetchone():
+        raise Fail(409, "이미 가입된 이메일이에요. 로그인해 주세요")
+    cur.execute("""insert into members (email, password_hash, name, gender, birth_date, age_group, phone, join_channel,
+                   marketing_agree, source, last_login_at) values (%s,%s,%s,%s,%s,%s,%s,'사이트가입',%s,'사이트가입', now())
+                   returning member_id""",
+                (email, _hash(pw), name, gender, birth, _age_group(birth, today),
+                 re.sub(r"^(\d{3})-?(\d{3,4})-?(\d{4})$", r"\1-\2-\3", phone) or None, bool(b.get("marketing"))))
+    return cur.fetchone()[0]
+
+
+def login(cur, b):
+    email, pw = str(b.get("email", "")).strip().lower(), str(b.get("password", ""))
+    cur.execute("select member_id, password_hash from members where email = %s", (email,))
+    r = cur.fetchone()
+    if not r or not r[1] or not _check(pw, r[1]):
+        time.sleep(0.6)  # 무작위 대입을 느리게
+        raise Fail(401, "이메일 또는 비밀번호가 맞지 않아요")
+    cur.execute("update members set last_login_at = now() where member_id = %s", (r[0],))
+    return r[0]
+
+
+def me(cur, mid):
+    cur.execute("""select member_id, email, name, gender, birth_date, age_group, phone, join_date, source, marketing_agree
+                   from members where member_id = %s""", (mid,))
+    r = cur.fetchone()
+    if not r:
+        raise Fail(401, "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요")
+    cur.execute("select completed, upcoming, cancelled, total_paid from member_summary where member_id = %s", (mid,))
+    s = cur.fetchone()
+    cur.execute("select count(*) from orders where member_id = %s and rating is not null", (mid,))
+    reviews = cur.fetchone()[0]
+    cur.execute("select distinct coupon_id from site_bookings where member_id = %s and status = '예약확정' and coupon_id is not null", (mid,))
+    used = [x[0] for x in cur.fetchall()]
+    return {"member": {"id": r[0], "email": r[1], "name": r[2], "gender": r[3], "birth_date": r[4].isoformat() if r[4] else None,
+                       "age_group": r[5], "phone": _mask_phone(r[6]), "join_date": r[7].isoformat(), "source": r[8],
+                       "marketing": r[9], "demo": r[1] == DEMO_EMAIL, "grade": _grade(s[0])},
+            "stats": {"completed": s[0], "upcoming": s[1], "cancelled": s[2], "total_paid": int(s[3]), "reviews": reviews},
+            "used_coupons": used}
+
+
+def history(cur, mid):
+    cur.execute("""select 'order', o.order_id, o.class_id, o.class_date, to_char(s.start_time, 'HH24:MI'), o.headcount, o.paid_amount,
+                          o.status, o.rating, false, null, o.order_date
+                   from orders o left join order_sessions os using (order_id) left join sessions s on s.session_id = os.session_id
+                   where o.member_id = %s
+                   union all
+                   select 'site', booking_id, class_id, class_date, to_char(start_time, 'HH24:MI'), headcount, paid_amount,
+                          status, null, date_changed, coupon_id, created_at::date
+                   from site_bookings where member_id = %s
+                   order by 4 desc, 2 desc""", (mid, mid))
+    return {"today": _today().isoformat(), "items": [
+        {"kind": r[0], "no": r[1], "class_id": r[2], "date": r[3].isoformat(), "time": r[4], "ppl": r[5], "amt": r[6],
+         "status": r[7], "rating": float(r[8]) if r[8] is not None else None, "moved": r[9], "coupon": r[10],
+         "ordered": r[11].isoformat()} for r in cur.fetchall()]}
+
+
+def taken(cur):
+    cur.execute("""select class_id, class_date, to_char(start_time, 'HH24:MI'), sum(headcount) from site_bookings
+                   where status = '예약확정' and class_date >= %s group by 1, 2, 3""", (_today(),))
+    return {"taken": [[r[0], r[1].isoformat(), r[2], int(r[3])] for r in cur.fetchall()]}
+
+
+def _session(cur, class_id, date_s, time_s, ppl, exclude=None):
+    try:
+        d, t = dt.date.fromisoformat(str(date_s)), dt.time.fromisoformat(str(time_s))
+    except ValueError:
+        raise Fail(400, "회차 날짜·시간을 확인해 주세요")
+    if d < _today():
+        raise Fail(400, "이미 지난 회차예요")
+    cur.execute("""select s.session_id, s.status, s.capacity - s.booked, c.price_per_person from sessions s join classes c using (class_id)
+                   where s.class_id = %s and s.class_date = %s and s.start_time = %s""", (class_id, d, t))
+    r = cur.fetchone()
+    if not r or r[1] != "모집중":
+        raise Fail(400, "신청할 수 없는 회차예요")
+    cur.execute("""select coalesce(sum(headcount), 0) from site_bookings where class_id = %s and class_date = %s and start_time = %s
+                   and status = '예약확정' and booking_id is distinct from %s""", (class_id, d, t, exclude))
+    if r[2] - cur.fetchone()[0] < ppl:
+        raise Fail(409, "남은 자리가 부족해요")
+    return r[0], d, t, r[3]
+
+
+def _amounts(price, ppl, d, coupon_id):
+    base = price * ppl
+    wd = round(base * 0.08 / 10) * 10 if d.weekday() <= 3 else 0  # 월~목 8%
+    cv = 0
+    cp = COUPONS.get(coupon_id or "")
+    if cp and base - wd >= cp["min"] and ppl >= cp.get("ppl", 1) and (not cp.get("weekend") or d.weekday() >= 5):
+        cv = cp["v"]
+    return base, wd, (coupon_id if cv else None), cv, base - wd - cv
+
+
+def book(cur, mid, b):
+    class_id = str(b.get("class_id", ""))
+    try:
+        ppl = int(b.get("headcount", 1))
+    except (TypeError, ValueError):
+        ppl = 0
+    if not 1 <= ppl <= 6:
+        raise Fail(400, "인원은 1~6명이에요")
+    sid, d, t, price = _session(cur, class_id, b.get("class_date"), b.get("time"), ppl)
+    coupon = b.get("coupon_id") or None
+    if coupon:
+        cur.execute("select 1 from site_bookings where member_id = %s and coupon_id = %s and status = '예약확정'", (mid, coupon))
+        if cur.fetchone():
+            coupon = None  # 이미 쓴 쿠폰
+    base, wd, coupon, cv, paid = _amounts(price, ppl, d, coupon)
+    no = "TC-" + _today().strftime("%y%m%d") + "-" + secrets.token_hex(3).upper()
+    cur.execute("""insert into site_bookings (booking_id, member_id, class_id, session_id, class_date, start_time, headcount, list_amount,
+                   weekday_discount, coupon_id, coupon_discount, paid_amount, pay_method) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (no, mid, class_id, sid, d, t, ppl, base, wd, coupon, cv, paid, str(b.get("pay_method", ""))[:20]))
+    return {"booking_id": no, "paid_amount": paid, "coupon_id": coupon}
+
+
+def _mine(cur, mid, booking_id):
+    cur.execute("select class_id, headcount, coupon_id, paid_amount, status from site_bookings where booking_id = %s and member_id = %s",
+                (booking_id, mid))
+    r = cur.fetchone()
+    if not r:
+        raise Fail(404, "예약을 찾을 수 없어요")
+    if r[4] != "예약확정":
+        raise Fail(400, "이미 취소된 예약이에요")
+    return r
+
+
+def move(cur, mid, b):
+    bid = str(b.get("booking_id", ""))
+    class_id, ppl, coupon, old, _ = _mine(cur, mid, bid)
+    sid, d, t, price = _session(cur, class_id, b.get("class_date"), b.get("time"), ppl, exclude=bid)
+    base, wd, coupon, cv, paid = _amounts(price, ppl, d, coupon)
+    cur.execute("""update site_bookings set session_id = %s, class_date = %s, start_time = %s, list_amount = %s, weekday_discount = %s,
+                   coupon_id = %s, coupon_discount = %s, paid_amount = %s, date_changed = true, updated_at = now() where booking_id = %s""",
+                (sid, d, t, base, wd, coupon, cv, paid, bid))
+    return {"paid_amount": paid, "diff": paid - old}
+
+
+def cancel(cur, mid, b):
+    bid = str(b.get("booking_id", ""))
+    _mine(cur, mid, bid)
+    cur.execute("update site_bookings set status = '취소', cancelled_at = now(), updated_at = now() where booking_id = %s", (bid,))
+    return {"ok": True}
+
+
+# ---------------- 요청 처리 ----------------
+def _json(status, obj, extra=()):
+    return status, [("Content-Type", "application/json; charset=utf-8"), ("Cache-Control", "no-store"), *extra], \
+        json.dumps(obj, ensure_ascii=False).encode()
+
+
+def handle(method, path, headers, body):
+    a = parse_qs(urlparse(path).query).get("a", [""])[0]
+    host = headers.get("host", "")
+    local = host.startswith(("localhost", "127.0.0.1"))
+    flags = "Path=/; HttpOnly; SameSite=Lax" + ("" if local else "; Secure")
+    if method == "POST":
+        origin = headers.get("origin")
+        if origin and urlparse(origin).netloc != host:  # 다른 사이트에서 보낸 요청 막기
+            return _json(403, {"error": "허용되지 않은 요청이에요"})
+        try:
+            b = json.loads(body or b"{}")
+            assert isinstance(b, dict)
+        except (ValueError, AssertionError):
+            return _json(400, {"error": "요청 형식이 올바르지 않아요"})
+    else:
+        b = {}
+    if a == "logout":
+        return _json(200, {"ok": True}, [("Set-Cookie", f"{COOKIE}=; {flags}; Max-Age=0")])
+    need_post = {"signup", "login", "demo", "book", "move", "cancel"}
+    if (a in need_post) != (method == "POST") or a not in need_post | {"me", "history", "taken"}:
+        return _json(400, {"error": "알 수 없는 요청이에요"})
+    mid = _who(headers.get("cookie"))
+    if a not in {"signup", "login", "demo", "taken"} and not mid:
+        return _json(401, {"error": "로그인이 필요해요"})
+    try:
+        with _connect() as conn, conn.cursor() as cur:
+            if a in {"signup", "login", "demo"}:
+                if a == "signup":
+                    mid = signup(cur, b)
+                elif a == "login":
+                    mid = login(cur, b)
+                else:
+                    cur.execute("select member_id from members where email = %s", (DEMO_EMAIL,))
+                    r = cur.fetchone()
+                    if not r:
+                        raise Fail(503, "체험 계정이 준비되지 않았어요")
+                    mid = r[0]
+                out = me(cur, mid)
+                conn.commit()
+                days = 30 if b.get("keep", True) and a != "demo" else 1
+                return _json(200, out, [("Set-Cookie", f"{COOKIE}={_sign(mid, days)}; {flags}; Max-Age={days * 86400}")])
+            out = {"me": lambda: me(cur, mid), "history": lambda: history(cur, mid), "taken": lambda: taken(cur),
+                   "book": lambda: book(cur, mid, b), "move": lambda: move(cur, mid, b), "cancel": lambda: cancel(cur, mid, b)}[a]()
+            conn.commit()
+            return _json(200, out)
+    except Fail as e:
+        extra = [("Set-Cookie", f"{COOKIE}=; {flags}; Max-Age=0")] if e.status == 401 and a == "me" else []
+        return _json(e.status, {"error": e.msg}, extra)
+    except Exception as e:  # 접속 정보·입력값은 로그에 남기지 않는다
+        print("member api error", a, type(e).__name__, str(e)[:200].split("@")[-1])
+        return _json(502, {"error": "잠시 후 다시 시도해 주세요"})
+
+
+class handler(BaseHTTPRequestHandler):
+    def _run(self, method):
+        n = min(int(self.headers.get("content-length") or 0), 20_000)
+        status, hd, out = handle(method, self.path, {k.lower(): v for k, v in self.headers.items()}, self.rfile.read(n) if n else b"")
+        self.send_response(status)
+        for k, v in hd:
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def do_GET(self):
+        self._run("GET")
+
+    def do_POST(self):
+        self._run("POST")

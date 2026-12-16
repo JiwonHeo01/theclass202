@@ -1,4 +1,6 @@
-*.py
+build_site_data.py
+dev_server.py
+fetch_photos.py
 review.html
 guide.html
 photos_cand.json
