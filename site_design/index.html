@@ -145,9 +145,18 @@ body.hostmode .promo,body.hostmode>header,body.hostmode>footer,body.hostmode .pr
   .hs-main{padding:18px 14px 50px}.hcard{grid-template-columns:84px 1fr}.hc-b{padding:12px}.hs-sum{grid-template-columns:repeat(2,1fr)}.hs-sum div:last-child{grid-column:1/-1}
   .ses-h{display:none}.ses summary{grid-template-columns:1fr auto;gap:8px}.ses-f{grid-column:1/-1;order:3}.ses-w{order:4}.ses-s{order:2}.ses-x{display:none}
 }
+/* 호스트: 개설 폼·대기자 */
+.nc{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.nc .full{grid-column:1/-1}
+.nc label,.nc fieldset{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 10px;min-width:0}
+.nc small{font-weight:400;color:var(--muted);font-size:12px}.nc fieldset{border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
+.nc legend{padding:0 6px}.nc-row{display:grid;grid-template-columns:1fr 140px;gap:8px}.nc .inp{width:100%;box-sizing:border-box}.nc .inp[readonly]{background:var(--s2);color:var(--muted)}
+.nc .err{color:var(--bad);font-size:13px;min-height:0}
+.wl-h{margin:14px 0 6px;font-size:13.5px}.wl-l{display:grid;gap:4px;font-size:13px;color:var(--text2)}
+.ntf{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:#EAF4FF;font-size:13.5px}
+@media (max-width:900px){.nc{grid-template-columns:1fr}.nc-row{grid-template-columns:minmax(0,1fr) 96px}.nc fieldset{padding:10px}}
 /* 알림 */
 .al{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid var(--border);border-radius:16px;padding:18px 20px;background:#fff;margin-bottom:12px}
-.al.risk{border-color:#F5C26B;background:#FFFBF2}.al .ic{font-size:24px;line-height:1}
+.al.new{border-color:#9CC9F2;background:#F3F9FF}.al.risk{border-color:#F5C26B;background:#FFFBF2}.al .ic{font-size:24px;line-height:1}
 .al h4{margin:0 0 4px;font-size:15.5px}.al p{margin:0;color:var(--text2);font-size:14px;line-height:1.55}
 .al .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.al small{color:var(--muted);font-size:12.5px}
 .alh{font-size:14px;font-weight:700;color:var(--text2);margin:26px 0 10px}
@@ -544,6 +553,20 @@ async function api(a, body) {
   return j;
 }
 let ME = null, HIST = null, LAST = null, TAKEN = {};
+let LIVE = {sess: {}}, LIVE_AT = 0, ALR = null, ALR_P = null;   // 호스트가 새로 연 클래스·회차 / 내 알림·대기 신청
+async function refreshLive() {
+  try { const r = await api("live");
+    r.classes.forEach(k => { if (BYID[k.class_id]) return;
+      const c = {id: k.class_id, n: shortName(k.class_name), c: Math.max(0, S.cats.findIndex(x => x[0] === k.category)), r: S.regs.indexOf(k.region), p: k.price, cap: k.capacity,
+        o: 0, ppl: 0, rt: 0, rv: 0, ht: S.htype.indexOf(k.host_type), host: k.host_id, sd: S.sido.indexOf(k.sido), sg: k.sigungu, ad: k.address, la: k.lat, lo: k.lng,
+        dur: k.duration_min, rank: C.length + 1, isNew: true};
+      C.push(c); BYID[c.id] = c; });
+    const L = {}; r.sessions.forEach(s => (L[s.class_id] ||= []).push([offOf(s.d), S.slots.indexOf(s.t), s.booked, s.wl, s.mn, s.cap]));
+    LIVE.sess = L;
+  } catch (e) {}
+}
+async function refreshAlr() { if (!ME) { ALR = null; return; } try { ALR = await api("alerts"); ALR.at = Date.now(); } catch (e) { ALR = {alerts: [], waits: [], at: Date.now()}; } }
+const myWait = s => ALR && ALR.waits.find(w => w.class_id === s.key.split("|")[0] && w.d === iso(s.d) && w.t === s.t);
 async function refreshMe() { try { ME = await api("me"); } catch (e) { ME = null; } hdr(); }
 async function refreshTaken() { try { TAKEN = Object.fromEntries((await api("taken")).taken.map(([c, dd, t, n]) => [`${c}|${dd}|${t}`, n])); } catch (e) {} }
 const usedCp = id => !!ME && ME.used_coupons.includes(id);
@@ -579,9 +602,9 @@ const credit = (c, k = 0) => { const L = PH[topic(c)]; if (!L || !L.length) retu
 const catPh = (i, w = 600) => photo("_" + S.cats[i][0], 0, w) || CAT[i].ic;
 // 회차 목록 (+ 사이트 회원들이 예약한 인원만큼 자리 차감)
 function sessionsOf(c) {
-  return (S.sess[c.id] || []).map(([off, sl, bk, wl, mn], k) => {
-    const key = `${c.id}|${off}|${sl}`, d = dayOf(off), t = S.slots[sl], mine = TAKEN[`${c.id}|${iso(d)}|${t}`] || 0;
-    return {key, off, d, t, bk: bk + mine, wl, mn, cap: c.cap, left: c.cap - bk - mine};
+  return [...(S.sess[c.id] || []), ...(LIVE.sess[c.id] || [])].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([off, sl, bk, wl, mn, cp], k) => {
+    const key = `${c.id}|${off}|${sl}`, d = dayOf(off), t = S.slots[sl], mine = TAKEN[`${c.id}|${iso(d)}|${t}`] || 0, cap = cp || c.cap;
+    return {key, off, d, t, bk: bk + mine, wl, mn, cap, left: cap - bk - mine};
   });
 }
 const WHEN = {weekend: s => isWeekend(s.d), weekday: s => isWeekday(s.d), eve: s => isWeekday(s.d) && s.t === "19:00"};
@@ -600,7 +623,7 @@ function badges() {   // 헤더 숫자 알림은 쓰지 않음 (요소가 없으
   const l = ST.likes.length, b = ME ? ME.stats.upcoming : 0;
   $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
 }
-async function logout() { try { await api("logout", {}); } catch (e) {} ME = null; HIST = null; LAST = null; hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done|alerts)/.test(location.hash)) location.hash = "#/"; else render(); }
+async function logout() { try { await api("logout", {}); } catch (e) {} ME = null; HIST = null; LAST = null; ALR = null; hdr(); toast("로그아웃했어요"); if (/^#\/(my|likes|coupons|checkout|done|alerts)/.test(location.hash)) location.hash = "#/"; else render(); }
 const needLogin = (msg, next) => { toast(msg); location.hash = "#/login?next=" + encodeURIComponent(next || location.hash.slice(1) || "/"); };
 function likeBtn(c) { const on = ST.likes.includes(c.id); return `<button class="like ${on ? "on" : ""}" data-like="${c.id}" aria-label="찜하기" aria-pressed="${on}">${on ? "♥" : "♡"}</button>`; }
 document.addEventListener("click", e => {
@@ -620,7 +643,7 @@ function card(c, opt = {}) {
                : `<div class="nx"><span class="badge b-bad">회차 준비 중</span></div>`;
   return `<a class="card" href="#/class/${c.id}"><div class="thumb" style="${thumbStyle(c)}">${ph(c)}<div class="tl">${opt.badge || (c.rank <= 10 ? `<span class="badge b-navy">TOP ${c.rank}</span>` : "")}${wd ? '<span class="badge b-white">평일 8%↓</span>' : ""}</div>${likeBtn(c)}</div>
     <div class="meta">${cat.n} · ${loc(c)}</div><div class="ti">${esc(c.n)}</div>
-    <div class="rt"><span class="star">★</span> <b>${c.rt.toFixed(2)}</b> <span class="muted">(${c.rv.toLocaleString()}) · ${c.ppl.toLocaleString()}명 수강</span></div>
+    <div class="rt">${c.isNew ? `<span class="badge b-info">NEW</span> <span class="muted">새로 열린 클래스</span>` : `<span class="star">★</span> <b>${c.rt.toFixed(2)}</b> <span class="muted">(${c.rv.toLocaleString()}) · ${c.ppl.toLocaleString()}명 수강</span>`}</div>
     <div class="pr">${price}</div>${nx}</a>`;
 }
 
@@ -722,7 +745,7 @@ function detail(id) {
       <div class="side"><div class="thumb" style="--tint:${tint(cat.col, .3)}">${ph(c, 1)}</div><div class="thumb" style="--tint:${tint(cat.col, .2)}">${ph(c, 2)}</div></div></div>
     <div class="crumb"><a href="#/classes?cat=${c.c}">${cat.n}</a> · <a href="#/classes?reg=${c.sd}&gu=${encodeURIComponent(c.sg)}">${loc(c)}</a> · ${c.id}</div>
     <h1>${esc(c.n)}</h1>
-    <div style="color:var(--text2);font-size:14.5px"><span class="star">★</span> <b style="color:var(--text)">${c.rt.toFixed(2)}</b> 리뷰 ${c.rv.toLocaleString()} · 누적 수강 ${c.ppl.toLocaleString()}명 · ${c.o.toLocaleString()}회 예약</div>
+    <div style="color:var(--text2);font-size:14.5px">${c.isNew ? `<span class="badge b-info">NEW</span> 새로 열린 클래스 · ` : ""}<span class="star">★</span> <b style="color:var(--text)">${c.rt.toFixed(2)}</b> 리뷰 ${c.rv.toLocaleString()} · 누적 수강 ${c.ppl.toLocaleString()}명 · ${c.o.toLocaleString()}회 예약</div>
     <div class="facts"><div><small>소요 시간</small><b>${c.dur}분</b></div><div><small>정원</small><b>회차당 ${c.cap}명</b></div><div><small>최소 인원</small><b>2명</b></div><div><small>난이도</small><b>입문</b></div></div>
     <nav class="tabs"><a class="on" data-go="d-intro">소개</a><a data-go="d-host">호스트</a><a data-go="d-loc">위치</a><a data-go="d-rv">후기 ${c.rv.toLocaleString()}</a><a data-go="d-pol">환불·변경</a></nav>
     <div class="dsec" id="d-intro"><h3>클래스 소개</h3><p>${intro}</p><p>준비물은 모두 공방에서 드려요. 편한 옷차림으로 오세요.</p>
@@ -757,8 +780,8 @@ function panel(c) {
   if (sel && sel.left > 0) note = `<div class="note ok"><span style="color:var(--ok)">●</span><span><b>${fmtD(sel.d)} ${sel.t}</b> 회차를 골랐어요.${sel.bk < sel.mn ? ` 최소 인원까지 <b>${sel.mn - sel.bk}명</b> 남았어요.` : ""}</span></div>`;
   const full = daySs.find(s => s.key === PICK.key && s.left <= 0);
   if (full) { const alt = ss.find(s => s.left > 0 && isWeekday(s.d)) || ss.find(s => s.left > 0);
-    note = `<div class="note warn"><span>⚡</span><span><b>이 회차는 마감</b>됐어요 (대기 ${full.wl}명). 대기 신청하면 자리가 날 때 알려 드려요.${alt ? `<br>대신 <b>${fmtD(alt.d)} ${alt.t}</b>은 ${alt.left}자리 남았어요${isWeekday(alt.d) ? " · 평일 8% 할인" : ""}.` : ""}</span></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="toast('대기 신청했어요. 자리가 나면 알려 드릴게요')">대기 신청</button>${alt ? `<button class="btn btn-t btn-sm" data-alt="${alt.key}">그 회차로 보기 →</button>` : ""}</div>`; }
+    note = `<div class="note warn"><span>⚡</span><span><b>이 회차는 마감</b>됐어요 (대기 ${full.wl}명). 대기 신청하면 같은 날 다른 시간이 열릴 때 🔔 알림으로 알려 드려요.${alt ? `<br>대신 <b>${fmtD(alt.d)} ${alt.t}</b>은 ${alt.left}자리 남았어요${isWeekday(alt.d) ? " · 평일 8% 할인" : ""}.` : ""}</span></div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${myWait(full) ? `<span class="badge b-info" style="align-self:center">⏳ 대기 신청함</span><button class="btn btn-t btn-sm" data-wlx="${myWait(full).id}">대기 취소</button>` : `<button class="btn btn-s btn-sm" data-wl="${full.key}">대기 신청</button>`}${alt ? `<button class="btn btn-t btn-sm" data-alt="${alt.key}">그 회차로 보기 →</button>` : ""}</div>`; }
   return `<div class="pr"><b class="num">${won(c.p)}</b><span class="muted">1인 · ${c.dur}분</span></div>
     <div class="lab">날짜 <span>12월</span></div>
     <div class="days">${days.map(off => { const d = dayOf(off), dss = ss.filter(s => s.off === off), f = dss.every(s => s.left <= 0);
@@ -783,6 +806,12 @@ function bindDetail(id) {
     else if (p) { PICK.ppl += +p.dataset.pp; redraw(); }
     else if (a) { const t = sessionsOf(c).find(x => x.key === a.dataset.alt); PICK.off = t.off; PICK.key = t.key; redraw(); }
     else if (e.target.id === "goPay") ME ? location.hash = "#/checkout" : needLogin("신청하려면 로그인이 필요해요", "/checkout");
+    else if (e.target.closest("[data-wl]")) {
+      if (!ME) return needLogin("대기 신청은 로그인 후에 할 수 있어요", "/class/" + c.id);
+      const s = sessionsOf(c).find(x => x.key === e.target.closest("[data-wl]").dataset.wl);
+      api("waitlist", {class_id: c.id, class_date: iso(s.d), time: s.t, headcount: PICK.ppl}).then(async () => { await refreshAlr(); redraw(); toast("대기 신청했어요. 같은 날 다른 시간이 열리면 🔔 알림으로 알려 드려요"); }, err => toast(err.message));
+    }
+    else if (e.target.closest("[data-wlx]")) api("waitlist_cancel", {waitlist_id: +e.target.closest("[data-wlx]").dataset.wlx}).then(async () => { await refreshAlr(); redraw(); toast("대기 신청을 취소했어요"); }, err => toast(err.message));
   };
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast("주소를 복사했어요"), () => toast(b.dataset.copy)));
   document.querySelectorAll(".tabs a").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x === t)); $(t.dataset.go).scrollIntoView({behavior: "smooth"}); });
@@ -831,7 +860,7 @@ function bindCheckout() {
     try {
       const r = await api("book", {class_id: c.id, class_date: iso(s.d), time: s.t, headcount: PICK.ppl, coupon_id: CO.cpn || null, pay_method: CO.pay});
       LAST = {no: r.booking_id, id: c.id, off: s.off, t: s.t, ppl: PICK.ppl, amt: r.paid_amount};
-      HIST = null; CO = {cpn: null, pay: "card"}; PICK = null;
+      HIST = null; ALR = null; CO = {cpn: null, pay: "card"}; PICK = null;
       await Promise.all([refreshMe(), refreshTaken()]);
       location.hash = "#/done/" + r.booking_id;
     } catch (err) { toast(err.message); if (err.status === 401) { ME = null; needLogin("다시 로그인해 주세요", "/checkout"); } else render(); }
@@ -888,7 +917,7 @@ function my(q) {
 }
 function modal(html) { $("mbox").innerHTML = html; $("modal").hidden = false; }
 $("modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) $("modal").hidden = true; };
-async function afterChange(msg) { $("modal").hidden = true; HIST = null; await Promise.all([refreshMe(), refreshTaken()]); render(); toast(msg); }
+async function afterChange(msg) { $("modal").hidden = true; HIST = null; await Promise.all([refreshMe(), refreshTaken(), refreshAlr()]); render(); toast(msg); }
 // 날짜 변경: 회차 고르기 → 확인 팝업 → 변경. free=true 는 최소 인원 미달 알림으로 하는 무료 변경 (일반 1회 횟수와 별도)
 function openMove(b, free) {
   const c = BYID[b.class_id], cur = offOf(b.date);
@@ -941,7 +970,17 @@ function likeAlerts() {
     .sort((a, b) => a.s.left - b.s.left || a.s.off - b.s.off);
 }
 function alerts() {
-  if (!HIST) { loadHist(); return `<div class="wrap empty"><p>알림을 불러오는 중이에요…</p></div>`; }
+  if (!HIST) loadHist();
+  if (!HIST || !ALR) return `<div class="wrap empty"><p>알림을 불러오는 중이에요…</p></div>`;
+  const keyOf = (id, dd, t) => `${id}|${offOf(dd)}|${S.slots.indexOf(t)}`;
+  const hostCard = x => { const c = BYID[x.class_id], s = c && sessionsOf(c).find(v => v.key === keyOf(x.class_id, x.d, x.t));
+    return `<div class="al new"><div class="ic">🎉</div><div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p>
+      <div class="act">${s && x.open && s.left > 0 ? `<a class="btn btn-p btn-sm" href="#/class/${x.class_id}" data-pick="${s.key}">${fmtS(s.d)} ${s.t} 신청하기 · ${s.left}자리</a>` : `<span class="btn btn-s btn-sm" style="cursor:default">마감됐거나 지난 회차예요</span>`}</div>
+      <small>${ymd2(x.sent)} · ${esc(x.studio || "호스트")}</small></div></div>`; };
+  const waitCard = w => { const c = BYID[w.class_id];
+    return `<div class="al"><div class="ic">⏳</div><div><h4>대기 중 · ${esc(c ? c.n : w.class_id)}</h4><p>${fmtD(new Date(w.d + "T00:00:00"))} ${w.t} · ${w.ppl}명 · ${ymd2(w.since)} 신청${w.notified ? " · 같은 날 새 회차 안내를 받았어요" : ""}</p>
+      <div class="act"><a class="btn btn-s btn-sm" href="#/class/${w.class_id}">클래스 보기</a><button class="btn btn-t btn-sm" data-wlx="${w.id}">대기 취소</button></div>
+      <small>같은 날 다른 시간에 회차가 열리면 호스트가 알림을 보내요.</small></div></div>`; };
   const risk = HIST.items.filter(x => x.kind === "site" && x.status === "예약확정" && x.risk && BYID[x.class_id]), likes = likeAlerts();
   const riskCard = x => { const c = BYID[x.class_id], dd = new Date(x.date + "T00:00:00");
     return `<div class="al risk"><div class="ic">⚠️</div><div><h4>최소 인원이 모이지 않을 것 같아요</h4>
@@ -951,14 +990,17 @@ function alerts() {
   const likeCard = ({c, s}) => `<div class="al"><div class="ic">⏰</div><div><h4>찜한 클래스가 곧 마감돼요</h4>
       <p><b>${esc(c.n)}</b> · ${fmtD(s.d)} ${s.t} 회차가 <b>${s.left}자리</b> 남았어요.</p>
       <div class="act"><a class="btn btn-p btn-sm" href="#/class/${c.id}" data-pick="${s.key}">이 회차 보기</a></div></div></div>`;
-  const none = !risk.length && !likes.length;
+  const none = !risk.length && !likes.length && !ALR.alerts.length && !ALR.waits.length;
   return `<div class="wrap" style="max-width:760px"><div class="ph"><h1>알림</h1><p>내 예약과 찜한 클래스 소식을 모아 보여 드려요</p></div>
-    ${none ? `<div class="empty"><div style="font-size:40px">🔔</div><p>새 알림이 없어요.<br><span class="muted" style="font-size:13.5px">찜한 클래스가 마감 임박이거나, 신청한 클래스의 인원이 부족하면 알려 드려요.</span></p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>` : ""}
+    ${none ? `<div class="empty"><div style="font-size:40px">🔔</div><p>새 알림이 없어요.<br><span class="muted" style="font-size:13.5px">찜한 클래스가 마감 임박이거나, 신청한 클래스의 인원이 부족하거나, 대기 중인 클래스에 같은 날 새 회차가 열리면 알려 드려요.</span></p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>` : ""}
+    ${ALR.alerts.length ? `<div class="alh">호스트 소식</div>${ALR.alerts.map(hostCard).join("")}` : ""}
     ${risk.length ? `<div class="alh">내 예약</div>${risk.map(riskCard).join("")}` : ""}
+    ${ALR.waits.length ? `<div class="alh">대기 신청</div>${ALR.waits.map(waitCard).join("")}` : ""}
     ${likes.length ? `<div class="alh">찜한 클래스</div>${likes.map(likeCard).join("")}` : ""}</div>`;
 }
 function bindAlerts() {
-  if (!HIST) return;
+  if (!HIST || !ALR) return;
+  document.querySelectorAll("[data-wlx]").forEach(b => b.onclick = () => api("waitlist_cancel", {waitlist_id: +b.dataset.wlx}).then(async () => { await refreshAlr(); render(); toast("대기 신청을 취소했어요"); }, err => toast(err.message)));
   document.querySelectorAll("[data-free]").forEach(btn => btn.onclick = () => openMove(HIST.items.find(x => x.no === btn.dataset.free), true));
   document.querySelectorAll("[data-pick]").forEach(a => a.onclick = () => { const [id, off, sl] = a.dataset.pick.split("|"); PICK = {id, off: +off, key: a.dataset.pick, ppl: 1}; });
 }
@@ -1085,7 +1127,7 @@ function bindHostLogin() {
 }
 async function hostLogout() { try { await api("host_logout", {}); } catch (e) {} hqClear(); HQ.out = {err: {status: 401}}; toast("호스트 센터에서 로그아웃했어요"); location.hash = "#/host"; render(); }
 function hostShell(H, active, body) {
-  const nav = [["dash", "#/host", "📊", "대시보드"], ["classes", "#/host/classes", "📚", "내 클래스"]];
+  const nav = [["dash", "#/host", "📊", "대시보드"], ["classes", "#/host/classes", "📚", "내 클래스"], ["new", "#/host/new", "➕", "클래스 개설"]];
   return `<div class="hs"><aside class="hs-side">
       <a class="hs-logo" href="#/host"><span class="chip202"><b>202</b></span><span>Host Center</span></a>
       <div class="hs-me"><b>${esc(H.studio_name)}</b><span>${esc(H.owner_name)} 대표 · ${esc(H.host_type)}</span></div>
@@ -1096,13 +1138,13 @@ function hostShell(H, active, body) {
 function host(q, seg) {
   const sub = seg[1] || "", period = ["3m", "12m", "all"].includes(q.get("p")) ? q.get("p") : "12m";
   if (HQ.out) { if (sub || q.get("p")) delete HQ.out; else return hostLogin(); }
-  const [key, a] = sub === "classes" ? ["classes", "host_classes"] : sub === "class" ? ["class:" + seg[2], "host_class&id=" + encodeURIComponent(seg[2] || "")] : ["dash:" + period, "host_dash&period=" + period];
+  const [key, a] = sub === "classes" || sub === "new" ? ["classes", "host_classes"] : sub === "class" ? ["class:" + seg[2], "host_class&id=" + encodeURIComponent(seg[2] || "")] : ["dash:" + period, "host_dash&period=" + period];
   const E = hq(key, a);
   if (E.err && E.err.status === 401) { hqClear(); return hostLogin(); }
   if (E.err) return `<div class="hl-wrap"><div class="auth hl"><p>${esc(E.err.message)}</p><button class="btn btn-s btn-sm" onclick="hqClear();render()">다시 시도</button> <a class="btn btn-s btn-sm" href="#/host/classes">내 클래스로</a></div></div>`;
   if (!E.data) { const any = Object.values(HQ).find(x => x.data && x.data.host); return any ? hostShell(any.data.host, sub === "class" ? "classes" : sub || "dash", `<div class="hs-load">불러오는 중이에요…</div>`) : `<div class="hl-wrap"><div class="hs-load">불러오는 중이에요…</div></div>`; }
   const D = E.data;
-  return hostShell(D.host, sub === "class" ? "classes" : sub || "dash", sub === "classes" ? hostClasses(D) : sub === "class" ? hostClass(D) : hostDash(D, period));
+  return hostShell(D.host, sub === "class" ? "classes" : sub || "dash", sub === "classes" ? hostClasses(D) : sub === "new" ? hostNew(D) : sub === "class" ? hostClass(D) : hostDash(D, period));
 }
 const ddays = (s, today) => Math.round((new Date(s + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5);
 const sesBadge = (u, today) => u.booked >= u.cap ? `<span class="badge b-navy">● 마감</span>` : u.booked >= u.mn ? `<span class="badge b-ok">✓ 개설 확정</span>`
@@ -1111,15 +1153,81 @@ const fillBar = u => `<div class="fillb"><div class="tr"><i style="width:${Math.
 const shortName = n => (n || "").replace(/^\[[^\]]+\]\s*/, "").replace(/\s*#\d+$/, "");
 function hostClasses(D) {
   const C = D.classes, open = C.reduce((s, c) => s + c.open, 0), bk = C.reduce((s, c) => s + c.booked, 0), wl = C.reduce((s, c) => s + c.wl, 0), risk = C.reduce((s, c) => s + c.risk, 0);
-  return `<div class="hs-head"><div><h1>내 클래스</h1><p>클래스를 누르면 모집 중인 회차와 신청자 명단을 볼 수 있어요 · 오늘 ${ymd2(D.today)}</p></div></div>
+  return `<div class="hs-head"><div><h1>내 클래스</h1><p>클래스를 누르면 모집 중인 회차와 신청자 명단을 볼 수 있어요 · 오늘 ${ymd2(D.today)}</p></div><a class="btn btn-p btn-sm" href="#/host/new">➕ 새 클래스 개설</a></div>
     <div class="hs-sum"><div><span>운영 클래스</span><b>${C.length}개</b></div><div><span>모집 중 회차</span><b>${open}회</b></div><div><span>신청 인원</span><b>${bk}명</b></div><div><span>대기 인원</span><b>${wl}명</b></div><div><span>미달 위험 회차</span><b class="${risk ? "bad" : ""}">${risk ? "⚠ " : ""}${risk}회</b></div></div>
     <div class="hcards">${C.map(c => `<a class="hcard" href="#/host/class/${c.class_id}">
       <div class="thumb hc-ph" style="${BYID[c.class_id] ? thumbStyle(BYID[c.class_id]) : ""}">${BYID[c.class_id] ? ph(BYID[c.class_id], 0, 300) : ""}</div>
       <div class="hc-b"><div class="hc-cat">${esc(c.category.replace("_", "·"))} · ${esc(c.sigungu || "")} · ${c.class_id}</div>
-        <h3>${esc(shortName(c.class_name))}</h3>
+        <h3>${esc(shortName(c.class_name))}${c.source === "호스트개설" ? ` <span class="badge b-info">NEW</span>` : ""}</h3>
         <div class="hc-meta">${won(c.price)} · 정원 ${c.capacity}명(최소 ${c.min_size}명) · ${c.rating ? `<span class="star">★</span> ${c.rating}` : "평점 없음"} · 진행 ${c.done.toLocaleString()}회</div>
         <div class="hc-st"><div><span>모집 중</span><b>${c.open}회</b></div><div><span>신청</span><b>${c.booked}<small>/${c.seats}</small></b></div><div><span>대기</span><b>${c.wl}명</b></div></div>
         <div class="hc-nx">${c.open ? `다음 회차 ${c.next.slice(5).replace("-", "/")}${c.risk ? ` · <span class="badge b-bad">⚠ 미달 위험 ${c.risk}회</span>` : c.confirmed ? ` · <span class="badge b-ok">✓ 개설 확정 ${c.confirmed}회</span>` : ""}` : `<span class="muted">모집 중인 회차가 없어요</span>`}</div></div></a>`).join("")}</div>`;
+}
+function hostNew(D) {
+  const C = D.classes, base = C[0] || {}, cats = S.cats.map(x => x[0]);
+  return `<div class="hs-head"><div><h1>새 클래스 개설</h1><p>등록하면 바로 수강생 사이트에 올라가고, 회차를 열면 신청을 받을 수 있어요</p></div></div>
+    <form class="hc-sec nc" id="ncF" novalidate>
+      <label class="full">클래스 이름<input class="inp" id="ncN" maxlength="30" placeholder="예: 퍼스널컬러 진단 원데이"><small>2~30자 · 사이트에는 [지역] 표시가 앞에 붙어요</small></label>
+      <label>카테고리<select class="inp" id="ncC">${cats.map(c => `<option value="${c}" ${c === (base.category || "") ? "selected" : ""}>${c.replace("_", "·")}</option>`).join("")}</select></label>
+      <label>1인 가격 (원)<input class="inp" id="ncP" type="number" min="10000" max="500000" step="1000" value="${base.price || 50000}"></label>
+      <label>정원<input class="inp" id="ncCap" type="number" min="2" max="20" value="${base.capacity || 6}"></label>
+      <label>최소 인원 <small>이 인원이 모여야 수업이 열려요</small><input class="inp" id="ncMin" type="number" min="1" max="20" value="${base.min_size || 2}"></label>
+      <label>소요 시간 (분)<input class="inp" id="ncD" type="number" min="30" max="360" step="10" value="${base.duration_min || 120}"></label>
+      <label class="full">장소<input class="inp" value="${esc(base.address || "")}" readonly><small>기존 공방 주소로 등록돼요 (시안: 주소 변경은 준비 중)</small></label>
+      <fieldset class="full"><legend>첫 회차 (선택)</legend><div class="nc-row"><input class="inp" id="ncSd" type="date" min="${D.today}" max="${iso(new Date(new Date(D.today + "T00:00:00").getTime() + 60 * 864e5))}">
+        <select class="inp" id="ncSt"><option value="">시간</option>${S.slots.map(t => `<option>${t}</option>`).join("")}</select></div><small>비워 두면 클래스만 만들고, 회차는 나중에 열 수 있어요</small></fieldset>
+      <div class="err full" id="ncErr"></div>
+      <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><a class="btn btn-s" href="#/host/classes">취소</a><button class="btn btn-p" id="ncB">클래스 등록</button></div>
+    </form>`;
+}
+function bindHostNew() {
+  $("ncF").onsubmit = async e => { e.preventDefault(); const B = $("ncB"), v = id => $(id).value.trim();
+    const body = {name: v("ncN"), category: v("ncC"), price: +v("ncP"), capacity: +v("ncCap"), min_size: +v("ncMin"), duration: +v("ncD")};
+    if ((v("ncSd") && !v("ncSt")) || (!v("ncSd") && v("ncSt"))) { $("ncErr").textContent = "첫 회차는 날짜와 시간을 함께 골라 주세요"; return; }
+    B.disabled = true; B.textContent = "등록하는 중…"; $("ncErr").textContent = "";
+    try { const {class_id} = await api("host_new_class", body); let msg = "클래스를 등록했어요";
+      if (v("ncSd")) { try { await api("host_new_session", {class_id, date: v("ncSd"), time: v("ncSt")}); msg += " · 첫 회차도 열었어요"; } catch (err) { msg += " (첫 회차는 열지 못했어요: " + err.message + ")"; } }
+      hqClear(); LIVE_AT = 0; toast(msg); location.hash = "#/host/class/" + class_id;
+    } catch (err) { $("ncErr").textContent = err.message; B.disabled = false; B.textContent = "클래스 등록"; } };
+}
+function openNewSession(D) {
+  const c = D.cls, max = iso(new Date(new Date(D.today + "T00:00:00").getTime() + D.open_days * 864e5));
+  const used = d => D.sessions.filter(u => u.d === d).map(u => u.t);
+  modal(`<h3>회차 개설</h3><p class="muted" style="margin:0 0 14px;font-size:13.5px">${esc(shortName(c.class_name))} · 오늘부터 ${D.open_days}일 안의 날짜를 열 수 있어요</p>
+    <div class="nc" style="padding:0;border:0;margin:0"><label>날짜<input class="inp" id="nsD" type="date" min="${D.today}" max="${max}" value="${D.today}"></label>
+      <label>시간<select class="inp" id="nsT"></select></label>
+      <label>정원<input class="inp" id="nsCap" type="number" min="2" max="20" value="${c.capacity}"></label>
+      <label>최소 인원<input class="inp" id="nsMin" type="number" min="1" max="20" value="${c.min_size}"></label>
+      <div class="full" id="nsInfo"></div><div class="err full" id="nsErr"></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button><button class="btn btn-p btn-sm" id="nsOk">회차 열기</button></div>`);
+  const sync = () => { const d = $("nsD").value, u = used(d), wl = D.sessions.filter(s => s.d === d).reduce((n, s) => n + s.waiters.length, 0);
+    $("nsT").innerHTML = S.slots.map(t => `<option value="${t}" ${u.includes(t) ? "disabled" : ""}>${t}${u.includes(t) ? " (이미 있음)" : ""}</option>`).join("");
+    const f = S.slots.find(t => !u.includes(t)); if (f) $("nsT").value = f;
+    $("nsInfo").innerHTML = wl ? `<div class="note info"><span>⏳</span><span>이 날짜에 사이트 대기자 <b>${wl}명</b>이 있어요. 회차를 열면 바로 알림을 보낼 수 있어요.</span></div>` : ""; };
+  $("nsD").onchange = sync; sync();
+  $("nsOk").onclick = async () => { const B = $("nsOk"); B.disabled = true;
+    try { const r = await api("host_new_session", {class_id: c.class_id, date: $("nsD").value, time: $("nsT").value, capacity: +$("nsCap").value, min_size: +$("nsMin").value});
+      hqClear(); LIVE_AT = 0;
+      if (r.waiters) askNotify(r.session_id, r.waiters, r.orig_waitlist, `${fmtS(new Date(r.date + "T00:00:00"))} ${r.time}`);
+      else { $("modal").hidden = true; toast(`${fmtS(new Date(r.date + "T00:00:00"))} ${r.time} 회차를 열었어요`); }
+      render();
+    } catch (e) { $("nsErr").textContent = e.message; B.disabled = false; } };
+}
+function askNotify(sid, n, owl, label) {
+  modal(`<h3>대기자에게 알림을 보낼까요?</h3>
+    <p style="font-size:14.5px;margin:10px 0">${label ? `<b>${label}</b> 회차를 열었어요. ` : ""}같은 날 다른 시간에 대기 중인 수강생 <b>${n}명</b>에게 이 회차가 열렸다고 알려 드릴게요.</p>
+    <div class="note info" style="margin:0 0 6px"><span>🔔</span><span>수강생의 사이트 🔔 알림에 바로 보이고, 알림에서 이 회차를 신청할 수 있어요. 한 사람에게 같은 회차 알림은 한 번만 가요.</span></div>
+    ${owl ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">원본 데이터 대기 ${owl}명은 연락처가 없어 제외돼요.</p>` : ""}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-s btn-sm" data-close>나중에</button><button class="btn btn-p btn-sm" id="ntOk">${n}명에게 알림 보내기</button></div>`);
+  $("ntOk").onclick = async () => { $("ntOk").disabled = true;
+    try { const r = await api("host_notify", {session_id: sid}); $("modal").hidden = true; hqClear(); toast(r.sent ? `대기자 ${r.sent}명에게 알림을 보냈어요` : "새로 알릴 대기자가 없어요"); render(); }
+    catch (e) { toast(e.message); $("ntOk").disabled = false; } };
+}
+function bindHostClass() {
+  const h = location.hash.match(/^#\/host\/class\/([^?]+)/), E = h && HQ["class:" + decodeURIComponent(h[1])];
+  if (!E || !E.data) return;
+  if ($("nsB")) $("nsB").onclick = () => openNewSession(E.data);
+  document.querySelectorAll("[data-notify]").forEach(b => b.onclick = e => { e.preventDefault(); askNotify(b.dataset.notify, +b.dataset.n, 0, ""); });
 }
 function hostClass(D) {
   const c = D.cls, S = D.sessions, ppl = S.reduce((s, x) => s + x.booked, 0), wl = S.reduce((s, x) => s + x.wl, 0);
@@ -1128,17 +1236,20 @@ function hostClass(D) {
     return `<details class="ses" ${P.length ? "open" : ""}><summary>
       <div class="ses-d"><b>${fmtS(new Date(u.d + "T00:00:00"))} ${u.t}</b><span>${dd ? "D-" + dd : "오늘"}</span></div>
       <div class="ses-f" data-tip="예약 ${u.booked}명 / 정원 ${u.cap}명 · 최소 ${u.mn}명 (세로선)">${fillBar(u)}</div>
-      <div class="ses-w">${u.wl ? `<span class="badge b-info">⏳ 대기 ${u.wl}명</span>` : `<span class="muted">대기 없음</span>`}</div>
+      <div class="ses-w">${u.wl ? `<span class="badge b-info">⏳ 대기 ${u.wl}명</span>` : `<span class="muted">대기 없음</span>`}${u.source === "호스트개설" ? ` <span class="badge b-navy">새로 연 회차</span>` : ""}</div>
       <div class="ses-s">${sesBadge(u, D.today)}</div><span class="ses-x" aria-hidden="true">▾</span></summary>
       <div class="ses-body">${P.length ? `<div class="tbl-w"><table class="tbl"><thead><tr><th>예약번호</th><th>이름</th><th>성별 · 연령</th><th>연락처</th><th class="n">인원</th><th>신청일</th><th class="n">결제 금액</th><th>유입</th><th>내 클래스 수강</th></tr></thead><tbody>
         ${P.map(p => `<tr><td class="num" style="font-size:12.5px">${esc(p.no)}${p.src === "사이트" ? ` <span class="badge b-info">사이트</span>` : ""}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.gender || "")} · ${esc(p.age || "")}</td>
           <td class="num">${esc(p.phone || "")}</td><td class="n">${p.ppl}명</td><td class="num">${ymd2(p.on)}</td><td class="n">${won(p.amt)}</td><td>${esc((p.channel || "").replace("_", " "))}</td>
           <td>${p.visits ? `<span class="badge b-ok">재방문 · ${p.visits}회</span>` : `<span class="badge b-info">첫 수강</span>`}</td></tr>`).join("")}</tbody></table></div>`
         : `<p class="muted" style="margin:4px 0">아직 신청한 수강생이 없어요.</p>`}
-        ${u.wl ? `<p class="hc-note">⏳ 대기 ${u.wl}명 — 취소가 나면 대기 순서대로 자리를 안내해요. (원본 데이터에는 대기자 명단 없이 인원 수만 있어요)</p>` : ""}</div></details>`; };
+        ${u.waiters.length ? `<h4 class="wl-h">⏳ 사이트 대기자 ${u.waiters.length}명</h4><div class="wl-l">${u.waiters.map(w => `<span><b>${esc(w.name)}</b> ${esc(w.phone || "")} · ${w.ppl}명 · ${ymd2(w.since)} 신청${w.notified ? ` · <span class="badge b-ok">✓ 새 회차 안내함</span>` : ""}</span>`).join("")}</div>` : ""}
+        ${u.owl ? `<p class="hc-note">원본 데이터 대기 ${u.owl}명은 명단·연락처가 없어서 알림을 보낼 수 없어요.</p>` : ""}
+        ${u.notify_n ? `<div class="ntf"><span>📣 같은 날 다른 시간에 대기 중인 수강생 <b>${u.notify_n}명</b>에게 이 회차(${u.t})가 열렸다고 알릴 수 있어요.</span><button class="btn btn-p btn-sm" data-notify="${u.session_id}" data-n="${u.notify_n}">알림 보내기</button></div>`
+          : u.notified_n ? `<p class="hc-note">✓ 같은 날 대기자 ${u.notified_n}명에게 이 회차 안내를 보냈어요.</p>` : ""}</div></details>`; };
   return `<div class="hs-head"><div><a class="hs-back" href="#/host/classes">← 내 클래스</a><h1>${esc(shortName(c.class_name))}</h1>
       <p>${esc(c.category.replace("_", "·"))} · ${won(c.price)} · ${c.duration_min}분 · 정원 ${c.capacity}명 (최소 ${c.min_size}명) · ${esc(c.address || "")}</p></div>
-      <a class="btn btn-s btn-sm" href="#/class/${c.class_id}">수강생 화면에서 보기 ↗</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-s btn-sm" href="#/class/${c.class_id}">수강생 화면에서 보기 ↗</a><button class="btn btn-p btn-sm" id="nsB">➕ 회차 개설</button></div></div>
     <div class="hs-sum"><div><span>모집 중 회차</span><b>${S.length}회</b></div><div><span>신청 인원</span><b>${ppl}명</b></div><div><span>대기 인원</span><b>${wl}명</b></div><div><span>개설 확정</span><b>${S.filter(u => u.booked >= u.mn).length}회</b></div><div><span>미달 위험</span><b class="${S.some(u => u.booked < u.mn && ddays(u.d, D.today) <= 3) ? "bad" : ""}">${S.filter(u => u.booked < u.mn && ddays(u.d, D.today) <= 3).length}회</b></div></div>
     <div class="hc-sec"><h2>모집 중인 회차</h2><p class="sub">회차를 누르면 신청자 명단이 열려요. 이름과 연락처는 개인정보 보호를 위해 일부를 가려서 보여 줘요.</p>
       ${S.length ? `<div class="ses-h"><span>일시</span><span>예약 / 정원</span><span>대기</span><span>상태</span><span></span></div>${S.map(row).join("")}` : `<div class="nos">모집 중인 회차가 없어요.</div>`}</div>
@@ -1207,7 +1318,7 @@ function hostDash(HD, period) {
     <div class="hc-2"><div class="hc-sec"><h2>고객 문의</h2><p class="sub">${csN}건 · 미해결 ${csOpen}건 · 첫 응답 평균 ${csH}시간</p>${bars(cs, "건")}</div>
       <div class="hc-sec"><h2>취소 사유</h2><p class="sub">수강생 취소 설문</p>${bars(HD.reasons, "건")}</div></div>`;
 }
-function bindHost() { if ($("hf")) bindHostLogin(); }
+function bindHost() { if ($("hf")) bindHostLogin(); if ($("ncF")) bindHostNew(); bindHostClass(); }
 // 공용 툴팁: data-tip 이 있는 요소에 마우스를 올리거나 키보드로 포커스하면 보여 준다
 (() => { const T = $("tip"); const show = (el, x, y) => { T.innerHTML = el.dataset.tip; T.hidden = false; const w = T.offsetWidth, h = T.offsetHeight;
     T.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; T.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px"; };
@@ -1222,6 +1333,9 @@ function render() {
   const v = seg[0] || "", A = $("app");
   document.body.classList.toggle("has-mbar", v === "class");
   document.body.classList.toggle("hostmode", v === "host");
+  if (["", "classes", "class", "alerts", "likes"].includes(v) && Date.now() - LIVE_AT > 30000) { LIVE_AT = Date.now(); refreshLive().then(() => { if (!location.hash.startsWith("#/host")) render(); }); }
+  if (v === "alerts" && ALR && Date.now() - (ALR.at || 0) > 5000) ALR = null;
+  if (ME && !ALR && !ALR_P) ALR_P = refreshAlr().finally(() => { ALR_P = null; if (!location.hash.startsWith("#/host")) render(); });
   if (["my", "likes", "coupons", "checkout", "done", "alerts"].includes(v) && !ME) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
   if ((v === "login" || v === "signup") && ME) { location.replace("#" + after(q.get("next"))); return; }
   if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
@@ -1247,7 +1361,8 @@ addEventListener("hashchange", () => { const p = location.hash.split("?")[0]; re
 $("sf").onsubmit = e => { e.preventDefault(); const k = $("q").value.trim(); location.hash = "#/classes" + (k ? "?q=" + encodeURIComponent(k) : ""); };
 lastPath = location.hash.split("?")[0];
 delete ST.user; delete ST.bookings; delete ST.used; save();   // 예전 시안의 브라우저 저장값 정리
-Promise.all([refreshMe(), refreshTaken()]).finally(render);
+LIVE_AT = Date.now();
+Promise.all([refreshMe(), refreshTaken(), refreshLive()]).then(refreshAlr).finally(render);
 </script>
 </body>
 </html>
