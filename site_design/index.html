@@ -258,6 +258,12 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdro
 .steps li:before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--text)}
 .host{display:flex;gap:16px;align-items:center;border:1px solid var(--border);border-radius:16px;padding:18px}
 .host .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--tint)}
+.mapbox{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}
+.mapbox iframe{display:block;width:100%;height:280px;border:0;background:var(--s2)}
+.mapbox .addr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--border)}
+.mapbox .addr b{font-size:15px}.mapbox .addr small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mapbox .addr .lk{display:flex;gap:8px}
+@media (max-width:820px){.mapbox iframe{height:220px}}
 .map{height:200px;border-radius:16px;background:repeating-linear-gradient(45deg,var(--s2),var(--s2) 12px,#EDF1F6 12px,#EDF1F6 24px);display:grid;place-items:center;color:var(--muted);font-size:14px;border:1px solid var(--border)}
 .rvsum{display:flex;align-items:center;gap:24px;padding:20px;border-radius:16px;background:var(--s2);margin-bottom:6px}
 .rvsum .big{font-size:40px;font-weight:800;letter-spacing:-1px}
@@ -395,7 +401,7 @@ footer b{display:block;color:var(--text);margin-bottom:8px}
 <div class="toast" id="toast"><i></i><span></span></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 
-<script src="site_data.js?v=2"></script>
+<script src="site_data.js?v=3"></script>
 <script src="photos.js?v=2" onerror="window.PHOTOS={}"></script>
 <script>
 /* ============ 데이터 ============ */
@@ -407,10 +413,19 @@ const CLR = {"베이킹_디저트":"#4DB5FF","쿠킹_음료":"#FF8A66","공예_D
 CAT.forEach((c, i) => { c.ic = ICN[S.cats[i][0]]; c.col = CLR[S.cats[i][0]]; });
 const SIDO = S.sido;
 const loc = c => `${SIDO[c.sd]} ${c.sg}`;
+// 지도: OpenStreetMap 공개 지도(키 없음). 길 찾기·크게 보기는 카카오맵 링크
+const kakao = (c, to) => `https://map.kakao.com/link/${to ? "to" : "map"}/${encodeURIComponent(c.n.replace(/,/g, " "))},${c.la},${c.lo}`;
+function mapBox(c) {
+  const dx = .006, dy = .0035, bb = [c.lo - dx, c.la - dy, c.lo + dx, c.la + dy].map(v => v.toFixed(5)).join(",");
+  return `<div class="mapbox"><iframe title="${esc(c.n)} 위치 지도" loading="lazy" referrerpolicy="no-referrer"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${c.la},${c.lo}"></iframe>
+    <div class="addr"><div><b>${esc(c.ad)}</b><small>시안용 가상 주소예요 · 지도 © OpenStreetMap 기여자</small></div>
+      <div class="lk"><button class="btn btn-s btn-sm" data-copy="${esc(c.ad)}">주소 복사</button><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a></div></div></div>`;
+}
 const START = new Date(S.start + "T00:00:00");
 const WD = ["일","월","화","수","목","금","토"];
 const DUR = {"베이킹_디저트":150,"쿠킹_음료":120,"공예_DIY":120,"플라워_가드닝":90,"드로잉_미술":120,"뷰티_퍼스널컬러":90,"음악_댄스":90,"액티비티_스포츠":120};
-const C = S.classes.map(a => ({id:a[0], n:a[1], c:a[2], r:a[3], p:a[4], cap:a[5], o:a[6], ppl:a[7], rt:a[8], rv:a[9], ht:a[10], host:a[11], sd:a[12], sg:a[13]}));
+const C = S.classes.map(a => ({id:a[0], n:a[1], c:a[2], r:a[3], p:a[4], cap:a[5], o:a[6], ppl:a[7], rt:a[8], rv:a[9], ht:a[10], host:a[11], sd:a[12], sg:a[13], ad:a[14], la:a[15], lo:a[16]}));
 const BYID = Object.fromEntries(C.map(c => [c.id, c]));
 C.forEach(c => { c.dur = DUR[S.cats[c.c][0]]; c.rank = 0; });
 [...C].sort((a, b) => b.o - a.o).forEach((c, i) => c.rank = i + 1);
@@ -610,7 +625,7 @@ function detail(id) {
     <div class="dsec" id="d-intro"><h3>클래스 소개</h3><p>${intro}</p><p>준비물은 모두 공방에서 드려요. 편한 옷차림으로 오세요.</p>
       <h3 style="margin-top:24px">진행 순서 (${c.dur}분)</h3><ol class="steps">${steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
     <div class="dsec" id="d-host"><h3>호스트</h3><div class="host"><div class="av" style="--tint:${tint(cat.col, .3)}">${cat.ic}</div><div><b>${S.htype[c.ht]} · ${c.host}</b><div class="muted" style="font-size:13.5px">${loc(c)} · ${cat.n} 전문 · 이 클래스 누적 ${c.ppl.toLocaleString()}명 수강</div></div></div></div>
-    <div class="dsec" id="d-loc"><h3>위치</h3><div class="map">📍 ${loc(c)} — 정확한 주소는 예약 확정 후 안내</div></div>
+    <div class="dsec" id="d-loc"><h3>위치</h3>${mapBox(c)}</div>
     <div class="dsec" id="d-rv"><h3>수강 후기</h3>
       <div class="rvsum"><div class="big num">${c.rt.toFixed(2)}</div><div><div class="star" style="font-size:18px">★★★★★</div><div class="muted" style="font-size:13.5px">리뷰 ${c.rv.toLocaleString()}개 · 아래는 최근 후기 일부</div></div></div>
       ${rv.length ? rv.map(r => `<div class="rvi"><div class="who"><span class="star">${"★".repeat(Math.round(r[0]))}</span> ${r[0].toFixed(1)} · ${r[1]}</div><p>${esc(r[2])}</p></div>`).join("") : `<p class="muted">아직 글로 남긴 후기가 없어요.</p>`}</div>
@@ -666,6 +681,7 @@ function bindDetail(id) {
     else if (a) { const t = sessionsOf(c).find(x => x.key === a.dataset.alt); PICK.off = t.off; PICK.key = t.key; redraw(); }
     else if (e.target.id === "goPay") ME ? location.hash = "#/checkout" : needLogin("신청하려면 로그인이 필요해요", "/checkout");
   };
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast("주소를 복사했어요"), () => toast(b.dataset.copy)));
   document.querySelectorAll(".tabs a").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x === t)); $(t.dataset.go).scrollIntoView({behavior: "smooth"}); });
 }
 
@@ -724,7 +740,7 @@ function done(no) {
   const b = LAST && LAST.no === no ? LAST : null; if (!b) { location.replace("#/my"); return ""; }
   const c = BYID[b.id], d = dayOf(b.off);
   return `<div class="wrap"><div class="done"><div class="ck">✓</div><h1>신청이 완료됐어요</h1><p class="muted">예약번호 <b style="color:var(--text)">${b.no}</b> · 알림톡으로도 보내 드렸어요</p>
-    <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${loc(c)} · 상세 주소는 알림톡으로</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
+    <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${esc(c.ad)}</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
     <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>마이페이지에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
     <div class="note info" style="text-align:left"><span>🎁</span><span><b>친구랑 같이 들으면 8,000원 할인</b> — 초대 링크를 보내면 친구도 첫 수강 쿠폰을 받아요.</span></div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">마이페이지에서 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
@@ -749,8 +765,8 @@ function my(q) {
     const badge = x.status === "취소" ? `<span class="badge b-bad">취소됨</span>` : x.status === "수강완료" ? `<span class="badge b-navy">수강 완료</span>`
       : x.status === "노쇼" ? `<span class="badge b-warn">미참석</span>` : up ? `<span class="badge b-ok">● 예약 확정</span>` : `<span class="badge b-navy">수강일 지남</span>`;
     let act;
-    if (up && x.kind === "site") act = `<div class="act"><button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경</button><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
-    else if (up) act = `<div class="act"><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-s btn-sm" onclick="toast('이 예약의 변경·취소는 고객센터(1588-0202)로 문의해 주세요')">변경·취소 문의</button></div>`;
+    if (up && x.kind === "site") act = `<div class="act"><button class="btn btn-p btn-sm" data-move="${x.no}">날짜 변경</button><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${x.no}">예약 취소</button></div>`;
+    else if (up) act = `<div class="act"><a class="btn btn-s btn-sm" href="${kakao(c, 1)}" target="_blank" rel="noopener">길 찾기</a><button class="btn btn-s btn-sm" onclick="toast('이 예약의 변경·취소는 고객센터(1588-0202)로 문의해 주세요')">변경·취소 문의</button></div>`;
     else if (x.status === "수강완료") act = `<div class="act">${x.rating ? `<span class="btn btn-s btn-sm" style="cursor:default"><span class="star">★</span> 내 평점 ${x.rating}</span>` : `<button class="btn btn-s btn-sm" onclick="toast('후기 작성 화면은 다음에 만들어요')">후기 쓰기</button>`}<a class="btn btn-t btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
     else act = `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`;
     return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
