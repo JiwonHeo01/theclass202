@@ -51,3 +51,41 @@ alter table site_waitlist enable row level security;
 alter table member_alerts enable row level security;
 revoke all on site_waitlist, member_alerts from anon, authenticated;
 revoke all on sequence site_waitlist_waitlist_id_seq, member_alerts_alert_id_seq, class_seq from anon, authenticated;
+
+-- 4) 호스트의 회차 취소·클래스 운영 종료
+alter table sessions      add column if not exists cancelled_at timestamptz;
+alter table sessions      add column if not exists cancel_reason text;
+alter table classes       add column if not exists closed_at timestamptz;
+alter table site_bookings add column if not exists cancel_reason text;
+comment on column sessions.cancelled_at is '호스트가 호스트 센터에서 취소한 시각 (status = 폐강_호스트사정)';
+comment on column classes.closed_at     is '호스트가 운영을 종료한 시각 (status = 운영종료)';
+comment on column site_bookings.cancel_reason is '회원취소(null) / 호스트취소';
+
+-- 5) 클래스별 수강생 ↔ 호스트 대화 (회원 1명 × 클래스 1개 = 대화방 1개)
+create table if not exists class_threads (
+  thread_id      bigserial primary key,
+  member_id      text not null references members(member_id) on delete cascade,
+  host_id        text not null references hosts(host_id),
+  class_id       text not null references classes(class_id),
+  created_at     timestamptz not null default now(),
+  last_at        timestamptz not null default now(),
+  last_from      text,
+  member_unread  int not null default 0,
+  host_unread    int not null default 0,
+  unique (member_id, class_id)
+);
+create index if not exists class_threads_host on class_threads (host_id, last_at desc);
+create table if not exists class_messages (
+  msg_id      bigserial primary key,
+  thread_id   bigint not null references class_threads(thread_id) on delete cascade,
+  sender      text not null check (sender in ('member', 'host')),
+  body        text not null check (char_length(body) between 1 and 1000),
+  created_at  timestamptz not null default now()
+);
+create index if not exists class_messages_thread on class_messages (thread_id, msg_id);
+comment on table class_threads  is '클래스 문의·대화방. 회원은 마이페이지, 호스트는 호스트 센터 문의함에서 본다';
+comment on table class_messages is '대화 메시지 (회원·호스트)';
+alter table class_threads  enable row level security;
+alter table class_messages enable row level security;
+revoke all on class_threads, class_messages from anon, authenticated;
+revoke all on sequence class_threads_thread_id_seq, class_messages_msg_id_seq from anon, authenticated;

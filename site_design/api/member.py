@@ -14,7 +14,10 @@ POST /api/member?a=cancel   {booking_id}
 POST /api/member?a=waitlist {class_id, class_date, time, headcount}   마감된 회차에 대기 신청
 POST /api/member?a=waitlist_cancel {waitlist_id}
 GET  /api/member?a=alerts   호스트가 보낸 알림 + 내 대기 신청
-GET  /api/member?a=live     호스트가 새로 연 클래스·회차 (로그인 불필요, 사이트 목록에 합쳐서 보여 준다)
+GET  /api/member?a=live     호스트가 새로 연 클래스·회차, 취소된 회차·종료된 클래스 (로그인 불필요, 사이트 목록에 반영)
+GET  /api/member?a=threads  내 문의·대화 목록
+GET  /api/member?a=thread&class_id=CLS-xxx   대화 내용 (읽음 처리)
+POST /api/member?a=send     {class_id, body}   호스트에게 메시지
 
 호스트 센터 (쿠키 tc202h, 회원 로그인과 따로)
 POST /api/member?a=host_login  {email, password}
@@ -26,6 +29,11 @@ GET  /api/member?a=host_class&id=CLS-xxx          클래스 1개: 오픈 회차�
 POST /api/member?a=host_new_class   {name, category, price, capacity, min_size, duration}   새 클래스 (장소는 기존 공방 주소)
 POST /api/member?a=host_new_session {class_id, date, time, capacity, min_size}             새 회차 (같은 날 사이트 대기자 수를 돌려준다)
 POST /api/member?a=host_notify      {session_id}   같은 날 다른 시간에 대기 중인 회원에게 이 회차가 열렸다고 알림
+POST /api/member?a=host_cancel_session {session_id, reason}   회차 취소: 신청자 예약 취소(전액 환불)·알림, 대기 신청 정리
+POST /api/member?a=host_cancel_class   {class_id, reason}     클래스 운영 종료: 모집 중 회차 모두 취소
+GET  /api/member?a=host_threads    문의함 목록
+GET  /api/member?a=host_thread&id=N   대화 내용 (읽음 처리)
+POST /api/member?a=host_reply      {thread_id, body}
 
 환경변수: DATABASE_URL (Supabase Postgres). 세션 서명 키는 DATABASE_URL 에서 파생한다.
 비밀번호는 pbkdf2-sha256(21만 회)로만 저장하고, 응답·로그에 남기지 않는다.
@@ -211,19 +219,21 @@ def _risk(cur, mid, booking_id=None):
 
 def history(cur, mid):
     cur.execute("""select 'order', o.order_id, o.class_id, o.class_date, to_char(s.start_time, 'HH24:MI'), o.headcount, o.paid_amount,
-                          o.status, o.rating, false, null, o.order_date, false
+                          case when o.status = '예약확정' and s.cancelled_at is not null then '취소' else o.status end,
+                          o.rating, false, null, o.order_date, false, o.status = '예약확정' and s.cancelled_at is not null, s.cancel_reason
                    from orders o left join order_sessions os using (order_id) left join sessions s on s.session_id = os.session_id
                    where o.member_id = %s
                    union all
-                   select 'site', booking_id, class_id, class_date, to_char(start_time, 'HH24:MI'), headcount, paid_amount,
-                          status, null, date_changed, coupon_id, created_at::date, free_change_used
-                   from site_bookings where member_id = %s
+                   select 'site', b.booking_id, b.class_id, b.class_date, to_char(b.start_time, 'HH24:MI'), b.headcount, b.paid_amount,
+                          b.status, null, b.date_changed, b.coupon_id, b.created_at::date, b.free_change_used, b.cancel_reason = '호스트취소', s.cancel_reason
+                   from site_bookings b left join sessions s on s.session_id = b.session_id where b.member_id = %s
                    order by 4 desc, 2 desc""", (mid, mid))
     rows, risk = cur.fetchall(), _risk(cur, mid)
     return {"today": _today().isoformat(), "items": [
         {"kind": r[0], "no": r[1], "class_id": r[2], "date": r[3].isoformat(), "time": r[4], "ppl": r[5], "amt": r[6],
          "status": r[7], "rating": float(r[8]) if r[8] is not None else None, "moved": r[9], "coupon": r[10],
-         "ordered": r[11].isoformat(), "free_used": r[12], "risk": risk.get(r[1])} for r in rows]}
+         "ordered": r[11].isoformat(), "free_used": r[12], "risk": risk.get(r[1]), "host_cx": bool(r[13]), "cx_reason": r[14] if r[13] else None}
+        for r in rows]}
 
 
 def taken(cur):
@@ -338,7 +348,9 @@ def alerts(cur, mid):
     cur.execute("update member_alerts set read_at = now() where member_id = %s and read_at is null", (mid,))
     waits = _rows(cur, """select w.waitlist_id id, w.class_id, w.class_date d, to_char(w.start_time, 'HH24:MI') t, w.headcount ppl, w.created_at::date since, w.notified_at is not null notified
                from site_waitlist w where w.member_id = %s and w.status = '대기' and w.class_date >= %s order by w.class_date, w.start_time""", (mid, _today()))
-    return {"alerts": al, "waits": waits}
+    cur.execute("select count(*), coalesce(sum(member_unread), 0) from class_threads where member_id = %s and member_unread > 0", (mid,))
+    t, n = cur.fetchone()
+    return {"alerts": al, "waits": waits, "unread_threads": t, "unread_msgs": int(n)}
 
 
 def live(cur):
@@ -348,7 +360,10 @@ def live(cur):
                c.host_id, c.host_type, c.sido, c.sigungu, c.address, c.lat, c.lng from classes c where c.source = '호스트개설' order by c.class_id""", ())
     sess = _rows(cur, """select class_id, class_date d, to_char(start_time, 'HH24:MI') t, booked, waitlist wl, min_size mn, capacity cap
                from sessions where source = '호스트개설' and status = '모집중' and class_date >= %s order by class_date, start_time""", (today,))
-    return {"classes": classes, "sessions": sess}
+    gone = _rows(cur, """select class_id, class_date d, to_char(start_time, 'HH24:MI') t from sessions
+               where source = '원본' and cancelled_at is not null and class_date >= %s""", (today,))
+    closed = [x["class_id"] for x in _rows(cur, "select class_id from classes where status = '운영종료'", ())]
+    return {"classes": [c for c in classes if c["class_id"] not in closed], "sessions": sess, "gone": gone, "closed": closed}
 
 
 def _mine(cur, mid, booking_id):
@@ -435,12 +450,15 @@ _OPEN_SQL = """select s.class_id, s.session_id, s.class_date d, to_char(s.start_
 
 
 def _host_head(cur, hid):
-    return _rows(cur, "select host_id, studio_name, owner_name, host_type, main_category, main_region from hosts where host_id = %s", (hid,))[0]
+    h = _rows(cur, "select host_id, studio_name, owner_name, host_type, main_category, main_region from hosts where host_id = %s", (hid,))[0]
+    cur.execute("select count(*) from class_threads where host_id = %s and host_unread > 0", (hid,))
+    h["unread"] = cur.fetchone()[0]
+    return h
 
 
 def host_classes(cur, hid):
     today = _today()
-    rows = _rows(cur, """select c.class_id, c.class_name, c.category, c.price_per_person price, c.capacity, c.min_size, c.duration_min, c.source,
+    rows = _rows(cur, """select c.class_id, c.class_name, c.category, c.price_per_person price, c.capacity, c.min_size, c.duration_min, c.source, c.status, c.closed_at,
                c.sido, c.sigungu, c.address, c.onboard_date,
                (select round(avg(o.rating), 2) from orders o where o.class_id = c.class_id) rating,
                (select count(*) from sessions s where s.class_id = c.class_id and s.status = '진행완료') done
@@ -454,13 +472,13 @@ def host_classes(cur, hid):
                  seats=sum(s["cap"] for s in ss), wl=sum(s["wl"] for s in ss),
                  confirmed=sum(1 for s in ss if s["booked"] >= s["mn"]), risk=sum(1 for s in ss if s["booked"] < s["mn"]
                                                                                    and (dt.date.fromisoformat(s["d"]) - today).days <= 3))
-    rows.sort(key=lambda c: (-c["open"], c["class_id"]))
+    rows.sort(key=lambda c: (c["status"] == "운영종료", -c["open"], c["class_id"]))
     return {"today": today.isoformat(), "host": _host_head(cur, hid), "classes": rows}
 
 
 def host_class(cur, hid, class_id):
     today = _today()
-    info = _rows(cur, """select class_id, class_name, category, price_per_person price, capacity, min_size, duration_min, sido, sigungu, address
+    info = _rows(cur, """select class_id, class_name, category, price_per_person price, capacity, min_size, duration_min, sido, sigungu, address, status, closed_at
                          from classes where class_id = %s and host_id = %s""", (class_id, hid))
     if not info:
         raise Fail(404, "내 클래스가 아니거나 없는 클래스예요")
@@ -502,9 +520,10 @@ def host_class(cur, hid, class_id):
         s["notify_n"] = len({w["member_id"] for w in same_day if (w["member_id"], s["session_id"]) not in sent}) if s["booked"] < s["cap"] else 0
         s["notified_n"] = len({w["member_id"] for w in same_day if (w["member_id"], s["session_id"]) in sent})
         s["owl_day"] = sum(o["owl"] for o in sessions if o["d"] == s["d"] and o["session_id"] != s["session_id"])
-    recent = _rows(cur, """select s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.status, s.booked, s.capacity cap, s.attended, s.no_show, s.cancelled
-            from sessions s where s.class_id = %s and s.status <> '모집중' and s.class_date < %s order by s.class_date desc, s.start_time desc limit 8""",
-                   (class_id, today))
+    recent = _rows(cur, """select s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.status, s.booked, s.capacity cap, s.attended, s.no_show, s.cancelled,
+                   s.cancelled_at is not null host_cx, s.cancel_reason reason
+            from sessions s where s.class_id = %s and ((s.status <> '모집중' and s.class_date < %s) or s.cancelled_at is not null)
+            order by s.cancelled_at is not null desc, s.class_date desc, s.start_time desc limit 10""", (class_id, today))
     busy = _rows(cur, """select s.class_id, c.class_name n, s.class_date d, to_char(s.start_time, 'HH24:MI') t, c.duration_min dur
                from sessions s join classes c using (class_id)
                where c.host_id = %s and s.class_date between %s and %s and s.status not like '폐강%%'""",
@@ -514,11 +533,160 @@ def host_class(cur, hid, class_id):
 
 
 def _own_class(cur, hid, class_id):
-    cur.execute("select class_id, capacity, min_size, class_name from classes where class_id = %s and host_id = %s", (class_id, hid))
+    cur.execute("select class_id, capacity, min_size, class_name, status from classes where class_id = %s and host_id = %s", (class_id, hid))
     r = cur.fetchone()
     if not r:
         raise Fail(404, "내 클래스가 아니거나 없는 클래스예요")
-    return r
+    if r[4] == "운영종료":
+        raise Fail(400, "운영을 종료한 클래스예요")
+    return r[:4]
+
+
+def _clean_name(n):
+    return re.sub(r"^\[[^\]]+\]\s*|\s*#\d+$", "", n or "")
+
+
+def _reason(b):
+    return re.sub(r"\s+", " ", str(b.get("reason", "") or "")).strip()[:100]
+
+
+def _cancel_session(cur, hid, sid, reason):
+    """회차 1개 취소: 회차 상태 변경 → 사이트 예약 취소(전액 환불) → 신청자·대기자에게 알림. 신청자 수를 돌려준다"""
+    cur.execute("""select s.class_id, s.class_date, s.start_time, s.status, c.class_name, h.studio_name from sessions s
+                   join classes c using (class_id) join hosts h on h.host_id = c.host_id
+                   where s.session_id = %s and c.host_id = %s for update of s""", (sid, hid))
+    r = cur.fetchone()
+    if not r:
+        raise Fail(404, "내 회차가 아니거나 없는 회차예요")
+    class_id, d, t, status, cname, studio = r
+    if status != "모집중" or d < _today():
+        raise Fail(400, "모집 중인 회차만 취소할 수 있어요")
+    cur.execute("""update sessions set status = '폐강_호스트사정', cancelled_at = now(), cancel_reason = %s where session_id = %s""", (reason or None, sid))
+    cur.execute("""update site_bookings set status = '취소', cancel_reason = '호스트취소', cancelled_at = now(), updated_at = now()
+                   where session_id = %s and status = '예약확정' returning member_id, paid_amount""", (sid,))
+    paid = collections.Counter()
+    for m, amt in cur.fetchall():
+        paid[m] += amt
+    cur.execute("""select o.member_id, sum(o.paid_amount) from order_sessions os join orders o using (order_id)
+                   where os.session_id = %s and o.status = '예약확정' group by 1""", (sid,))
+    for m, amt in cur.fetchall():
+        paid[m] += amt
+    cur.execute("""update site_waitlist set status = '취소', closed_at = now() where session_id = %s and status = '대기' returning member_id""", (sid,))
+    waiters = {x[0] for x in cur.fetchall()} - set(paid)
+    day, hm, cn = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]})", t.strftime("%H:%M"), _clean_name(cname)
+    why = f" 사유: {reason}." if reason else ""
+    rows = [(m, f"{studio}에서 {cn} {day} {hm} 회차를 취소했어요.{why} 결제하신 {amt:,}원은 전액 환불돼요. 다른 회차를 고르거나 호스트에게 문의할 수 있어요.") for m, amt in paid.items()]
+    rows += [(m, f"{studio}에서 대기 신청하신 {cn} {day} {hm} 회차를 취소했어요.{why} 다른 회차를 확인해 보세요.") for m in waiters]
+    for m, body in rows:
+        cur.execute("""insert into member_alerts (member_id, kind, host_id, class_id, session_id, class_date, start_time, title, body)
+                       values (%s, '회차취소', %s, %s, %s, %s, %s, '호스트가 해당 회차를 취소했습니다', %s) on conflict do nothing""",
+                    (m, hid, class_id, sid, d, t, body))
+    return {"people": len(paid), "waiters": len(waiters)}
+
+
+def host_cancel_session(cur, hid, b):
+    out = _cancel_session(cur, hid, str(b.get("session_id", ""))[:40], _reason(b))
+    return {"sessions": 1, **out}
+
+
+def host_cancel_class(cur, hid, b):
+    class_id = _own_class(cur, hid, str(b.get("class_id", ""))[:20])[0]
+    reason = _reason(b)
+    cur.execute("select session_id from sessions where class_id = %s and status = '모집중' and class_date >= %s", (class_id, _today()))
+    total = collections.Counter()
+    for (sid,) in cur.fetchall():
+        total.update(_cancel_session(cur, hid, sid, reason or "클래스 운영 종료"))
+        total["sessions"] += 1
+    cur.execute("update classes set status = '운영종료', closed_at = now() where class_id = %s", (class_id,))
+    return {"sessions": total["sessions"], "people": total["people"], "waiters": total["waiters"]}
+
+
+# ---------------- 문의·대화 ----------------
+def _body(b):
+    s = str(b.get("body", "") or "").strip()
+    if not s:
+        raise Fail(400, "메시지를 입력해 주세요")
+    if len(s) > 1000:
+        raise Fail(400, "메시지는 1,000자까지 보낼 수 있어요")
+    return s
+
+
+def threads(cur, mid):
+    return {"threads": _rows(cur, """select t.thread_id id, t.class_id, c.class_name, h.studio_name studio, t.last_at, t.last_from, t.member_unread unread,
+               (select body from class_messages x where x.thread_id = t.thread_id order by msg_id desc limit 1) last
+            from class_threads t join classes c using (class_id) join hosts h on h.host_id = t.host_id
+            where t.member_id = %s order by t.last_at desc""", (mid,))}
+
+
+def thread(cur, mid, class_id):
+    info = _rows(cur, """select c.class_id, c.class_name, c.status, h.studio_name studio, h.owner_name owner, h.response_hours
+                         from classes c join hosts h on h.host_id = c.host_id where c.class_id = %s""", (class_id,))
+    if not info:
+        raise Fail(404, "없는 클래스예요")
+    cur.execute("update class_threads set member_unread = 0 where member_id = %s and class_id = %s returning thread_id", (mid, class_id))
+    t = cur.fetchone()
+    msgs = _rows(cur, "select msg_id id, sender, body, created_at at from class_messages where thread_id = %s order by msg_id", (t[0],)) if t else []
+    return {"cls": info[0], "thread_id": t[0] if t else None, "msgs": msgs}
+
+
+def send(cur, mid, b):
+    class_id, body = str(b.get("class_id", ""))[:20], _body(b)
+    cur.execute("select host_id, status from classes where class_id = %s", (class_id,))
+    r = cur.fetchone()
+    if not r:
+        raise Fail(404, "없는 클래스예요")
+    cur.execute("""insert into class_threads (member_id, host_id, class_id) values (%s, %s, %s)
+                   on conflict (member_id, class_id) do update set member_id = excluded.member_id returning thread_id""", (mid, r[0], class_id))
+    tid = cur.fetchone()[0]
+    cur.execute("select count(*) from class_messages where thread_id = %s and sender = 'member' and created_at > now() - interval '1 minute'", (tid,))
+    if cur.fetchone()[0] >= 10:
+        raise Fail(429, "메시지를 너무 빨리 보내고 있어요. 잠시 후 다시 보내 주세요")
+    cur.execute("insert into class_messages (thread_id, sender, body) values (%s, 'member', %s)", (tid, body))
+    cur.execute("update class_threads set last_at = now(), last_from = 'member', host_unread = host_unread + 1 where thread_id = %s", (tid,))
+    return {"thread_id": tid}
+
+
+def host_threads(cur, hid):
+    rows = _rows(cur, """select t.thread_id id, t.class_id, c.class_name, m.name, t.last_at, t.last_from, t.host_unread unread,
+               (select body from class_messages x where x.thread_id = t.thread_id order by msg_id desc limit 1) last
+            from class_threads t join classes c using (class_id) join members m using (member_id)
+            where t.host_id = %s order by t.host_unread > 0 desc, t.last_at desc""", (hid,))
+    for x in rows:
+        x["name"] = _mask_name(x["name"])
+    return {"host": _host_head(cur, hid), "threads": rows}
+
+
+def host_thread(cur, hid, tid):
+    info = _rows(cur, """select t.thread_id id, t.class_id, c.class_name, t.member_id, m.name, m.gender, m.age_group age
+               from class_threads t join classes c using (class_id) join members m using (member_id)
+               where t.thread_id = %s and t.host_id = %s""", (tid, hid))
+    if not info:
+        raise Fail(404, "내 문의가 아니거나 없는 문의예요")
+    t = info[0]
+    cur.execute("update class_threads set host_unread = 0 where thread_id = %s", (tid,))
+    # 이 회원의 이 클래스 예약 (다가오는 것)
+    bk = _rows(cur, """select b.class_date d, to_char(b.start_time, 'HH24:MI') t, b.headcount ppl, '사이트' src from site_bookings b
+                       where b.member_id = %s and b.class_id = %s and b.status = '예약확정' and b.class_date >= %s
+                       union all
+                       select o.class_date, to_char(s.start_time, 'HH24:MI'), o.headcount, '원본' from orders o
+                         join order_sessions os using (order_id) join sessions s on s.session_id = os.session_id
+                       where o.member_id = %s and o.class_id = %s and o.status = '예약확정' and o.class_date >= %s and s.cancelled_at is null
+                       order by 1""", (t["member_id"], t["class_id"], _today(), t["member_id"], t["class_id"], _today()))
+    cur.execute("select count(*) from orders where member_id = %s and class_id = %s and status = '수강완료'", (t["member_id"], t["class_id"]))
+    done = cur.fetchone()[0]
+    msgs = _rows(cur, "select msg_id id, sender, body, created_at at from class_messages where thread_id = %s order by msg_id", (tid,))
+    return {"host": _host_head(cur, hid), "thread": {"id": tid, "class_id": t["class_id"], "class_name": t["class_name"], "name": _mask_name(t["name"]),
+            "gender": t["gender"], "age": t["age"], "bookings": bk, "done": done}, "msgs": msgs}
+
+
+def host_reply(cur, hid, b):
+    tid, body = _int(b, "thread_id", 1, 10**12, "문의를 찾을 수 없어요"), _body(b)
+    cur.execute("select 1 from class_threads where thread_id = %s and host_id = %s", (tid, hid))
+    if not cur.fetchone():
+        raise Fail(404, "내 문의가 아니거나 없는 문의예요")
+    cur.execute("insert into class_messages (thread_id, sender, body) values (%s, 'host', %s)", (tid, body))
+    cur.execute("update class_threads set last_at = now(), last_from = 'host', member_unread = member_unread + 1 where thread_id = %s", (tid,))
+    return {"ok": True}
 
 
 def host_new_class(cur, hid, b):
@@ -697,7 +865,10 @@ def host_dash(cur, hid, period):
         mix[col] = _rows(cur, f"""select o.{col} k, sum(o.headcount) n from orders o join classes c using (class_id)
             where c.host_id = %s and o.status = '수강완료' and o.class_date between %s and %s group by 1 order by 2 desc""", (hid, start, end))
     return {"today": today.isoformat(), "end": end.isoformat(), "period": period if days else "all", "start": start.isoformat() if days else None,
-            "host": host, "classes": classes, "kpi": kpi, "bench": bench, "monthly": monthly, "per_class": per_class,
+            "host": {**host, "unread": _host_head(cur, hid)["unread"]}, "inbox": [{**x, "name": _mask_name(x["name"])} for x in _rows(cur, """select t.thread_id id, t.class_id, c.class_name, m.name,
+                 (select body from class_messages x where x.thread_id = t.thread_id order by msg_id desc limit 1) last, t.last_at, t.host_unread
+               from class_threads t join classes c using (class_id) join members m using (member_id)
+               where t.host_id = %s and t.host_unread > 0 order by t.last_at desc limit 3""", (hid,))], "classes": classes, "kpi": kpi, "bench": bench, "monthly": monthly, "per_class": per_class,
             "upcoming": upcoming, "reviews": reviews, "rdist": rdist, "cs": cs, "reasons": reasons, "mix": mix}
 
 
@@ -727,7 +898,8 @@ def handle(method, path, headers, body):
         return _json(200, {"ok": True}, [("Set-Cookie", f"{COOKIE}=; {flags}; Max-Age=0")])
     if a == "host_logout":
         return _json(200, {"ok": True}, [("Set-Cookie", f"{HOST_COOKIE}=; {flags}; Max-Age=0")])
-    host_get, host_post = {"host_dash", "host_classes", "host_class"}, {"host_login", "host_demo", "host_new_class", "host_new_session", "host_notify"}
+    host_get = {"host_dash", "host_classes", "host_class", "host_threads", "host_thread"}
+    host_post = {"host_login", "host_demo", "host_new_class", "host_new_session", "host_notify", "host_cancel_session", "host_cancel_class", "host_reply"}
     if a in host_get | host_post:
         if (a in host_post) != (method == "POST"):
             return _json(400, {"error": "알 수 없는 요청이에요"})
@@ -744,8 +916,15 @@ def handle(method, path, headers, body):
                     return _json(200, host_classes(cur, hid))
                 if a == "host_class":
                     return _json(200, host_class(cur, hid, qs.get("id", [""])[0][:20]))
-                if a in ("host_new_class", "host_new_session", "host_notify"):
-                    out = {"host_new_class": host_new_class, "host_new_session": host_new_session, "host_notify": host_notify}[a](cur, hid, b)
+                if a == "host_threads":
+                    return _json(200, host_threads(cur, hid))
+                if a == "host_thread":
+                    out = host_thread(cur, hid, _int({"v": qs.get("id", [""])[0]}, "v", 1, 10**12, "문의를 찾을 수 없어요"))
+                    conn.commit()
+                    return _json(200, out)
+                if a in host_post - {"host_login", "host_demo"}:
+                    out = {"host_new_class": host_new_class, "host_new_session": host_new_session, "host_notify": host_notify,
+                           "host_cancel_session": host_cancel_session, "host_cancel_class": host_cancel_class, "host_reply": host_reply}[a](cur, hid, b)
                     conn.commit()
                     return _json(200, out)
                 hid = host_login(cur, b, demo=(a == "host_demo"))
@@ -757,8 +936,8 @@ def handle(method, path, headers, body):
         except Exception as e:  # 접속 정보·입력값은 로그에 남기지 않는다
             print("host api error", a, type(e).__name__, str(e)[:200].split("@")[-1])
             return _json(502, {"error": "잠시 후 다시 시도해 주세요"})
-    need_post = {"signup", "login", "demo", "book", "move", "cancel", "waitlist", "waitlist_cancel"}
-    if (a in need_post) != (method == "POST") or a not in need_post | {"me", "history", "taken", "alerts", "live"}:
+    need_post = {"signup", "login", "demo", "book", "move", "cancel", "waitlist", "waitlist_cancel", "send"}
+    if (a in need_post) != (method == "POST") or a not in need_post | {"me", "history", "taken", "alerts", "live", "threads", "thread"}:
         return _json(400, {"error": "알 수 없는 요청이에요"})
     mid = _who(headers.get("cookie"))
     if a not in {"signup", "login", "demo", "taken", "live"} and not mid:
@@ -783,7 +962,8 @@ def handle(method, path, headers, body):
             out = {"me": lambda: me(cur, mid), "history": lambda: history(cur, mid), "taken": lambda: taken(cur),
                    "book": lambda: book(cur, mid, b), "move": lambda: move(cur, mid, b), "cancel": lambda: cancel(cur, mid, b),
                    "waitlist": lambda: waitlist(cur, mid, b), "waitlist_cancel": lambda: waitlist_cancel(cur, mid, b),
-                   "alerts": lambda: alerts(cur, mid), "live": lambda: live(cur)}[a]()
+                   "alerts": lambda: alerts(cur, mid), "live": lambda: live(cur), "threads": lambda: threads(cur, mid),
+                   "thread": lambda: thread(cur, mid, parse_qs(urlparse(path).query).get("class_id", [""])[0][:20]), "send": lambda: send(cur, mid, b)}[a]()
             conn.commit()
             return _json(200, out)
     except Fail as e:
