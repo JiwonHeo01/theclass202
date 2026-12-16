@@ -345,15 +345,15 @@ footer b{display:block;color:var(--text);margin-bottom:8px}
 <footer><div class="wrap cols">
   <div><b>더클래스<span class="g202">202</span></b>320개 공방·스튜디오와 34,734명의 수강생이 함께 만드는 원데이 클래스 플랫폼.<br>고객센터 1588-0202 · 평일 10:00~18:00</div>
   <div><b>클래스</b>베이킹·디저트<br>공예·DIY<br>쿠킹·음료<br>플라워·가드닝</div>
-  <div><b>지역</b>서울 성수 · 강남 · 홍대<br>경기·인천<br>부산 · 제주</div>
+  <div><b>지역</b><a href="#/classes?reg=0">서울</a> · <a href="#/classes?reg=1">경기</a> · <a href="#/classes?reg=2">인천</a><br><a href="#/classes?reg=3">부산</a> · <a href="#/classes?reg=16">제주</a><br><a href="#/classes">전국 보기</a></div>
   <div><b>안내</b>환불·변경 규정<br>호스트 지원<br>이용약관 · 개인정보처리방침</div>
 </div></footer>
 <div class="proto">디자인 시안 · 결제는 실제로 되지 않습니다</div>
 <div class="toast" id="toast"><i></i><span></span></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 
-<script src="site_data.js"></script>
-<script src="photos.js" onerror="window.PHOTOS={}"></script>
+<script src="site_data.js?v=2"></script>
+<script src="photos.js?v=2" onerror="window.PHOTOS={}"></script>
 <script>
 /* ============ 데이터 ============ */
 const S = window.SITE;
@@ -362,11 +362,12 @@ const CAT = S.cats.map(([n, k], i) => ({i, n: n.replace("_", "·"), k}));
 const ICN = {"베이킹_디저트":"🥐","공예_DIY":"🏺","쿠킹_음료":"🍷","플라워_가드닝":"🌿","드로잉_미술":"🎨","뷰티_퍼스널컬러":"💄","음악_댄스":"🎵","액티비티_스포츠":"🏄"};
 const CLR = {"베이킹_디저트":"#4DB5FF","쿠킹_음료":"#FF8A66","공예_DIY":"#5CE6F5","플라워_가드닝":"#FFD15C","드로잉_미술":"#B9A2FF","뷰티_퍼스널컬러":"#FF7CC4","음악_댄스":"#9AA8BA","액티비티_스포츠":"#9AA8BA"};
 CAT.forEach((c, i) => { c.ic = ICN[S.cats[i][0]]; c.col = CLR[S.cats[i][0]]; });
-const REG = S.regs.map(r => r.replace("_", " ").replace("기타지방", "기타 지방"));
+const SIDO = S.sido;
+const loc = c => `${SIDO[c.sd]} ${c.sg}`;
 const START = new Date(S.start + "T00:00:00");
 const WD = ["일","월","화","수","목","금","토"];
 const DUR = {"베이킹_디저트":150,"쿠킹_음료":120,"공예_DIY":120,"플라워_가드닝":90,"드로잉_미술":120,"뷰티_퍼스널컬러":90,"음악_댄스":90,"액티비티_스포츠":120};
-const C = S.classes.map(a => ({id:a[0], n:a[1], c:a[2], r:a[3], p:a[4], cap:a[5], o:a[6], ppl:a[7], rt:a[8], rv:a[9], ht:a[10], host:a[11]}));
+const C = S.classes.map(a => ({id:a[0], n:a[1], c:a[2], r:a[3], p:a[4], cap:a[5], o:a[6], ppl:a[7], rt:a[8], rv:a[9], ht:a[10], host:a[11], sd:a[12], sg:a[13]}));
 const BYID = Object.fromEntries(C.map(c => [c.id, c]));
 C.forEach(c => { c.dur = DUR[S.cats[c.c][0]]; c.rank = 0; });
 [...C].sort((a, b) => b.o - a.o).forEach((c, i) => c.rank = i + 1);
@@ -432,7 +433,7 @@ function card(c, opt = {}) {
   const nx = s ? `<div class="nx">${s.left <= 2 ? `<span class="badge b-warn">마감 임박</span>` : `<span class="badge b-ok">자리 있음</span>`}${fmtS(s.d)} ${s.t} · ${s.left}자리</div>`
                : `<div class="nx"><span class="badge b-bad">회차 준비 중</span></div>`;
   return `<a class="card" href="#/class/${c.id}"><div class="thumb" style="${thumbStyle(c)}">${ph(c)}<div class="tl">${opt.badge || (c.rank <= 10 ? `<span class="badge b-navy">TOP ${c.rank}</span>` : "")}${wd ? '<span class="badge b-white">평일 8%↓</span>' : ""}</div>${likeBtn(c)}</div>
-    <div class="meta">${cat.n} · ${REG[c.r]}</div><div class="ti">${esc(c.n)}</div>
+    <div class="meta">${cat.n} · ${loc(c)}</div><div class="ti">${esc(c.n)}</div>
     <div class="rt"><span class="star">★</span> <b>${c.rt.toFixed(2)}</b> <span class="muted">(${c.rv.toLocaleString()}) · ${c.ppl.toLocaleString()}명 수강</span></div>
     <div class="pr">${price}</div>${nx}</a>`;
 }
@@ -454,7 +455,7 @@ function home() {
   </section>
   </div>
   <div class="mq" style="--dur:70s"><div class="mq-track">${[0, 1].map(() => CAT.map(c => `<a class="mq-it" href="#/classes?cat=${c.i}" tabindex="-1"><div class="thumb" style="--tint:${tint(c.col, .5)}">${catPh(c.i, 700)}</div><div class="lb"><b>${c.n}</b><span>클래스 ${c.k}개</span></div></a>`).join("")).join("")}</div></div>
-  <div class="mq rev small" style="--dur:90s"><div class="mq-track">${[0, 1].map(() => top.slice(0, 14).map(c => `<a class="mq-it" href="#/class/${c.id}" tabindex="-1"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 3, 600)}</div><div class="lb"><b style="font-size:16px">${esc(c.n)}</b><span>${REG[c.r]} · ★ ${c.rt} · ${won(c.p)}</span></div></a>`).join("")).join("")}</div></div>
+  <div class="mq rev small" style="--dur:90s"><div class="mq-track">${[0, 1].map(() => top.slice(0, 14).map(c => `<a class="mq-it" href="#/class/${c.id}" tabindex="-1"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 3, 600)}</div><div class="lb"><b style="font-size:16px">${esc(c.n)}</b><span>${loc(c)} · ★ ${c.rt} · ${won(c.p)}</span></div></a>`).join("")).join("")}</div></div>
   <div class="wrap">
   <div class="mq-stats num"><div><b>${S.stats.orders.toLocaleString()}건</b><span>누적 예약</span></div><div><b>${S.stats.classes}개</b><span>클래스</span></div><div><b><span class="star">★</span> ${S.stats.rating}</b><span>평균 평점</span></div><div><b>${S.stats.members.toLocaleString()}명</b><span>수강생</span></div></div>
   <section class="sec"><div class="tiles">
@@ -468,14 +469,14 @@ function home() {
   <section class="sec"><div class="sec-hd"><div><h2>퇴근 후 평일 저녁, 8% 할인</h2><p>월~목 회차는 자동으로 8% 할인돼요</p></div><a class="more" href="#/classes?when=weekday">더 보기 →</a></div>
     <div class="grid">${weekday.map(c => card(c, {when: "eve"})).join("")}</div></section>
   <section class="sec"><div class="sec-hd"><div><h2>인기 순위</h2><p>지금까지 가장 많이 예약된 클래스</p></div></div>
-    <div class="rank-wrap">${top.slice(0, 10).map(c => `<a class="rank" href="#/class/${c.id}"><div class="no ${c.rank <= 3 ? "top" : ""}">${c.rank}</div><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 200)}</div><div><b>${esc(c.n)}</b><span>${CAT[c.c].n} · ${REG[c.r]} · <span class="star">★</span> ${c.rt}</span></div><b class="num">${won(c.p)}</b></a>`).join("")}</div></section>
+    <div class="rank-wrap">${top.slice(0, 10).map(c => `<a class="rank" href="#/class/${c.id}"><div class="no ${c.rank <= 3 ? "top" : ""}">${c.rank}</div><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 200)}</div><div><b>${esc(c.n)}</b><span>${CAT[c.c].n} · ${loc(c)} · <span class="star">★</span> ${c.rt}</span></div><b class="num">${won(c.p)}</b></a>`).join("")}</div></section>
   <section class="sec"><div class="sec-hd"><div><h2>이런 하루 어때요?</h2></div></div><div class="themes">
-    <a class="theme" href="#/classes?cat=0&reg=0" style="--tint:${tint("#4DB5FF", .12)}"><div><small>성수동 핫플</small><b>달콤한 주말 베이킹</b><p>성수 로컬 공방에서 즐기는 베이킹·디저트 원데이</p></div><span class="more">클래스 보기 →</span></a>
+    <a class="theme" href="#/classes?cat=0&reg=0&gu=${encodeURIComponent("성동구")}" style="--tint:${tint("#4DB5FF", .12)}"><div><small>성수동 핫플</small><b>달콤한 주말 베이킹</b><p>성수 로컬 공방에서 즐기는 베이킹·디저트 원데이</p></div><span class="more">클래스 보기 →</span></a>
     <a class="theme" href="#/classes?cat=1" style="--tint:${tint("#5CE6F5", .14)}"><div><small>커플 · 친구 추천</small><b>둘이 함께 만드는 오브제</b><p>캔들, 라탄, 도자기까지 함께 만드는 특별한 추억</p></div><span class="more">클래스 보기 →</span></a>
     <a class="theme" href="#/classes?cat=5" style="--tint:${tint("#FF7CC4", .12)}"><div><small>나를 위한 투자</small><b>퍼스널컬러 &amp; 뷰티</b><p>나에게 맞는 색과 무드를 찾는 1:1 진단과 코칭</p></div><span class="more">클래스 보기 →</span></a>
   </div></section>
   <section class="sec"><div class="sec-hd"><div><h2>수강생 후기</h2><p>실제 수강 리뷰 중 평점 5점</p></div></div><div class="reviews">
-    ${rvs.map(([c, r]) => `<div class="rv"><div><span class="star">★★★★★</span> <span class="muted" style="font-size:13px">${r[1]}</span></div><p>${esc(r[2])}</p><a href="#/class/${c.id}">${esc(c.n)} · ${REG[c.r]} →</a></div>`).join("")}
+    ${rvs.map(([c, r]) => `<div class="rv"><div><span class="star">★★★★★</span> <span class="muted" style="font-size:13px">${r[1]}</span></div><p>${esc(r[2])}</p><a href="#/class/${c.id}">${esc(c.n)} · ${loc(c)} →</a></div>`).join("")}
   </div></section>
   </div>`;
 }
@@ -483,9 +484,10 @@ function home() {
 /* ============ 화면: 탐색 ============ */
 const SORTS = [["rank","인기순"],["rating","평점순"],["review","리뷰 많은순"],["low","가격 낮은순"],["high","가격 높은순"],["soon","가까운 회차순"]];
 function classes(q) {
-  const cat = q.get("cat") ?? "", reg = q.get("reg") ?? "", when = q.get("when") || "", sort = q.get("sort") || "rank", kw = (q.get("q") || "").trim(), lim = +(q.get("n") || 12);
-  let L = C.filter(c => (cat === "" || c.c == cat) && (reg === "" || c.r == reg));
-  if (kw) L = L.filter(c => (c.n + CAT[c.c].n + REG[c.r]).replace(/\s/g, "").includes(kw.replace(/\s/g, "")));
+  const cat = q.get("cat") ?? "", reg = q.get("reg") ?? "", gu = q.get("gu") || "", when = q.get("when") || "", sort = q.get("sort") || "rank", kw = (q.get("q") || "").trim(), lim = +(q.get("n") || 12);
+  let L = C.filter(c => (cat === "" || c.c == cat) && (reg === "" || c.sd == reg) && (!gu || c.sg === gu));
+  const inCat = C.filter(c => cat === "" || c.c == cat), cnt = f => inCat.filter(f).length;
+  if (kw) L = L.filter(c => (c.n + CAT[c.c].n + loc(c)).replace(/\s/g, "").includes(kw.replace(/\s/g, "")));
   if (when) L = L.filter(c => sessionsOf(c).some(s => s.left > 0 && (when === "weekend" ? isWeekend(s.d) : isWeekday(s.d))));
   const nx = c => (nextOpen(c) || {off: 999}).off;
   const by = {rank: (a, b) => a.rank - b.rank, rating: (a, b) => b.rt - a.rt, review: (a, b) => b.rv - a.rv, low: (a, b) => a.p - b.p, high: (a, b) => b.p - a.p, soon: (a, b) => nx(a) - nx(b) || a.rank - b.rank}[sort];
@@ -494,7 +496,8 @@ function classes(q) {
   const title = kw ? `'${esc(kw)}' 검색 결과` : cat !== "" ? `${CAT[cat].ic} ${CAT[cat].n}` : when === "weekend" ? "이번 주말 자리 있는 클래스" : when === "weekday" ? "평일 8% 할인 클래스" : sort === "rank" && q.has("sort") ? "인기 랭킹" : "전체 클래스";
   return `<div class="wrap"><div class="ph"><h1>${title}</h1><p>${L.length}개 클래스</p></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 24px">
-    <select class="sel" id="fReg" aria-label="지역"><option value="">전체 지역</option>${REG.map((r, i) => `<option value="${i}" ${reg === String(i) ? "selected" : ""}>${r}</option>`).join("")}</select>
+    <select class="sel" id="fReg" aria-label="시·도"><option value="">전국</option>${SIDO.map((s, i) => [s, i, cnt(c => c.sd === i)]).filter(x => x[2]).map(([s, i, k]) => `<option value="${i}" ${reg === String(i) ? "selected" : ""}>${s} (${k})</option>`).join("")}</select>
+    ${reg !== "" ? `<select class="sel" id="fGu" aria-label="시·군·구"><option value="">${SIDO[reg]} 전체</option>${[...new Set(inCat.filter(c => c.sd == reg).map(c => c.sg))].sort((a, b) => a.localeCompare(b, "ko")).map(g => `<option ${gu === g ? "selected" : ""}>${g}</option>`).join("")}</select>` : ""}
     <div class="seg" role="group" aria-label="요일">${[["", "모든 요일"], ["weekday", "평일 (8%↓)"], ["weekend", "주말"]].map(([v, t]) => `<button data-when="${v}" class="${when === v ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="sp"></div>
     <select class="sel" id="fSort" aria-label="정렬">${SORTS.map(([v, t]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -506,7 +509,8 @@ function classes(q) {
 }
 function bindClasses(q) {
   const go = o => { const p = new URLSearchParams(q); for (const k in o) (o[k] === "" ? p.delete(k) : p.set(k, o[k])); p.delete("n"); location.hash = "#/classes?" + p; };
-  $("fReg").onchange = e => go({reg: e.target.value});
+  $("fReg").onchange = e => go({reg: e.target.value, gu: ""});
+  if ($("fGu")) $("fGu").onchange = e => go({gu: e.target.value});
   $("fSort").onchange = e => go({sort: e.target.value});
   document.querySelectorAll("[data-when]").forEach(b => b.onclick = () => go({when: b.dataset.when}));
 }
@@ -531,15 +535,15 @@ function detail(id) {
   return `<div class="wrap"><div class="dt"><div>
     <div class="gal"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 1200)}${credit(c)}<div class="tl">${c.rank <= 10 ? `<span class="badge b-navy">전체 ${c.rank}위</span>` : ""}</div>${likeBtn(c)}</div>
       <div class="side"><div class="thumb" style="--tint:${tint(cat.col, .3)}">${ph(c, 1)}</div><div class="thumb" style="--tint:${tint(cat.col, .2)}">${ph(c, 2)}</div></div></div>
-    <div class="crumb"><a href="#/classes?cat=${c.c}">${cat.n}</a> · <a href="#/classes?reg=${c.r}">${REG[c.r]}</a> · ${c.id}</div>
+    <div class="crumb"><a href="#/classes?cat=${c.c}">${cat.n}</a> · <a href="#/classes?reg=${c.sd}&gu=${encodeURIComponent(c.sg)}">${loc(c)}</a> · ${c.id}</div>
     <h1>${esc(c.n)}</h1>
     <div style="color:var(--text2);font-size:14.5px"><span class="star">★</span> <b style="color:var(--text)">${c.rt.toFixed(2)}</b> 리뷰 ${c.rv.toLocaleString()} · 누적 수강 ${c.ppl.toLocaleString()}명 · ${c.o.toLocaleString()}회 예약</div>
     <div class="facts"><div><small>소요 시간</small><b>${c.dur}분</b></div><div><small>정원</small><b>회차당 ${c.cap}명</b></div><div><small>최소 인원</small><b>2명</b></div><div><small>난이도</small><b>입문</b></div></div>
     <nav class="tabs"><a class="on" data-go="d-intro">소개</a><a data-go="d-host">호스트</a><a data-go="d-loc">위치</a><a data-go="d-rv">후기 ${c.rv.toLocaleString()}</a><a data-go="d-pol">환불·변경</a></nav>
     <div class="dsec" id="d-intro"><h3>클래스 소개</h3><p>${intro}</p><p>준비물은 모두 공방에서 드려요. 편한 옷차림으로 오세요.</p>
       <h3 style="margin-top:24px">진행 순서 (${c.dur}분)</h3><ol class="steps">${steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
-    <div class="dsec" id="d-host"><h3>호스트</h3><div class="host"><div class="av" style="--tint:${tint(cat.col, .3)}">${cat.ic}</div><div><b>${S.htype[c.ht]} · ${c.host}</b><div class="muted" style="font-size:13.5px">${REG[c.r]} · ${cat.n} 전문 · 이 클래스 누적 ${c.ppl.toLocaleString()}명 수강</div></div></div></div>
-    <div class="dsec" id="d-loc"><h3>위치</h3><div class="map">📍 ${REG[c.r]} — 정확한 주소는 예약 확정 후 안내</div></div>
+    <div class="dsec" id="d-host"><h3>호스트</h3><div class="host"><div class="av" style="--tint:${tint(cat.col, .3)}">${cat.ic}</div><div><b>${S.htype[c.ht]} · ${c.host}</b><div class="muted" style="font-size:13.5px">${loc(c)} · ${cat.n} 전문 · 이 클래스 누적 ${c.ppl.toLocaleString()}명 수강</div></div></div></div>
+    <div class="dsec" id="d-loc"><h3>위치</h3><div class="map">📍 ${loc(c)} — 정확한 주소는 예약 확정 후 안내</div></div>
     <div class="dsec" id="d-rv"><h3>수강 후기</h3>
       <div class="rvsum"><div class="big num">${c.rt.toFixed(2)}</div><div><div class="star" style="font-size:18px">★★★★★</div><div class="muted" style="font-size:13.5px">리뷰 ${c.rv.toLocaleString()}개 · 아래는 최근 후기 일부</div></div></div>
       ${rv.length ? rv.map(r => `<div class="rvi"><div class="who"><span class="star">${"★".repeat(Math.round(r[0]))}</span> ${r[0].toFixed(1)} · ${r[1]}</div><p>${esc(r[2])}</p></div>`).join("") : `<p class="muted">아직 글로 남긴 후기가 없어요.</p>`}</div>
@@ -610,7 +614,7 @@ function checkout() {
   const cp = COUPONS.find(x => x.id === CO.cpn), pr = price(c, s, PICK.ppl, cp);
   return `<div class="wrap"><div class="ph"><h1>신청·결제</h1><p>회차를 확인하고 결제하면 바로 예약이 확정돼요.</p></div><div class="co"><div>
     <div class="box"><h3>신청 회차</h3><div class="mini"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</div><div>
-      <div class="muted" style="font-size:13px">${CAT[c.c].n} · ${REG[c.r]}</div><b style="font-size:16px">${esc(c.n)}</b>
+      <div class="muted" style="font-size:13px">${CAT[c.c].n} · ${loc(c)}</div><b style="font-size:16px">${esc(c.n)}</b>
       <div style="margin-top:4px;font-weight:700">${fmtD(s.d)} ${s.t} · ${PICK.ppl}명 · ${c.dur}분</div>
       <a class="btn btn-t" style="margin-top:6px;font-size:13.5px" href="#/class/${c.id}">회차·인원 바꾸기</a></div></div></div>
     <div class="box"><h3>신청자 정보</h3><div class="form">
@@ -649,7 +653,7 @@ function done(no) {
   const b = ST.bookings.find(x => x.no === no); if (!b) return home();
   const c = BYID[b.id], d = dayOf(b.off);
   return `<div class="wrap"><div class="done"><div class="ck">✓</div><h1>신청이 완료됐어요</h1><p class="muted">예약번호 <b style="color:var(--text)">${b.no}</b> · 알림톡으로도 보내 드렸어요</p>
-    <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${REG[c.r]} · 상세 주소는 알림톡으로</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
+    <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${loc(c)} · 상세 주소는 알림톡으로</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
     <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>내 예약에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
     <div class="note info" style="text-align:left"><span>🎁</span><span><b>친구랑 같이 들으면 8,000원 할인</b> — 초대 링크를 보내면 친구도 첫 수강 쿠폰을 받아요.</span></div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">내 예약 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
@@ -665,7 +669,7 @@ function my(q) {
     ${L.length ? L.map(b => { const c = BYID[b.id], d = dayOf(b.off);
       return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
         ${b.st === "취소" ? `<span class="badge b-bad">취소됨</span>` : `<span class="badge b-ok">● 예약 확정</span>`} ${b.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}
-        <div class="when num">${fmtD(d)} ${b.t}</div><div style="font-weight:600">${esc(c.n)}</div><div class="muted num" style="font-size:13px">${REG[c.r]} · ${b.ppl}명 · ${won(b.amt)} · ${b.no}</div></div>
+        <div class="when num">${fmtD(d)} ${b.t}</div><div style="font-weight:600">${esc(c.n)}</div><div class="muted num" style="font-size:13px">${loc(c)} · ${b.ppl}명 · ${won(b.amt)} · ${b.no}</div></div>
         ${b.st === "예약확정" ? `<div class="act"><button class="btn btn-p btn-sm" data-move="${b.no}">날짜 변경</button><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${b.no}">예약 취소</button></div>` : `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`}</div>`; }).join("")
     : `<div class="empty"><div style="font-size:40px">📅</div><p>${tab === "up" ? "다가오는 수업이 없어요." : "취소한 예약이 없어요."}</p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>`}
   </div>`;
