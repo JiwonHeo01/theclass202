@@ -491,12 +491,12 @@ function toast(msg) { const t = $("toast"); t.querySelector("span").textContent 
 function hdr() {
   const u = ME && ME.member, cur = location.hash.slice(1) || "/", next = encodeURIComponent(/^\/(login|signup)/.test(cur) ? (new URLSearchParams(cur.split("?")[1] || "").get("next") || "/") : cur);
   $("hic").innerHTML = u
-    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a><a href="#/my"><i>📅</i><span>마이페이지</span><em class="cnt" id="bkCnt" hidden></em></a><a href="#/my" class="me" title="${esc(u.name)}"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
+    ? `<a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a><a href="#/likes"><i>💗</i><span>찜</span></a><a href="#/my" class="me" title="마이페이지"><i>${esc(u.name.slice(0, 1))}</i><span>${esc(u.name)}님</span></a><a href="#" class="out" id="logout">로그아웃</a>`
     : `<a href="#/signup?next=${next}" class="join">회원가입</a><a href="#/login?next=${next}" class="login">로그인</a>`;
   if (u) $("logout").onclick = e => { e.preventDefault(); logout(); };
   badges();
 }
-function badges() {
+function badges() {   // 헤더 숫자 알림은 쓰지 않음 (요소가 없으면 아무것도 안 함)
   if (!$("likeCnt")) return;
   const l = ST.likes.length, b = ME ? ME.stats.upcoming : 0;
   $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
