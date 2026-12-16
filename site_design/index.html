@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>더클래스202 — 원데이 클래스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --grad-logo:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 50%,#46FC46 100%);
+  --grad-logo-light:linear-gradient(90deg,#1A8BE8 0%,#12A9BE 50%,#1FA84A 100%);
+  --grad:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 100%);
+  --blue:#1A9BFF; --navy:#0B1422;
+  --bg:#FFFFFF; --s2:#F4F6FA; --s3:#E8EEF6;
+  --border:rgba(11,20,34,.10); --line:rgba(11,20,34,.16); --divider:rgba(11,20,34,.07);
+  --text:#0B1422; --text2:#3D4B60; --muted:#5F6E84; --on:#06121F;
+  --link:#0B6FC7; --ok:#13803A; --warn:#965C00; --bad:#C9381C; --star:#E39B00;
+  --shadow:0 1px 2px rgba(11,20,34,.04),0 4px 16px rgba(11,20,34,.06);
+  --font:Pretendard,"Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--text);background:var(--bg);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.g202{background:var(--grad-logo-light);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 헤더 */
+.promo{background:var(--grad);color:var(--on);text-align:center;font-size:13px;padding:8px 40px;position:relative}
+.promo b{font-weight:800}
+.promo button{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;color:var(--on)}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--divider)}
+.hd{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;white-space:nowrap;letter-spacing:-.3px}
+.chip202{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--navy)}
+.chip202 b{background:var(--grad-logo);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:14px;letter-spacing:-.5px}
+.logo small{display:block;font-size:9.5px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:-3px}
+.search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--s2);border:1px solid transparent}
+.search:focus-within{border-color:var(--blue);background:#fff}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:14px;outline:none;min-width:0;color:var(--text)}
+.hnav{display:flex;gap:22px;font-size:14.5px;font-weight:600;color:var(--text2);white-space:nowrap}
+.hnav a:hover,.hnav a.on{color:var(--text)}
+.sp{flex:1}
+.hic{display:flex;gap:6px;align-items:center}
+.hic a{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 10px;border-radius:10px;font-size:11.5px;color:var(--text2);white-space:nowrap}
+.hic a:hover{background:var(--s2)}
+.hic a i{font-style:normal;font-size:19px;line-height:1}
+.hic .cnt[hidden]{display:none}
+.hic .cnt{position:absolute;top:0;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center}
+.catbar{display:flex;gap:26px;height:46px;align-items:center;font-size:14px;color:var(--text2);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.catbar a{height:100%;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent}
+.catbar a:hover{color:var(--text)}
+.catbar a.on{color:var(--text);font-weight:700;border-bottom-color:var(--text)}
+
+/* 공통 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 22px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent;transition:box-shadow .12s,background .12s;white-space:nowrap}
+.btn-p{background:var(--grad);color:var(--on)}
+.btn-p:hover{box-shadow:0 4px 14px rgba(26,155,255,.35)}
+.btn-s{background:#fff;border-color:var(--line);color:var(--text)}
+.btn-s:hover{background:var(--s2)}
+.btn-t{background:none;color:var(--link);padding:0 6px;height:auto}
+.btn-sm{height:38px;padding:0 14px;font-size:13.5px;border-radius:9px}
+.btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--text2);font-size:14px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--text2)}
+.chip .ct{font-size:12px;color:var(--muted)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.chip.on .ct{color:rgba(255,255,255,.7)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.4}
+.b-ok{background:rgba(19,128,58,.10);color:var(--ok)}
+.b-warn{background:rgba(255,194,61,.24);color:var(--warn)}
+.b-bad{background:rgba(201,56,28,.10);color:var(--bad)}
+.b-info{background:rgba(26,155,255,.11);color:var(--link)}
+.b-white{background:rgba(255,255,255,.94);color:var(--text);box-shadow:0 1px 3px rgba(11,20,34,.14)}
+.b-navy{background:var(--navy);color:#fff}
+.star{color:var(--star)}
+.sel,.inp{height:44px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px}
+.sel:focus,.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,155,255,.15)}
+.sec{margin:56px 0}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:16px}
+.sec-hd h2{margin:0;font-size:23px;letter-spacing:-.5px;font-weight:800}
+.sec-hd p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.more{color:var(--text2);font-size:14px;font-weight:600;white-space:nowrap}
+.more:hover{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 18px}
+
+/* 썸네일 */
+.thumb{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:52px;
+  background:radial-gradient(110% 90% at 28% 22%,var(--tint),transparent 62%),linear-gradient(160deg,#F3F7FB,#E4EBF4)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb .tl,.thumb .like,.thumb .cr{z-index:1}
+.thumb .cr{position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(11,20,34,.55);padding:2px 8px;border-radius:999px}
+.thumb .cr a{text-decoration:underline}
+.thumb .tl{position:absolute;top:10px;left:10px;display:flex;gap:5px;flex-wrap:wrap}
+.like{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);border:0;color:var(--muted);font-size:17px;cursor:pointer;box-shadow:0 1px 3px rgba(11,20,34,.15)}
+.like.on{color:#E0398A}
+/* 카드 */
+.card{display:block;cursor:pointer}
+.card:hover .thumb{box-shadow:0 0 0 2px rgba(26,155,255,.5)}
+.card .meta{font-size:12.5px;color:var(--muted);margin-top:11px}
+.card .ti{font-size:15.5px;font-weight:700;margin:2px 0 4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .rt{font-size:13px;color:var(--text2)}
+.card .pr{display:flex;align-items:baseline;gap:6px;margin-top:5px}
+.card .pr b{font-size:17px}
+.card .pr s{color:var(--muted);font-size:13px}
+.card .pr .dc{color:var(--bad);font-weight:800;font-size:15px}
+.card .nx{margin-top:8px;font-size:12.5px;color:var(--text2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* 홈 */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:52px 0 20px}
+.hero .ov{font-size:12px;letter-spacing:3px;color:var(--link);font-weight:700}
+.hero h1{font-size:44px;line-height:1.2;letter-spacing:-1.2px;margin:12px 0 14px;font-weight:800}
+.hero p{color:var(--text2);font-size:16.5px;margin:0;max-width:520px}
+.hero .cta{display:flex;gap:10px;margin-top:26px}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:30px;margin-top:34px;padding-top:24px;border-top:1px solid var(--divider);justify-content:start}
+.stats b{display:block;font-size:22px;letter-spacing:-.5px}
+.stats span{font-size:12.5px;color:var(--muted)}
+.feat{position:relative;cursor:pointer}
+.feat .thumb{aspect-ratio:5/4;font-size:110px;border-radius:20px}
+.feat .cap{position:absolute;left:16px;right:16px;bottom:16px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:0 6px 24px rgba(11,20,34,.12)}
+.feat .cap b{display:block;font-size:18px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.tile{border:1px solid var(--border);border-radius:14px;padding:16px 6px 14px;text-align:center;font-size:13px;color:var(--text2);cursor:pointer;background:#fff}
+.tile:hover{border-color:var(--text2)}
+.tile i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 8px;border-radius:14px;font-style:normal;font-size:24px;background:var(--tint)}
+.tile b{display:block;color:var(--text);font-size:13px;font-weight:700}
+.rank-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.rank{display:grid;grid-template-columns:30px 64px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--divider);cursor:pointer}
+.rank:hover b{text-decoration:underline}
+.rank .no{font-size:20px;font-weight:800;text-align:center}
+.rank .no.top{color:var(--link)}
+.rank .thumb{width:64px;height:64px;aspect-ratio:auto;font-size:28px;border-radius:10px}
+.rank b{display:block;font-size:15px}
+.rank span{font-size:13px;color:var(--muted)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.theme{border-radius:18px;padding:24px;cursor:pointer;background:var(--tint);border:1px solid var(--border);min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.theme:hover{box-shadow:var(--shadow)}
+.theme small{font-size:12.5px;font-weight:700;color:var(--text2)}
+.theme b{display:block;font-size:20px;margin:6px 0 4px;letter-spacing:-.3px}
+.theme p{margin:0;color:var(--text2);font-size:14px}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rv{border:1px solid var(--border);border-radius:16px;padding:20px;background:#fff}
+.rv p{margin:10px 0 12px;color:var(--text2);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rv a{font-size:13px;color:var(--link);font-weight:600}
+
+/* 움직이는 배너 */
+.mq-hero{text-align:center;padding:48px 0 30px}
+.mq-hero .ov{font-size:12px;letter-spacing:3px;color:var(--link);font-weight:700}
+.mq-hero h1{font-size:44px;line-height:1.2;letter-spacing:-1.2px;margin:12px 0 12px;font-weight:800}
+.mq-hero p{color:var(--text2);font-size:16.5px;margin:0 auto;max-width:560px}
+.mq-hero .cta{display:flex;gap:10px;justify-content:center;margin-top:24px}
+.mq{overflow:hidden;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mq-track{display:flex;gap:14px;width:max-content;animation:mq var(--dur,60s) linear infinite}
+.mq.rev .mq-track{animation-direction:reverse}
+.mq:hover .mq-track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(calc(-50% - 7px))}}
+.mq-it{position:relative;flex:none;width:300px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;display:block}
+.mq.small .mq-it{width:240px}
+.mq-it .thumb{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;font-size:64px}
+.mq-it:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,20,34,.72))}
+.mq-it .lb{position:absolute;left:16px;right:16px;bottom:13px;z-index:1;color:#fff}
+.mq-it .lb b{display:block;font-size:19px;letter-spacing:-.3px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.mq-it .lb span{font-size:12.5px;opacity:.9}
+.mq-it:hover .thumb{transform:scale(1.04)}
+.mq-it .thumb{transition:transform .3s}
+.mq-stats{display:flex;justify-content:center;gap:40px;margin:30px 0 0;padding-top:24px;border-top:1px solid var(--divider)}
+.mq-stats b{display:block;font-size:22px;letter-spacing:-.5px;text-align:center}
+.mq-stats span{display:block;font-size:12.5px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}.mq{overflow-x:auto}}
+@media (max-width:820px){.mq-hero h1{font-size:30px}.mq-it{width:220px}.mq.small .mq-it{width:180px}.mq-stats{gap:18px;flex-wrap:wrap}}
+
+/* 탐색 */
+.ph{padding:36px 0 8px}
+.ph h1{font-size:30px;margin:0;letter-spacing:-.6px}
+.ph p{margin:6px 0 0;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0;border-bottom:1px solid var(--divider);margin-bottom:24px;position:sticky;top:115px;background:#fff;z-index:5}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;height:42px;padding:0 14px;font-size:14px;color:var(--text2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700}
+.empty{text-align:center;padding:80px 0;color:var(--muted)}
+
+/* 상세 */
+.dt{display:grid;grid-template-columns:1fr 400px;gap:48px;padding:28px 0 60px}
+.gal{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.gal .thumb:first-child{aspect-ratio:auto;height:100%;min-height:360px;font-size:120px;border-radius:16px 0 0 16px}
+.gal .side{display:grid;gap:8px}
+.gal .side .thumb{font-size:40px;border-radius:0}
+.gal .side .thumb:first-child{border-radius:0 16px 0 0}
+.gal .side .thumb:last-child{border-radius:0 0 16px 0}
+.crumb{font-size:13.5px;color:var(--muted);margin-top:22px}
+.crumb a:hover{color:var(--text)}
+.dt h1{font-size:28px;letter-spacing:-.6px;margin:6px 0 8px;line-height:1.3}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.facts div{background:var(--s2);border-radius:12px;padding:14px}
+.facts small{display:block;color:var(--muted);font-size:12.5px}
+.facts b{font-size:15.5px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--border);margin:34px 0 22px;position:sticky;top:115px;background:#fff;z-index:4}
+.tabs a{padding:14px 0 12px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;cursor:pointer}
+.tabs a.on,.tabs a:hover{color:var(--text)}
+.tabs a.on{border-bottom-color:var(--text)}
+.dsec{margin-bottom:40px;scroll-margin-top:180px}
+.dsec h3{font-size:19px;margin:0 0 14px}
+.dsec p{color:var(--text2);margin:0 0 10px}
+.steps{display:grid;gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;color:var(--text2)}
+.steps li:before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--text)}
+.host{display:flex;gap:16px;align-items:center;border:1px solid var(--border);border-radius:16px;padding:18px}
+.host .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--tint)}
+.map{height:200px;border-radius:16px;background:repeating-linear-gradient(45deg,var(--s2),var(--s2) 12px,#EDF1F6 12px,#EDF1F6 24px);display:grid;place-items:center;color:var(--muted);font-size:14px;border:1px solid var(--border)}
+.rvsum{display:flex;align-items:center;gap:24px;padding:20px;border-radius:16px;background:var(--s2);margin-bottom:6px}
+.rvsum .big{font-size:40px;font-weight:800;letter-spacing:-1px}
+.rvi{padding:18px 0;border-bottom:1px solid var(--divider)}
+.rvi .who{font-size:13px;color:var(--muted)}
+.rvi p{margin:6px 0 0;color:var(--text2)}
+.policy{margin:0;padding-left:18px;color:var(--text2)}
+.policy li{margin:6px 0}
+.policy b{color:var(--text)}
+/* 신청 패널 */
+.panel{position:sticky;top:130px;align-self:start;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow);background:#fff}
+.panel .pr{display:flex;align-items:baseline;justify-content:space-between}
+.panel .pr b{font-size:24px;letter-spacing:-.5px}
+.lab{font-size:13px;font-weight:700;color:var(--text2);margin:18px 0 9px;display:flex;justify-content:space-between}
+.lab span{font-weight:500;color:var(--muted)}
+.days{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
+.day{flex:none;width:56px;padding:8px 0;border-radius:12px;text-align:center;background:#fff;border:1px solid var(--line);cursor:pointer}
+.day small{display:block;font-size:12px;color:var(--muted)}
+.day b{display:block;font-size:17px}
+.day.we small{color:var(--bad)}
+.day .dot{display:block;width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:var(--ok)}
+.day .dot.full{background:var(--bad)}
+.day.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.day.on small{color:rgba(255,255,255,.75)}
+.slots{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.slot .tm{font-size:16px;font-weight:800}
+.slot .seat{font-size:13px;color:var(--text2)}
+.bar{height:5px;border-radius:3px;background:var(--s3);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad)}
+.slot.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,155,255,.16)}
+.slot.full{background:var(--s2)}
+.slot.full .tm{color:var(--muted)}
+.slot.full .bar i{background:var(--bad)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13.5px;color:var(--text2);margin-top:10px}
+.note b{color:var(--text)}
+.note.ok{background:rgba(19,128,58,.06);border:1px solid rgba(19,128,58,.2)}
+.note.warn{background:rgba(255,194,61,.13);border:1px solid rgba(214,150,0,.3)}
+.note.info{background:rgba(26,155,255,.06);border:1px solid rgba(26,155,255,.2)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:40px;height:40px;border:0;background:#fff;font-size:18px;cursor:pointer}
+.stepper button:hover{background:var(--s2)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{min-width:44px;text-align:center;font-weight:700}
+.sum{display:grid;gap:8px;font-size:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--divider)}
+.sum div{display:flex;justify-content:space-between;color:var(--text2)}
+.sum .dc{color:var(--bad)}
+.sum .tot{color:var(--text);font-weight:800;font-size:18px;padding-top:6px}
+.nos{padding:20px;border-radius:12px;background:var(--s2);text-align:center;color:var(--text2);font-size:14px}
+
+/* 결제 */
+.co{display:grid;grid-template-columns:1fr 380px;gap:40px;padding:32px 0 80px}
+.box{border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px;background:#fff}
+.box h3{margin:0 0 14px;font-size:17px}
+.mini{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.mini .thumb{aspect-ratio:1;font-size:36px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:grid;gap:6px;font-size:13px;color:var(--text2);font-weight:600}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay label{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:600;font-size:14px}
+.pay input{position:absolute;opacity:0}
+.pay label:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.cp{display:grid;gap:8px}
+.cp label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.cp label.no{opacity:.45;cursor:not-allowed}
+.cp label:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.cp b{color:var(--bad)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text2);margin-top:14px}
+.agree input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
+
+/* 완료 */
+.done{max-width:560px;margin:60px auto 100px;text-align:center}
+.done .ck{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--navy);font-size:34px;color:#46FC46}
+.done h1{font-size:28px;margin:0 0 6px}
+.done .box{text-align:left;margin-top:26px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;font-size:14.5px}
+.kv span{color:var(--muted)}
+
+/* 내 예약 */
+.bk{display:grid;grid-template-columns:110px 1fr auto;gap:20px;align-items:center;padding:20px;border:1px solid var(--border);border-radius:16px;margin-bottom:12px;background:#fff}
+.bk .thumb{aspect-ratio:1;font-size:40px}
+.bk .when{font-size:18px;font-weight:800;margin:6px 0 2px}
+.bk .act{display:grid;gap:8px;min-width:130px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:.2s;background:var(--navy);color:#fff;padding:13px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(11,20,34,.3);z-index:60;display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast i{width:8px;height:8px;border-radius:50%;background:#46FC46}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(11,20,34,.45);display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(11,20,34,.3)}
+.mbox h3{margin:0 0 6px;font-size:19px}
+footer{background:var(--s2);margin-top:40px;padding:40px 0 50px;font-size:13.5px;color:var(--muted)}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+footer b{display:block;color:var(--text);margin-bottom:8px}
+.mbar{display:none}
+.proto{position:fixed;right:14px;bottom:14px;z-index:40;font-size:11.5px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:5px 12px;color:var(--muted);box-shadow:var(--shadow)}
+
+@media (max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(5,1fr)}.hnav{display:none}.dt,.co{grid-template-columns:1fr 360px;gap:28px}}
+@media (max-width:820px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:22px 12px}.hero{grid-template-columns:1fr;padding-top:28px}.hero h1{font-size:32px}.stats{grid-template-columns:repeat(2,auto)}
+  .tiles{grid-template-columns:repeat(3,1fr)}.rank-wrap,.themes,.reviews{grid-template-columns:1fr}.dt,.co{grid-template-columns:1fr}
+  .panel{position:static}.gal{grid-template-columns:1fr}.gal .side{display:none}.gal .thumb:first-child{border-radius:16px;min-height:240px}
+  .hd{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px 10px}.search{order:3;flex:1 1 100%;max-width:none;height:40px}.hic a{padding:4px 7px}
+  .facts{grid-template-columns:1fr 1fr}.hic a span{display:none}.logo small{display:none}.filters{top:150px}
+  .bk{grid-template-columns:72px 1fr}.bk .act{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr}.form,.pay{grid-template-columns:1fr}
+  footer .cols{grid-template-columns:1fr 1fr}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:12px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(11,20,34,.06)}
+  .mbar ~ * .proto,.has-mbar .proto{display:none}
+  .has-mbar footer{padding-bottom:110px}
+  .panel{scroll-margin-top:165px}
+}
+</style>
+</head>
+<body>
+<div class="promo" id="promo">✨ 신규 가입 시 <b>웰컴 3,000원 ~ 스페셜 15,000원</b> 클래스 할인 쿠폰 즉시 지급 <button aria-label="닫기" onclick="this.parentNode.remove()">✕</button></div>
+<header>
+  <div class="wrap hd">
+    <a class="logo" href="#/"><span class="chip202"><b>202</b></span><span>더클래스<span class="g202">202</span><small>THE CLASS 202</small></span></a>
+    <nav class="hnav"><a href="#/classes" data-n="classes">클래스 탐색</a><a href="#/classes?sort=rank" data-n="rank">인기 랭킹</a><a href="#/classes?when=weekday" data-n="weekday">평일 할인</a></nav>
+    <form class="search" id="sf" role="search"><span>🔍</span><input id="q" placeholder="성수 베이킹, 캔들, 퍼스널컬러 검색" aria-label="클래스 검색"></form>
+    <div class="sp"></div>
+    <div class="hic">
+      <a href="#/coupons"><i>🎟️</i><span>쿠폰</span></a>
+      <a href="#/likes"><i>♡</i><span>찜</span><em class="cnt" id="likeCnt" hidden></em></a>
+      <a href="#/my"><i>📅</i><span>내 예약</span><em class="cnt" id="bkCnt" hidden></em></a>
+    </div>
+  </div>
+  <div class="wrap"><nav class="catbar" id="catbar"></nav></div>
+</header>
+
+<main id="app"></main>
+
+<footer><div class="wrap cols">
+  <div><b>더클래스<span class="g202">202</span></b>320개 공방·스튜디오와 34,734명의 수강생이 함께 만드는 원데이 클래스 플랫폼.<br>고객센터 1588-0202 · 평일 10:00~18:00</div>
+  <div><b>클래스</b>베이킹·디저트<br>공예·DIY<br>쿠킹·음료<br>플라워·가드닝</div>
+  <div><b>지역</b>서울 성수 · 강남 · 홍대<br>경기·인천<br>부산 · 제주</div>
+  <div><b>안내</b>환불·변경 규정<br>호스트 지원<br>이용약관 · 개인정보처리방침</div>
+</div></footer>
+<div class="proto">디자인 시안 · 결제는 실제로 되지 않습니다</div>
+<div class="toast" id="toast"><i></i><span></span></div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<script src="site_data.js"></script>
+<script src="photos.js" onerror="window.PHOTOS={}"></script>
+<script>
+/* ============ 데이터 ============ */
+const S = window.SITE;
+const CAT = S.cats.map(([n, k], i) => ({i, n: n.replace("_", "·"), k}));
+// 카테고리 원래 순서(dim.category)는 주문 수 순서라 아이콘·색을 이름으로 맞춘다
+const ICN = {"베이킹_디저트":"🥐","공예_DIY":"🏺","쿠킹_음료":"🍷","플라워_가드닝":"🌿","드로잉_미술":"🎨","뷰티_퍼스널컬러":"💄","음악_댄스":"🎵","액티비티_스포츠":"🏄"};
+const CLR = {"베이킹_디저트":"#4DB5FF","쿠킹_음료":"#FF8A66","공예_DIY":"#5CE6F5","플라워_가드닝":"#FFD15C","드로잉_미술":"#B9A2FF","뷰티_퍼스널컬러":"#FF7CC4","음악_댄스":"#9AA8BA","액티비티_스포츠":"#9AA8BA"};
+CAT.forEach((c, i) => { c.ic = ICN[S.cats[i][0]]; c.col = CLR[S.cats[i][0]]; });
+const REG = S.regs.map(r => r.replace("_", " ").replace("기타지방", "기타 지방"));
+const START = new Date(S.start + "T00:00:00");
+const WD = ["일","월","화","수","목","금","토"];
+const DUR = {"베이킹_디저트":150,"쿠킹_음료":120,"공예_DIY":120,"플라워_가드닝":90,"드로잉_미술":120,"뷰티_퍼스널컬러":90,"음악_댄스":90,"액티비티_스포츠":120};
+const C = S.classes.map(a => ({id:a[0], n:a[1], c:a[2], r:a[3], p:a[4], cap:a[5], o:a[6], ppl:a[7], rt:a[8], rv:a[9], ht:a[10], host:a[11]}));
+const BYID = Object.fromEntries(C.map(c => [c.id, c]));
+C.forEach(c => { c.dur = DUR[S.cats[c.c][0]]; c.rank = 0; });
+[...C].sort((a, b) => b.o - a.o).forEach((c, i) => c.rank = i + 1);
+
+/* ============ 상태 (이 브라우저에만 저장) ============ */
+const ST = JSON.parse(localStorage.getItem("tc202-site") || '{"likes":[],"bookings":[],"used":{}}');
+const save = () => { localStorage.setItem("tc202-site", JSON.stringify(ST)); badges(); };
+const COUPONS = [
+  {id:"welcome", n:"웰컴 첫 수강 할인", v:3000, min:35000},
+  {id:"weekend", n:"주말 감성 클래스 쿠폰", v:5000, min:50000},
+  {id:"duo", n:"2인 이상 동반 수강 할인", v:8000, min:80000, ppl:2},
+  {id:"vip", n:"VIP 재구매 감사 쿠폰", v:10000, min:100000},
+  {id:"special", n:"더클래스202 스페셜 바우처", v:15000, min:150000}];
+
+/* ============ 도우미 ============ */
+const $ = id => document.getElementById(id);
+const won = v => v.toLocaleString("ko-KR") + "원";
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const dayOf = off => { const d = new Date(START); d.setDate(d.getDate() + off); return d; };
+const isWeekday = d => d.getDay() >= 1 && d.getDay() <= 4;   // 월~목 8% 할인
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const fmtD = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+const fmtS = d => `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`;
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+const thumbStyle = c => `--tint:${tint(CAT[c.c].col, .45)}`;
+// 사진: photos.js(주제별 Unsplash 사진)가 있으면 쓰고, 없으면 카테고리 아이콘
+const PH = window.PHOTOS || {};
+const topic = c => c.n.replace(/ 원데이$/, "");
+const hash = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+function photo(key, k, w) { const L = PH[key]; if (!L || !L.length) return null; const [src, by, , lc] = L[k % L.length];
+  return `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Photo: ${esc(by)} (${esc(lc)})" onerror="this.remove()">`; }
+const ph = (c, k = 0, w = 600) => photo(topic(c), hash(c.id) + k, w) || CAT[c.c].ic;
+const credit = (c, k = 0) => { const L = PH[topic(c)]; if (!L || !L.length) return ""; const [, by, url, lc] = L[(hash(c.id) + k) % L.length];
+  return `<span class="cr">Photo: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(by)}</a> · ${esc(lc)}</span>`; };
+const catPh = (i, w = 600) => photo("_" + S.cats[i][0], 0, w) || CAT[i].ic;
+// 회차 목록 (+ 이 브라우저에서 한 예약만큼 자리 차감)
+function sessionsOf(c) {
+  return (S.sess[c.id] || []).map(([off, sl, bk, wl, mn], k) => {
+    const key = `${c.id}|${off}|${sl}`, mine = ST.bookings.filter(b => b.key === key && b.st !== "취소").reduce((s, b) => s + b.ppl, 0);
+    return {key, off, d: dayOf(off), t: S.slots[sl], bk: bk + mine, wl, mn, cap: c.cap, left: c.cap - bk - mine};
+  });
+}
+const WHEN = {weekend: s => isWeekend(s.d), weekday: s => isWeekday(s.d), eve: s => isWeekday(s.d) && s.t === "19:00"};
+function nextOpen(c, when) { return sessionsOf(c).find(s => s.left > 0 && (!when || WHEN[when](s))); }
+function toast(msg) { const t = $("toast"); t.querySelector("span").textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); }
+function badges() {
+  const l = ST.likes.length, b = ST.bookings.filter(x => x.st === "예약확정").length;
+  $("likeCnt").hidden = !l; $("likeCnt").textContent = l; $("bkCnt").hidden = !b; $("bkCnt").textContent = b;
+}
+function likeBtn(c) { const on = ST.likes.includes(c.id); return `<button class="like ${on ? "on" : ""}" data-like="${c.id}" aria-label="찜하기" aria-pressed="${on}">${on ? "♥" : "♡"}</button>`; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-like]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.like, i = ST.likes.indexOf(id);
+  i < 0 ? ST.likes.push(id) : ST.likes.splice(i, 1); save();
+  document.querySelectorAll(`[data-like="${id}"]`).forEach(x => { const on = ST.likes.includes(id); x.classList.toggle("on", on); x.textContent = on ? "♥" : "♡"; });
+  toast(i < 0 ? "찜한 클래스에 담았어요" : "찜을 해제했어요");
+}, true);
+
+function card(c, opt = {}) {
+  const s = nextOpen(c, opt.when), wd = s && isWeekday(s.d), cat = CAT[c.c];
+  const price = wd ? `<span class="dc">8%</span><b class="num">${won(Math.round(c.p * .92 / 10) * 10)}</b><s class="num">${won(c.p)}</s>` : `<b class="num">${won(c.p)}</b>`;
+  const nx = s ? `<div class="nx">${s.left <= 2 ? `<span class="badge b-warn">마감 임박</span>` : `<span class="badge b-ok">자리 있음</span>`}${fmtS(s.d)} ${s.t} · ${s.left}자리</div>`
+               : `<div class="nx"><span class="badge b-bad">회차 준비 중</span></div>`;
+  return `<a class="card" href="#/class/${c.id}"><div class="thumb" style="${thumbStyle(c)}">${ph(c)}<div class="tl">${opt.badge || (c.rank <= 10 ? `<span class="badge b-navy">TOP ${c.rank}</span>` : "")}${wd ? '<span class="badge b-white">평일 8%↓</span>' : ""}</div>${likeBtn(c)}</div>
+    <div class="meta">${cat.n} · ${REG[c.r]}</div><div class="ti">${esc(c.n)}</div>
+    <div class="rt"><span class="star">★</span> <b>${c.rt.toFixed(2)}</b> <span class="muted">(${c.rv.toLocaleString()}) · ${c.ppl.toLocaleString()}명 수강</span></div>
+    <div class="pr">${price}</div>${nx}</a>`;
+}
+
+/* ============ 화면: 홈 ============ */
+function home() {
+  const top = [...C].sort((a, b) => a.rank - b.rank);
+  const shown = new Set(top.slice(0, 4).map(c => c.id));
+  const pick = w => { const L = top.filter(c => !shown.has(c.id) && nextOpen(c, w)).slice(0, 4); L.forEach(c => shown.add(c.id)); return L; };
+  const weekend = pick("weekend"), weekday = pick("eve");
+  const rvs = [];
+  for (const c of top) { const r = (S.rev[c.id] || []).find(x => x[0] >= 5 && x[2].length > 60); if (r) rvs.push([c, r]); if (rvs.length === 3) break; }
+  return `<div class="wrap">
+  <section class="mq-hero">
+    <div class="ov">ONE-DAY CLASS · CONNECTION &amp; LEARNING</div>
+    <h1>오늘 하루, 나를 채우는 <span class="g202">202</span>가지 영감</h1>
+    <p>성수·강남·홍대부터 부산·제주까지. 320개 공방과 스튜디오의 원데이 클래스를 날짜와 시간까지 바로 골라 신청하세요.</p>
+    <div class="cta"><a class="btn btn-p" href="#/classes">클래스 둘러보기</a><a class="btn btn-s" href="#/classes?when=weekend">이번 주말 자리 보기</a></div>
+  </section>
+  </div>
+  <div class="mq" style="--dur:70s"><div class="mq-track">${[0, 1].map(() => CAT.map(c => `<a class="mq-it" href="#/classes?cat=${c.i}" tabindex="-1"><div class="thumb" style="--tint:${tint(c.col, .5)}">${catPh(c.i, 700)}</div><div class="lb"><b>${c.n}</b><span>클래스 ${c.k}개</span></div></a>`).join("")).join("")}</div></div>
+  <div class="mq rev small" style="--dur:90s"><div class="mq-track">${[0, 1].map(() => top.slice(0, 14).map(c => `<a class="mq-it" href="#/class/${c.id}" tabindex="-1"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 3, 600)}</div><div class="lb"><b style="font-size:16px">${esc(c.n)}</b><span>${REG[c.r]} · ★ ${c.rt} · ${won(c.p)}</span></div></a>`).join("")).join("")}</div></div>
+  <div class="wrap">
+  <div class="mq-stats num"><div><b>${S.stats.orders.toLocaleString()}건</b><span>누적 예약</span></div><div><b>${S.stats.classes}개</b><span>클래스</span></div><div><b><span class="star">★</span> ${S.stats.rating}</b><span>평균 평점</span></div><div><b>${S.stats.members.toLocaleString()}명</b><span>수강생</span></div></div>
+  <section class="sec"><div class="tiles">
+    <a class="tile" href="#/classes" style="--tint:var(--s2)"><i>✨</i><b>전체</b>${C.length}</a>
+    ${CAT.map(c => `<a class="tile" href="#/classes?cat=${c.i}" style="--tint:${tint(c.col, .22)}"><i>${c.ic}</i><b>${c.n}</b>${c.k}</a>`).join("")}
+  </div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>수강생이 가장 많이 고른 클래스</h2><p>누적 예약 ${S.stats.orders.toLocaleString()}건 기준</p></div><a class="more" href="#/classes?sort=rank">전체 랭킹 →</a></div>
+    <div class="grid">${top.slice(0, 4).map(c => card(c)).join("")}</div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>이번 주말, 아직 자리 있어요</h2><p>토·일 회차 중 남은 자리가 있는 인기 클래스</p></div><a class="more" href="#/classes?when=weekend">더 보기 →</a></div>
+    <div class="grid">${weekend.map(c => card(c, {when: "weekend"})).join("")}</div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>퇴근 후 평일 저녁, 8% 할인</h2><p>월~목 회차는 자동으로 8% 할인돼요</p></div><a class="more" href="#/classes?when=weekday">더 보기 →</a></div>
+    <div class="grid">${weekday.map(c => card(c, {when: "eve"})).join("")}</div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>인기 순위</h2><p>지금까지 가장 많이 예약된 클래스</p></div></div>
+    <div class="rank-wrap">${top.slice(0, 10).map(c => `<a class="rank" href="#/class/${c.id}"><div class="no ${c.rank <= 3 ? "top" : ""}">${c.rank}</div><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 200)}</div><div><b>${esc(c.n)}</b><span>${CAT[c.c].n} · ${REG[c.r]} · <span class="star">★</span> ${c.rt}</span></div><b class="num">${won(c.p)}</b></a>`).join("")}</div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>이런 하루 어때요?</h2></div></div><div class="themes">
+    <a class="theme" href="#/classes?cat=0&reg=0" style="--tint:${tint("#4DB5FF", .12)}"><div><small>성수동 핫플</small><b>달콤한 주말 베이킹</b><p>성수 로컬 공방에서 즐기는 베이킹·디저트 원데이</p></div><span class="more">클래스 보기 →</span></a>
+    <a class="theme" href="#/classes?cat=1" style="--tint:${tint("#5CE6F5", .14)}"><div><small>커플 · 친구 추천</small><b>둘이 함께 만드는 오브제</b><p>캔들, 라탄, 도자기까지 함께 만드는 특별한 추억</p></div><span class="more">클래스 보기 →</span></a>
+    <a class="theme" href="#/classes?cat=5" style="--tint:${tint("#FF7CC4", .12)}"><div><small>나를 위한 투자</small><b>퍼스널컬러 &amp; 뷰티</b><p>나에게 맞는 색과 무드를 찾는 1:1 진단과 코칭</p></div><span class="more">클래스 보기 →</span></a>
+  </div></section>
+  <section class="sec"><div class="sec-hd"><div><h2>수강생 후기</h2><p>실제 수강 리뷰 중 평점 5점</p></div></div><div class="reviews">
+    ${rvs.map(([c, r]) => `<div class="rv"><div><span class="star">★★★★★</span> <span class="muted" style="font-size:13px">${r[1]}</span></div><p>${esc(r[2])}</p><a href="#/class/${c.id}">${esc(c.n)} · ${REG[c.r]} →</a></div>`).join("")}
+  </div></section>
+  </div>`;
+}
+
+/* ============ 화면: 탐색 ============ */
+const SORTS = [["rank","인기순"],["rating","평점순"],["review","리뷰 많은순"],["low","가격 낮은순"],["high","가격 높은순"],["soon","가까운 회차순"]];
+function classes(q) {
+  const cat = q.get("cat") ?? "", reg = q.get("reg") ?? "", when = q.get("when") || "", sort = q.get("sort") || "rank", kw = (q.get("q") || "").trim(), lim = +(q.get("n") || 12);
+  let L = C.filter(c => (cat === "" || c.c == cat) && (reg === "" || c.r == reg));
+  if (kw) L = L.filter(c => (c.n + CAT[c.c].n + REG[c.r]).replace(/\s/g, "").includes(kw.replace(/\s/g, "")));
+  if (when) L = L.filter(c => sessionsOf(c).some(s => s.left > 0 && (when === "weekend" ? isWeekend(s.d) : isWeekday(s.d))));
+  const nx = c => (nextOpen(c) || {off: 999}).off;
+  const by = {rank: (a, b) => a.rank - b.rank, rating: (a, b) => b.rt - a.rt, review: (a, b) => b.rv - a.rv, low: (a, b) => a.p - b.p, high: (a, b) => b.p - a.p, soon: (a, b) => nx(a) - nx(b) || a.rank - b.rank}[sort];
+  L.sort(by);
+  const link = o => { const p = new URLSearchParams(q); for (const k in o) (o[k] === "" ? p.delete(k) : p.set(k, o[k])); p.delete("n"); if (o.n) p.set("n", o.n); return "#/classes?" + p; };
+  const title = kw ? `'${esc(kw)}' 검색 결과` : cat !== "" ? `${CAT[cat].ic} ${CAT[cat].n}` : when === "weekend" ? "이번 주말 자리 있는 클래스" : when === "weekday" ? "평일 8% 할인 클래스" : sort === "rank" && q.has("sort") ? "인기 랭킹" : "전체 클래스";
+  return `<div class="wrap"><div class="ph"><h1>${title}</h1><p>${L.length}개 클래스</p></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 24px">
+    <select class="sel" id="fReg" aria-label="지역"><option value="">전체 지역</option>${REG.map((r, i) => `<option value="${i}" ${reg === String(i) ? "selected" : ""}>${r}</option>`).join("")}</select>
+    <div class="seg" role="group" aria-label="요일">${[["", "모든 요일"], ["weekday", "평일 (8%↓)"], ["weekend", "주말"]].map(([v, t]) => `<button data-when="${v}" class="${when === v ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="sp"></div>
+    <select class="sel" id="fSort" aria-label="정렬">${SORTS.map(([v, t]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+  </div>
+  ${L.length ? `<div class="grid">${L.slice(0, lim).map(c => card(c, {when})).join("")}</div>
+    ${L.length > lim ? `<div style="text-align:center;margin:36px 0 10px"><a class="btn btn-s" href="${link({n: lim + 12})}">더 보기 (${Math.min(lim, L.length)} / ${L.length})</a></div>` : ""}`
+    : `<div class="empty"><div style="font-size:40px">🔍</div><p>조건에 맞는 클래스가 없어요.</p><a class="btn btn-s btn-sm" href="#/classes">조건 초기화</a></div>`}
+  </div>`;
+}
+function bindClasses(q) {
+  const go = o => { const p = new URLSearchParams(q); for (const k in o) (o[k] === "" ? p.delete(k) : p.set(k, o[k])); p.delete("n"); location.hash = "#/classes?" + p; };
+  $("fReg").onchange = e => go({reg: e.target.value});
+  $("fSort").onchange = e => go({sort: e.target.value});
+  document.querySelectorAll("[data-when]").forEach(b => b.onclick = () => go({when: b.dataset.when}));
+}
+
+/* ============ 화면: 상세 ============ */
+const INTRO = {
+  "베이킹_디저트": ["재료 계량부터 반죽, 굽기, 마무리 장식까지 한 번에 배우는 실습 클래스입니다.", ["재료와 도구 소개", "반죽과 성형", "굽는 동안 데코 재료 준비", "마무리 장식과 포장"]],
+  "쿠킹_음료": ["한 끼를 처음부터 끝까지 직접 만들어 보고, 완성한 음식은 그 자리에서 함께 맛봅니다.", ["오늘의 메뉴와 재료 손질", "조리 시연", "1인 1조리 실습", "플레이팅과 시식"]],
+  "공예_DIY": ["기본 기법을 익히고 나만의 작품을 완성해 그대로 가져갑니다. 처음이어도 괜찮아요.", ["재료와 기법 소개", "디자인 고르기", "제작 실습", "마감과 포장"]],
+  "플라워_가드닝": ["계절 식물과 꽃으로 공간을 채우는 작품을 만듭니다. 관리법까지 알려 드려요.", ["식물·꽃 소개", "구성 잡기", "만들기 실습", "관리법 안내와 포장"]],
+  "드로잉_미술": ["재료 다루는 법부터 차근차근, 완성한 작품을 액자나 소품으로 가져갑니다.", ["재료와 기법 소개", "밑그림", "채색·표현 실습", "마무리"]],
+  "뷰티_퍼스널컬러": ["나에게 어울리는 색과 스타일을 1:1로 진단하고, 일상에서 바로 쓰는 팁을 드립니다.", ["사전 상담", "컬러·스타일 진단", "적용 실습", "결과지와 맞춤 팁"]],
+  "음악_댄스": ["기초부터 따라 하며 한 곡을 완성하는 클래스입니다. 촬영 시간도 있어요.", ["워밍업", "기초 동작·연주 익히기", "한 곡 완성", "촬영과 피드백"]],
+  "액티비티_스포츠": ["안전 교육 후 강사와 함께 직접 체험하는 활동형 클래스입니다.", ["안전 교육", "기초 동작", "실전 체험", "마무리와 사진"]]};
+let PICK = null;
+function detail(id) {
+  const c = BYID[id]; if (!c) return `<div class="wrap empty">클래스를 찾을 수 없어요. <a class="btn btn-t" href="#/classes">목록으로</a></div>`;
+  const cat = CAT[c.c], ck = S.cats[c.c][0], [intro, steps] = INTRO[ck], rv = S.rev[c.id] || [];
+  const ss = sessionsOf(c);
+  if (!PICK || PICK.id !== id) { const f = ss.find(s => s.left > 0); PICK = {id, off: f ? f.off : (ss[0] || {}).off, key: f ? f.key : null, ppl: 1}; }
+  const dist = [5, 4, 3].map(s => rv.filter(r => Math.round(r[0]) === s).length);
+  return `<div class="wrap"><div class="dt"><div>
+    <div class="gal"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 1200)}${credit(c)}<div class="tl">${c.rank <= 10 ? `<span class="badge b-navy">전체 ${c.rank}위</span>` : ""}</div>${likeBtn(c)}</div>
+      <div class="side"><div class="thumb" style="--tint:${tint(cat.col, .3)}">${ph(c, 1)}</div><div class="thumb" style="--tint:${tint(cat.col, .2)}">${ph(c, 2)}</div></div></div>
+    <div class="crumb"><a href="#/classes?cat=${c.c}">${cat.n}</a> · <a href="#/classes?reg=${c.r}">${REG[c.r]}</a> · ${c.id}</div>
+    <h1>${esc(c.n)}</h1>
+    <div style="color:var(--text2);font-size:14.5px"><span class="star">★</span> <b style="color:var(--text)">${c.rt.toFixed(2)}</b> 리뷰 ${c.rv.toLocaleString()} · 누적 수강 ${c.ppl.toLocaleString()}명 · ${c.o.toLocaleString()}회 예약</div>
+    <div class="facts"><div><small>소요 시간</small><b>${c.dur}분</b></div><div><small>정원</small><b>회차당 ${c.cap}명</b></div><div><small>최소 인원</small><b>2명</b></div><div><small>난이도</small><b>입문</b></div></div>
+    <nav class="tabs"><a class="on" data-go="d-intro">소개</a><a data-go="d-host">호스트</a><a data-go="d-loc">위치</a><a data-go="d-rv">후기 ${c.rv.toLocaleString()}</a><a data-go="d-pol">환불·변경</a></nav>
+    <div class="dsec" id="d-intro"><h3>클래스 소개</h3><p>${intro}</p><p>준비물은 모두 공방에서 드려요. 편한 옷차림으로 오세요.</p>
+      <h3 style="margin-top:24px">진행 순서 (${c.dur}분)</h3><ol class="steps">${steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
+    <div class="dsec" id="d-host"><h3>호스트</h3><div class="host"><div class="av" style="--tint:${tint(cat.col, .3)}">${cat.ic}</div><div><b>${S.htype[c.ht]} · ${c.host}</b><div class="muted" style="font-size:13.5px">${REG[c.r]} · ${cat.n} 전문 · 이 클래스 누적 ${c.ppl.toLocaleString()}명 수강</div></div></div></div>
+    <div class="dsec" id="d-loc"><h3>위치</h3><div class="map">📍 ${REG[c.r]} — 정확한 주소는 예약 확정 후 안내</div></div>
+    <div class="dsec" id="d-rv"><h3>수강 후기</h3>
+      <div class="rvsum"><div class="big num">${c.rt.toFixed(2)}</div><div><div class="star" style="font-size:18px">★★★★★</div><div class="muted" style="font-size:13.5px">리뷰 ${c.rv.toLocaleString()}개 · 아래는 최근 후기 일부</div></div></div>
+      ${rv.length ? rv.map(r => `<div class="rvi"><div class="who"><span class="star">${"★".repeat(Math.round(r[0]))}</span> ${r[0].toFixed(1)} · ${r[1]}</div><p>${esc(r[2])}</p></div>`).join("") : `<p class="muted">아직 글로 남긴 후기가 없어요.</p>`}</div>
+    <div class="dsec" id="d-pol"><h3>환불·변경 규정</h3><ul class="policy">
+      <li><b>날짜 변경</b>: 수업 2일 전까지 수수료 없이 같은 클래스의 다른 회차로 바꿀 수 있어요. 내 예약에서 바로 바꾸세요.</li>
+      <li><b>취소</b>: 수업 3일 전까지 전액, 2일 전 50% 환불, 전날·당일은 환불되지 않아요.</li>
+      <li><b>폐강</b>: 최소 인원(2명)이 모이지 않으면 수업 2일 전에 알려 드리고 전액 환불하거나 다른 회차로 옮겨 드려요.</li></ul></div>
+  </div>
+  <aside class="panel" id="panel">${panel(c)}</aside></div>
+  <div class="mbar"><div style="flex:1"><b class="num" style="font-size:17px">${won(c.p)}</b><div class="muted" style="font-size:12px">1인 · ${c.dur}분 · 월~목 8% 할인</div></div><button class="btn btn-p" onclick="document.getElementById('panel').scrollIntoView({behavior:'smooth'})">회차 선택하기</button></div>
+  <section class="sec"><div class="sec-hd"><div><h2>${cat.n} 다른 클래스</h2></div><a class="more" href="#/classes?cat=${c.c}">더 보기 →</a></div>
+    <div class="grid">${C.filter(x => x.c === c.c && x.id !== c.id).sort((a, b) => a.rank - b.rank).slice(0, 4).map(x => card(x)).join("")}</div></section></div>`;
+}
+function price(c, s, ppl, cpn) {
+  const base = c.p * ppl, wd = s && isWeekday(s.d) ? Math.round(base * .08 / 10) * 10 : 0, cv = cpn ? cpn.v : 0;
+  return {base, wd, cv, tot: base - wd - cv};
+}
+function panel(c) {
+  const ss = sessionsOf(c);
+  if (!ss.length) return `<div class="pr"><b class="num">${won(c.p)}</b><span class="muted">1인 · ${c.dur}분</span></div><div class="nos" style="margin-top:16px">지금 열린 회차가 없어요.<br>새 회차가 열리면 알려 드릴게요.</div><button class="btn btn-s" style="width:100%;margin-top:12px" onclick="toast('새 회차 알림을 신청했어요')">새 회차 알림 받기</button>`;
+  const days = [...new Set(ss.map(s => s.off))];
+  const daySs = ss.filter(s => s.off === PICK.off), sel = ss.find(s => s.key === PICK.key);
+  const maxP = sel ? Math.min(sel.left, 6) : 6; if (PICK.ppl > maxP) PICK.ppl = Math.max(1, maxP);
+  const pr = price(c, sel, PICK.ppl);
+  let note = "";
+  if (sel && sel.left > 0) note = `<div class="note ok"><span style="color:var(--ok)">●</span><span><b>${fmtD(sel.d)} ${sel.t}</b> 회차를 골랐어요.${sel.bk < sel.mn ? ` 최소 인원까지 <b>${sel.mn - sel.bk}명</b> 남았어요.` : ""}</span></div>`;
+  const full = daySs.find(s => s.key === PICK.key && s.left <= 0);
+  if (full) { const alt = ss.find(s => s.left > 0 && isWeekday(s.d)) || ss.find(s => s.left > 0);
+    note = `<div class="note warn"><span>⚡</span><span><b>이 회차는 마감</b>됐어요 (대기 ${full.wl}명). 대기 신청하면 자리가 날 때 알려 드려요.${alt ? `<br>대신 <b>${fmtD(alt.d)} ${alt.t}</b>은 ${alt.left}자리 남았어요${isWeekday(alt.d) ? " · 평일 8% 할인" : ""}.` : ""}</span></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-s btn-sm" onclick="toast('대기 신청했어요. 자리가 나면 알려 드릴게요')">대기 신청</button>${alt ? `<button class="btn btn-t btn-sm" data-alt="${alt.key}">그 회차로 보기 →</button>` : ""}</div>`; }
+  return `<div class="pr"><b class="num">${won(c.p)}</b><span class="muted">1인 · ${c.dur}분</span></div>
+    <div class="lab">날짜 <span>12월</span></div>
+    <div class="days">${days.map(off => { const d = dayOf(off), dss = ss.filter(s => s.off === off), f = dss.every(s => s.left <= 0);
+      return `<button class="day ${isWeekend(d) ? "we" : ""} ${PICK.off === off ? "on" : ""}" data-off="${off}" aria-label="${fmtD(d)}${f ? " 마감" : ""}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><span class="dot ${f ? "full" : ""}"></span></button>`; }).join("")}</div>
+    <div class="lab">시간</div>
+    <div class="slots">${daySs.map(s => { const f = s.left <= 0;
+      const tag = f ? `<span class="badge b-bad">마감</span>` : s.left <= 2 ? `<span class="badge b-warn">마감 임박</span>` : isWeekday(s.d) ? `<span class="badge b-info">8%↓</span>` : "";
+      return `<button class="slot ${f ? "full" : ""} ${PICK.key === s.key ? "on" : ""}" data-key="${s.key}"><span class="tm num">${s.t}</span><span><span class="seat">${f ? `자리가 모두 찼어요 · 대기 ${s.wl}명` : `${s.left}자리 남음 · 정원 ${s.cap}명`}</span><span class="bar"><i style="width:${Math.min(100, s.bk / s.cap * 100)}%"></i></span></span>${tag}</button>`; }).join("")}</div>
+    ${note}
+    ${sel && sel.left > 0 ? `<div class="lab" style="align-items:center">인원 <div class="stepper"><button data-pp="-1" ${PICK.ppl <= 1 ? "disabled" : ""} aria-label="인원 줄이기">−</button><output class="num">${PICK.ppl}</output><button data-pp="1" ${PICK.ppl >= maxP ? "disabled" : ""} aria-label="인원 늘리기">+</button></div></div>
+    <div class="sum num"><div><span>${won(c.p)} × ${PICK.ppl}명</span><span>${won(pr.base)}</span></div>${pr.wd ? `<div class="dc"><span>평일 할인 8%</span><span>−${won(pr.wd)}</span></div>` : ""}<div class="tot"><span>결제 예정 금액</span><span>${won(pr.tot)}</span></div></div>
+    <button class="btn btn-p" style="width:100%;margin-top:16px" id="goPay">이 회차 신청하기</button>` : ""}
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:12px 0 0">수업 2일 전까지 날짜 변경 무료 · 쿠폰은 다음 단계에서</p>`;
+}
+function bindDetail(id) {
+  const c = BYID[id]; if (!c) return;
+  const P = $("panel"), redraw = () => { P.innerHTML = panel(c); };
+  P.onclick = e => {
+    const d = e.target.closest("[data-off]"), s = e.target.closest("[data-key]"), p = e.target.closest("[data-pp]"), a = e.target.closest("[data-alt]");
+    if (d) { PICK.off = +d.dataset.off; const f = sessionsOf(c).find(x => x.off === PICK.off && x.left > 0) || sessionsOf(c).find(x => x.off === PICK.off); PICK.key = f.key; redraw(); }
+    else if (s) { PICK.key = s.dataset.key; redraw(); }
+    else if (p) { PICK.ppl += +p.dataset.pp; redraw(); }
+    else if (a) { const t = sessionsOf(c).find(x => x.key === a.dataset.alt); PICK.off = t.off; PICK.key = t.key; redraw(); }
+    else if (e.target.id === "goPay") location.hash = "#/checkout";
+  };
+  document.querySelectorAll(".tabs a").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs a").forEach(x => x.classList.toggle("on", x === t)); $(t.dataset.go).scrollIntoView({behavior: "smooth"}); });
+}
+
+/* ============ 화면: 결제 ============ */
+let CO = {cpn: null, pay: "card"};
+function checkout() {
+  if (!PICK || !PICK.key) return `<div class="wrap empty"><p>먼저 클래스와 회차를 골라 주세요.</p><a class="btn btn-s btn-sm" href="#/classes">클래스 둘러보기</a></div>`;
+  const c = BYID[PICK.id], s = sessionsOf(c).find(x => x.key === PICK.key);
+  const base = c.p * PICK.ppl - price(c, s, PICK.ppl).wd;
+  const ok = cp => !ST.used[cp.id] && base >= cp.min && (!cp.ppl || PICK.ppl >= cp.ppl) && (cp.id !== "weekend" || isWeekend(s.d));
+  if (CO.cpn && !ok(COUPONS.find(x => x.id === CO.cpn))) CO.cpn = null;
+  if (CO.cpn === null && !CO.touched) { const best = COUPONS.filter(ok).sort((a, b) => b.v - a.v)[0]; CO.cpn = best ? best.id : ""; }
+  const cp = COUPONS.find(x => x.id === CO.cpn), pr = price(c, s, PICK.ppl, cp);
+  return `<div class="wrap"><div class="ph"><h1>신청·결제</h1><p>회차를 확인하고 결제하면 바로 예약이 확정돼요.</p></div><div class="co"><div>
+    <div class="box"><h3>신청 회차</h3><div class="mini"><div class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</div><div>
+      <div class="muted" style="font-size:13px">${CAT[c.c].n} · ${REG[c.r]}</div><b style="font-size:16px">${esc(c.n)}</b>
+      <div style="margin-top:4px;font-weight:700">${fmtD(s.d)} ${s.t} · ${PICK.ppl}명 · ${c.dur}분</div>
+      <a class="btn btn-t" style="margin-top:6px;font-size:13.5px" href="#/class/${c.id}">회차·인원 바꾸기</a></div></div></div>
+    <div class="box"><h3>신청자 정보</h3><div class="form">
+      <label>이름<input class="inp" value="김더클" autocomplete="off"></label><label>연락처<input class="inp" value="010-0000-0202" autocomplete="off"></label></div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">수업 안내와 장소는 이 번호로 알림톡을 보내요. (시안용 예시 정보)</p></div>
+    <div class="box"><h3>쿠폰 <span class="muted" style="font-weight:500;font-size:13.5px">가장 큰 할인을 자동으로 골랐어요</span></h3><div class="cp">
+      <label><span><input type="radio" name="cp" value="" ${!CO.cpn ? "checked" : ""}> 쿠폰 사용 안 함</span></label>
+      ${COUPONS.map(x => { const can = ok(x); return `<label class="${can ? "" : "no"}"><span><input type="radio" name="cp" value="${x.id}" ${CO.cpn === x.id ? "checked" : ""} ${can ? "" : "disabled"}> ${x.n} <span class="muted" style="font-size:12.5px">${ST.used[x.id] ? "· 사용함" : `· ${won(x.min)} 이상${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 주말 회차" : ""}`}</span></span><b class="num">−${won(x.v)}</b></label>`; }).join("")}</div></div>
+    <div class="box"><h3>결제 수단</h3><div class="pay">${[["card","신용·체크카드"],["kakao","카카오페이"],["naver","네이버페이"]].map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${CO.pay === v ? "checked" : ""}>${t}</label>`).join("")}</div></div>
+  </div>
+  <aside><div class="panel" style="top:130px"><h3 style="margin:0 0 4px;font-size:17px">결제 금액</h3>
+    <div class="sum num" style="border-top:0;margin-top:6px;padding-top:6px"><div><span>${won(c.p)} × ${PICK.ppl}명</span><span>${won(pr.base)}</span></div>
+      ${pr.wd ? `<div class="dc"><span>평일 할인 8%</span><span>−${won(pr.wd)}</span></div>` : ""}
+      <div class="dc"><span>쿠폰</span><span>−${won(pr.cv)}</span></div>
+      <div class="tot" style="border-top:1px solid var(--divider);padding-top:12px"><span>최종 결제 금액</span><span>${won(pr.tot)}</span></div></div>
+    <label class="agree"><input type="checkbox" id="agr"> <span>환불·변경 규정과 개인정보 제공에 동의합니다. <a class="btn-t" href="#/class/${c.id}" style="font-size:13px">규정 보기</a></span></label>
+    <button class="btn btn-p" style="width:100%;margin-top:16px" id="pay" disabled>${won(pr.tot)} 결제하기</button>
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">시안이라 실제 결제는 되지 않고 예약만 저장돼요</p></div></aside></div></div>`;
+}
+function bindCheckout() {
+  if (!$("pay")) return;
+  document.querySelectorAll("[name=cp]").forEach(r => r.onchange = () => { CO.cpn = r.value; CO.touched = true; render(); });
+  document.querySelectorAll("[name=pay]").forEach(r => r.onchange = () => CO.pay = r.value);
+  $("agr").onchange = e => $("pay").disabled = !e.target.checked;
+  $("pay").onclick = () => {
+    const c = BYID[PICK.id], s = sessionsOf(c).find(x => x.key === PICK.key), cp = COUPONS.find(x => x.id === CO.cpn), pr = price(c, s, PICK.ppl, cp);
+    const no = "TC-" + Date.now().toString().slice(-8);
+    ST.bookings.unshift({no, key: s.key, id: c.id, off: s.off, t: s.t, ppl: PICK.ppl, amt: pr.tot, cpn: CO.cpn || "", st: "예약확정", at: Date.now()});
+    if (cp) ST.used[cp.id] = 1;
+    save(); CO = {cpn: null, pay: "card"}; PICK = null; location.hash = "#/done/" + no;
+  };
+}
+
+/* ============ 화면: 완료 ============ */
+function done(no) {
+  const b = ST.bookings.find(x => x.no === no); if (!b) return home();
+  const c = BYID[b.id], d = dayOf(b.off);
+  return `<div class="wrap"><div class="done"><div class="ck">✓</div><h1>신청이 완료됐어요</h1><p class="muted">예약번호 <b style="color:var(--text)">${b.no}</b> · 알림톡으로도 보내 드렸어요</p>
+    <div class="box"><div class="kv"><span>클래스</span><b>${esc(c.n)}</b><span>일시</span><b>${fmtD(d)} ${b.t}</b><span>장소</span><b>${REG[c.r]} · 상세 주소는 알림톡으로</b><span>인원</span><b>${b.ppl}명</b><span>결제 금액</span><b class="num">${won(b.amt)}</b></div></div>
+    <div class="note ok" style="text-align:left"><span style="color:var(--ok)">●</span><span>일정이 바뀌면 취소하지 말고 <b>내 예약에서 날짜를 바꿔 주세요.</b> 수업 2일 전까지 수수료가 없어요.</span></div>
+    <div class="note info" style="text-align:left"><span>🎁</span><span><b>친구랑 같이 들으면 8,000원 할인</b> — 초대 링크를 보내면 친구도 첫 수강 쿠폰을 받아요.</span></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap"><a class="btn btn-p" href="#/my">내 예약 보기</a><button class="btn btn-s" onclick="toast('캘린더 파일을 만들었어요 (시안)')">캘린더에 추가</button><button class="btn btn-s" onclick="toast('초대 링크를 복사했어요 (시안)')">친구 초대 링크</button></div></div></div>`;
+}
+
+/* ============ 화면: 내 예약 ============ */
+function my(q) {
+  const tab = q.get("tab") || "up";
+  const L = ST.bookings.filter(b => tab === "up" ? b.st === "예약확정" : b.st === "취소");
+  const n = s => ST.bookings.filter(b => b.st === s).length;
+  return `<div class="wrap" style="max-width:860px"><div class="ph"><h1>내 예약</h1><p>이 브라우저에서 신청한 예약이에요 (시안)</p></div>
+    <div class="chips" style="margin:18px 0 22px"><a class="chip ${tab === "up" ? "on" : ""}" href="#/my">다가오는 수업 <span class="ct">${n("예약확정")}</span></a><a class="chip ${tab === "cx" ? "on" : ""}" href="#/my?tab=cx">취소 <span class="ct">${n("취소")}</span></a></div>
+    ${L.length ? L.map(b => { const c = BYID[b.id], d = dayOf(b.off);
+      return `<div class="bk"><a href="#/class/${c.id}" class="thumb" style="${thumbStyle(c)}">${ph(c, 0, 240)}</a><div>
+        ${b.st === "취소" ? `<span class="badge b-bad">취소됨</span>` : `<span class="badge b-ok">● 예약 확정</span>`} ${b.moved ? `<span class="badge b-info">날짜 변경됨</span>` : ""}
+        <div class="when num">${fmtD(d)} ${b.t}</div><div style="font-weight:600">${esc(c.n)}</div><div class="muted num" style="font-size:13px">${REG[c.r]} · ${b.ppl}명 · ${won(b.amt)} · ${b.no}</div></div>
+        ${b.st === "예약확정" ? `<div class="act"><button class="btn btn-p btn-sm" data-move="${b.no}">날짜 변경</button><button class="btn btn-s btn-sm" onclick="toast('지도 앱을 열어요 (시안)')">길 찾기</button><button class="btn btn-t btn-sm" style="color:var(--muted)" data-cancel="${b.no}">예약 취소</button></div>` : `<div class="act"><a class="btn btn-s btn-sm" href="#/class/${c.id}">다시 신청</a></div>`}</div>`; }).join("")
+    : `<div class="empty"><div style="font-size:40px">📅</div><p>${tab === "up" ? "다가오는 수업이 없어요." : "취소한 예약이 없어요."}</p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>`}
+  </div>`;
+}
+function modal(html) { $("mbox").innerHTML = html; $("modal").hidden = false; }
+$("modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) $("modal").hidden = true; };
+function bindMy() {
+  document.querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => {
+    const b = ST.bookings.find(x => x.no === btn.dataset.move), c = BYID[b.id];
+    const opts = sessionsOf(c).filter(s => s.key !== b.key && s.left >= b.ppl);
+    modal(`<h3>날짜 변경</h3><p class="muted" style="margin:0 0 14px;font-size:14px">${esc(c.n)} · ${b.ppl}명 · 지금 ${fmtD(dayOf(b.off))} ${b.t}</p>
+      ${opts.length ? `<div class="slots">${opts.map(s => `<button class="slot" data-to="${s.key}"><span class="tm num">${s.t}</span><span><b style="font-size:14px">${fmtD(s.d)}</b><span class="seat"> · ${s.left}자리 남음</span></span>${isWeekday(s.d) ? '<span class="badge b-info">8%↓</span>' : ""}</button>`).join("")}</div>`
+        : `<div class="nos">바꿀 수 있는 다른 회차가 없어요.</div>`}
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0">수업 2일 전까지 수수료 없이 바꿀 수 있어요. 금액 차이는 자동으로 결제·환불돼요.</p>
+      <div style="text-align:right;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button></div>`);
+    $("mbox").querySelectorAll("[data-to]").forEach(x => x.onclick = () => {
+      const s = sessionsOf(c).find(y => y.key === x.dataset.to), old = b.amt; b.amt = price(c, s, b.ppl, COUPONS.find(k => k.id === b.cpn)).tot; b.key = s.key; b.off = s.off; b.t = s.t; b.moved = 1; save(); $("modal").hidden = true; render(); const df = b.amt - old; toast(`${fmtD(s.d)} ${s.t}로 바꿨어요` + (df < 0 ? ` · ${won(-df)} 환불` : df > 0 ? ` · ${won(df)} 추가 결제` : "")); });
+  });
+  document.querySelectorAll("[data-cancel]").forEach(btn => btn.onclick = () => {
+    const b = ST.bookings.find(x => x.no === btn.dataset.cancel);
+    modal(`<h3>예약을 취소할까요?</h3><div class="note ok" style="margin:12px 0"><span style="color:var(--ok)">●</span><span><b>일정 때문이라면 날짜를 바꿔 보세요.</b> 수업 2일 전까지 수수료 없이 다른 회차로 옮길 수 있어요.</span></div>
+      <p class="muted" style="font-size:13.5px;margin:0">지금 취소하면 규정에 따라 환불돼요 (3일 전까지 전액).</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn btn-p btn-sm" data-close data-mv="${b.no}">날짜 바꾸기</button><button class="btn btn-s btn-sm" id="cxOk" style="color:var(--bad)">그래도 취소</button></div>`);
+    $("mbox").querySelector("[data-mv]").addEventListener("click", () => setTimeout(() => document.querySelector(`[data-move="${b.no}"]`).click(), 0));
+    $("cxOk").onclick = () => { b.st = "취소"; save(); $("modal").hidden = true; render(); toast("예약을 취소했어요"); };
+  });
+}
+
+/* ============ 화면: 찜·쿠폰 ============ */
+function likes() {
+  const L = ST.likes.map(id => BYID[id]).filter(Boolean);
+  return `<div class="wrap"><div class="ph"><h1>찜한 클래스</h1><p>${L.length}개</p></div><div style="margin-top:24px">${L.length ? `<div class="grid">${L.map(c => card(c)).join("")}</div>` : `<div class="empty"><div style="font-size:40px">♡</div><p>마음에 드는 클래스의 ♡를 눌러 담아 보세요.</p><a class="btn btn-p btn-sm" href="#/classes">클래스 둘러보기</a></div>`}</div></div>`;
+}
+function coupons() {
+  return `<div class="wrap" style="max-width:860px"><div class="ph"><h1>쿠폰함</h1><p>결제할 때 가장 큰 할인이 자동으로 적용돼요</p></div><div class="cp" style="margin-top:24px">
+    ${COUPONS.map(x => `<label style="cursor:default;padding:18px 20px" class="${ST.used[x.id] ? "no" : ""}"><span><b style="color:var(--text);font-size:15px">${x.n}</b><br><span class="muted" style="font-size:13px">${won(x.min)} 이상 결제 시${x.ppl ? " · 2인 이상" : ""}${x.id === "weekend" ? " · 토·일 회차" : ""}${ST.used[x.id] ? " · 사용함" : ""}</span></span><b class="num" style="font-size:20px">${won(x.v)}</b></label>`).join("")}</div>
+    <div class="note info" style="margin-top:16px"><span>ℹ</span><span>평일(월~목) 회차는 쿠폰과 별도로 <b>8% 자동 할인</b>돼요.</span></div></div>`;
+}
+
+/* ============ 라우터 ============ */
+function render() {
+  const h = location.hash.slice(1) || "/", [path, qs] = h.split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
+  const v = seg[0] || "", A = $("app");
+  document.body.classList.toggle("has-mbar", v === "class");
+  if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
+  else if (v === "class") { A.innerHTML = detail(seg[1]); bindDetail(seg[1]); }
+  else if (v === "checkout") { A.innerHTML = checkout(); bindCheckout(); }
+  else if (v === "done") A.innerHTML = done(seg[1]);
+  else if (v === "my") { A.innerHTML = my(q); bindMy(); }
+  else if (v === "likes") A.innerHTML = likes();
+  else if (v === "coupons") A.innerHTML = coupons();
+  else A.innerHTML = home();
+  const cat = v === "classes" ? (q.get("cat") ?? "") : v === "class" && BYID[seg[1]] ? String(BYID[seg[1]].c) : null;
+  $("catbar").innerHTML = `<a href="#/classes" class="${cat === "" ? "on" : ""}">전체</a>` + CAT.map(c => `<a href="#/classes?cat=${c.i}" class="${cat === String(c.i) ? "on" : ""}">${c.ic} ${c.n}</a>`).join("");
+  document.querySelectorAll(".hnav a").forEach(a => a.classList.toggle("on", v === "classes" && ((a.dataset.n === "rank" && q.get("sort") === "rank") || (a.dataset.n === "weekday" && q.get("when") === "weekday") || (a.dataset.n === "classes" && !q.get("when") && !q.get("sort")))));
+  $("q").value = v === "classes" ? q.get("q") || "" : "";
+}
+let lastPath = "";
+addEventListener("hashchange", () => { const p = location.hash.split("?")[0]; render(); if (p !== lastPath || p.startsWith("#/classes")) { if (p !== lastPath) scrollTo(0, 0); } lastPath = p; });
+$("sf").onsubmit = e => { e.preventDefault(); const k = $("q").value.trim(); location.hash = "#/classes" + (k ? "?q=" + encodeURIComponent(k) : ""); };
+lastPath = location.hash.split("?")[0]; render(); badges();
+</script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>더클래스202 서비스 사이트 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  /* 브랜드 (버튼 배경·로고에만) */
+  --brand-blue:#1A9BFF; --brand-cyan:#22CFE0; --neon-green:#46FC46;
+  --grad-logo:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 50%,#46FC46 100%);
+  --grad-logo-light:linear-gradient(90deg,#1A8BE8 0%,#12A9BE 50%,#1FA84A 100%);
+  --grad-accent:linear-gradient(90deg,#1A9BFF 0%,#22CFE0 100%);
+  /* 라이트 테마 */
+  --bg:#FFFFFF; --s1:#FFFFFF; --s2:#F4F6FA; --s3:#E8EEF6;
+  --border:rgba(11,20,34,.10); --divider:rgba(11,20,34,.07);
+  --text:#0B1422; --text2:#3D4B60; --muted:#5F6E84; --on-acc:#06121F;
+  --link:#0B6FC7;
+  --success:#13803A; --warning:#965C00; --danger:#C9381C; --info:#0B6FC7;
+  --rating:#E39B00;
+  --shadow-card:0 1px 2px rgba(11,20,34,.04),0 4px 16px rgba(11,20,34,.05);
+  --glow-acc:0 4px 14px rgba(26,155,255,.30); --glow-ok:0 0 0 3px rgba(19,128,58,.15);
+  --glow-focus:0 0 0 2px #FFFFFF,0 0 0 4px rgba(11,111,199,.55);
+  --r-card:14px; --r-ctl:9px; --r-pill:999px;
+  --font:Pretendard,"Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;font-family:var(--font);color:var(--text);font-size:14.5px;line-height:1.6;
+  background:var(--bg)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:none;box-shadow:var(--glow-focus);border-radius:6px}
+.g202n{background:var(--grad-logo);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.g202{background:var(--grad-logo-light);-webkit-background-clip:text;background-clip:text;color:transparent}
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1360px;margin:0 auto}
+/* 목차 */
+.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 28px;border-right:1px solid var(--divider)}
+.toc .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.chip202{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#0B1422;color:#fff;font-weight:900;font-size:13px;letter-spacing:-.5px}
+.toc .brand b{font-size:15px}
+.toc .ver{color:var(--muted);font-size:12px;margin:0 0 22px 44px}
+.toc ol{list-style:none;padding:0;margin:0;counter-reset:t}
+.toc li a{display:block;padding:6px 10px;border-radius:8px;color:var(--text2);font-size:13.5px}
+.toc li a:hover{background:var(--s2);color:var(--text);text-decoration:none}
+.toc li a.on{color:var(--text);font-weight:700;background:rgba(26,155,255,.08);box-shadow:inset 2px 0 0 var(--brand-blue)}
+main{padding:40px 48px 120px;min-width:0}
+section{margin-bottom:72px}
+.over{font-size:12px;letter-spacing:3px;color:var(--link);font-weight:600;text-transform:uppercase}
+h1{font-size:34px;line-height:1.25;letter-spacing:-.8px;margin:10px 0 12px;font-weight:800}
+h2{font-size:24px;letter-spacing:-.5px;margin:6px 0 8px;font-weight:800}
+h3{font-size:16px;margin:28px 0 10px;font-weight:700}
+p.lead{color:var(--text2);font-size:15.5px;max-width:820px;margin:0}
+p.desc{color:var(--text2);max-width:820px;margin:0 0 18px}
+.muted{color:var(--muted)}
+.card{background:var(--s1);box-shadow:var(--shadow-card);border:1px solid var(--border);border-radius:var(--r-card);padding:20px 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--s2)}
+td{padding:11px 12px;border-bottom:1px solid var(--divider);color:var(--text2);vertical-align:top}
+td b,td strong{color:var(--text)}
+.tw{border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--s2);padding:1px 6px;border-radius:5px;color:var(--text)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:var(--r-pill);margin-right:4px;white-space:nowrap}
+.t-keep{background:rgba(19,128,58,.10);color:var(--success)}
+.t-ref{background:rgba(18,169,190,.12);color:#006B80}
+.t-chg{background:rgba(255,194,61,.20);color:var(--warning)}
+.t-new{background:rgba(26,155,255,.12);color:var(--link)}
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--grad-accent)}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--text2);margin-top:2px}
+/* 사이트맵 */
+.smap{display:flex;flex-direction:column;align-items:center;gap:0}
+.smap .root{padding:10px 22px;border-radius:10px;background:var(--grad-accent);color:var(--on-acc);font-weight:800}
+.smap .vline{width:1px;height:22px;background:rgba(11,20,34,.22)}
+.smap .row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%;position:relative;padding-top:22px}
+.smap .row:before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:rgba(11,20,34,.22)}
+.node{position:relative;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.node:before{content:"";position:absolute;top:-22px;left:50%;width:1px;height:22px;background:rgba(11,20,34,.22)}
+.node b{display:block;font-size:14px;margin-bottom:6px}
+.node ul{margin:0;padding-left:16px;color:var(--text2);font-size:12.5px}
+.node .url{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted)}
+/* 흐름 */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:6px}
+.step{flex:1;min-width:150px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px}
+.step .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--s3);color:var(--link);font-size:12px;font-weight:800;margin-bottom:6px}
+.step b{display:block;font-size:14px}
+.step span{display:block;color:var(--text2);font-size:12.5px;margin-top:4px}
+.step.hl{border-color:rgba(26,155,255,.55);box-shadow:0 0 0 3px rgba(26,155,255,.12)}
+.arrow{display:grid;place-items:center;width:28px;flex:none;color:var(--muted)}
+/* 문제 연결 */
+.prob{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+.prob .pn{font-size:12px;color:var(--danger);font-weight:700}
+.prob h4{margin:4px 0 0;font-size:15px}
+.prob .ev{font-size:12.5px;color:var(--muted);margin-top:6px}
+.prob ul{margin:0;padding-left:18px;color:var(--text2)}
+.prob li b{color:var(--text)}
+/* 색 견본 */
+.sw{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--s1)}
+.sw .c{height:64px}
+.sw .i{padding:10px 12px}
+.sw .i b{display:block;font-size:13px}
+.sw .i span{font-size:12px;color:var(--muted)}
+/* ====== 서비스 컴포넌트 (실제 사이트에 그대로 쓰는 스타일) ====== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:10px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;border:1px solid transparent;transition:box-shadow .12s,border-color .12s,opacity .12s}
+.btn-p{background:var(--grad-accent);color:var(--on-acc)}
+.btn-p:hover{box-shadow:var(--glow-acc)}
+.btn-s{background:#fff;border-color:rgba(11,20,34,.16);color:var(--text)}
+.btn-s:hover{border-color:rgba(11,111,199,.5)}
+.btn-g{background:none;color:var(--link);padding:0 6px}
+.btn-d{background:#fff;border-color:rgba(201,56,28,.45);color:var(--danger)}
+.btn-sm{height:34px;padding:0 14px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-pill);background:#fff;border:1px solid var(--border);color:var(--text2);font:inherit;font-size:13.5px;cursor:pointer}
+.chip .ct{font-size:11.5px;color:var(--muted)}
+.chip.on{background:var(--grad-accent);color:var(--on-acc);font-weight:700;border-color:transparent;box-shadow:var(--glow-acc)}
+.chip.on .ct{color:rgba(6,18,31,.7)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+.b-ok{background:rgba(19,128,58,.10);color:var(--success)}
+.b-warn{background:rgba(255,194,61,.22);color:var(--warning)}
+.b-bad{background:rgba(201,56,28,.10);color:var(--danger)}
+.b-info{background:rgba(26,155,255,.11);color:var(--info)}
+.b-dark{background:rgba(255,255,255,.92);color:var(--text);box-shadow:0 1px 3px rgba(11,20,34,.12)}
+.b-rank{background:var(--grad-accent);color:var(--on-acc)}
+.star{color:var(--rating)}
+/* 썸네일 자리 (실제 사진이 들어갈 곳) */
+.thumb{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:44px;
+  background:radial-gradient(120% 90% at 30% 20%,var(--tint,rgba(77,181,255,.35)),transparent 62%),linear-gradient(160deg,#F2F6FB,#E6EDF5)}
+.thumb .tl{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.thumb .like{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);border:0;color:var(--muted);font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(11,20,34,.15)}
+.thumb .like.on{color:#E0398A}
+/* 클래스 카드 */
+.ccard{display:block;color:inherit;cursor:pointer}
+.ccard:hover{text-decoration:none}
+.ccard:hover .thumb{outline:2px solid rgba(26,155,255,.45)}
+.ccard .meta{font-size:12px;color:var(--muted);margin-top:10px}
+.ccard .ti{font-size:15px;font-weight:700;margin:3px 0 4px;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .rt{font-size:12.5px;color:var(--text2)}
+.ccard .pr{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.ccard .pr b{font-size:16px;font-variant-numeric:tabular-nums}
+.ccard .pr s{color:var(--muted);font-size:12.5px}
+.ccard .pr .dc{color:var(--danger);font-weight:700;font-size:14px}
+.ccard .nx{margin-top:8px;font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center}
+/* 랭킹 리스트 */
+.rank{display:grid;grid-template-columns:36px 52px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--divider)}
+.rank .no{font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.rank .no.top{color:var(--link)}
+.rank .thumb{width:52px;height:52px;aspect-ratio:auto;font-size:24px;border-radius:10px}
+.rank b{display:block;font-size:14.5px}
+.rank span{font-size:12.5px;color:var(--muted)}
+/* 회차 선택 */
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;width:58px;padding:8px 0;border-radius:12px;text-align:center;background:#fff;border:1px solid var(--border);cursor:pointer;color:var(--text2);font:inherit}
+.day small{display:block;font-size:11.5px;color:var(--muted)}
+.day b{display:block;font-size:17px;color:var(--text)}
+.day.we small{color:var(--danger)}
+.day.on{background:var(--grad-accent);border-color:transparent;box-shadow:var(--glow-acc)}
+.day.on small,.day.on b{color:var(--on-acc)}
+.day .dot{display:block;width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:var(--success)}
+.day .dot.full{background:var(--danger)}
+.slots{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--border);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.slot .tm{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.slot .seat{font-size:12.5px;color:var(--text2)}
+.seatbar{height:5px;border-radius:3px;background:var(--s3);margin-top:5px;overflow:hidden}
+.seatbar i{display:block;height:100%;background:var(--grad-accent)}
+.slot.on{border-color:var(--brand-blue);box-shadow:0 0 0 3px rgba(26,155,255,.15)}
+.slot.full{background:var(--s2)}
+.slot.full .tm{color:var(--muted)}
+.slot.full .seatbar i{background:var(--danger)}
+/* 인원 */
+.stepper{display:inline-flex;align-items:center;border:1px solid rgba(11,20,34,.16);border-radius:10px;background:#fff;overflow:hidden}
+.stepper button{width:40px;height:40px;border:0;background:none;color:var(--text);font-size:18px;cursor:pointer}
+.stepper button:hover{background:var(--s2)}
+.stepper output{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+/* 결제 요약 */
+.sum{display:grid;gap:8px;font-size:13.5px}
+.sum div{display:flex;justify-content:space-between;color:var(--text2);font-variant-numeric:tabular-nums}
+.sum .dc{color:var(--danger)}
+.sum .tot{border-top:1px solid var(--border);padding-top:10px;margin-top:2px;color:var(--text);font-weight:800;font-size:17px}
+.sel{height:42px;width:100%;padding:0 12px;border-radius:var(--r-ctl);background:#fff;border:1px solid rgba(11,20,34,.16);color:var(--text);font:inherit;font-size:13.5px}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px}
+.notice.info{background:rgba(26,155,255,.06);border:1px solid rgba(26,155,255,.22);color:var(--text2)}
+.notice.ok{background:rgba(19,128,58,.06);border:1px solid rgba(19,128,58,.22);color:var(--text2)}
+.notice.warn{background:rgba(255,194,61,.12);border:1px solid rgba(214,150,0,.30);color:var(--text2)}
+.notice b{color:var(--text)}
+/* 예약 카드 */
+.bk{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:center}
+.bk .thumb{aspect-ratio:1;font-size:32px}
+.bk .when{font-size:16px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.bk .act{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:132px}
+/* 입력 */
+.search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:var(--r-pill);background:var(--s2);border:1px solid var(--border);color:var(--muted);font-size:13.5px;min-width:0}
+/* 미리보기 프레임 */
+.frame{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:var(--shadow-card)}
+.frame .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--s2);border-bottom:1px solid var(--border)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:rgba(11,20,34,.14)}
+.frame .bar span{margin-left:10px;font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.frame .in{padding:0}
+.sitehd{display:flex;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid var(--divider);background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+.sitehd .lg{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap}
+.sitehd nav{display:flex;gap:18px;font-size:14px;color:var(--text2);white-space:nowrap}
+.sitehd nav b{color:var(--text)}
+.sitehd .sp{flex:1}
+.sitehd .ic{display:flex;gap:14px;color:var(--text2);font-size:13px;white-space:nowrap;align-items:center}
+.promo{padding:8px;text-align:center;font-size:12.5px;color:var(--on-acc);background:var(--grad-accent);border-bottom:1px solid var(--divider)}
+.promo b{color:var(--text)}
+.catbar{display:flex;gap:22px;padding:10px 28px;font-size:13.5px;color:var(--text2);border-bottom:1px solid var(--divider);white-space:nowrap;overflow:hidden}
+.catbar span.on{color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--brand-blue);padding-bottom:8px;margin-bottom:-10px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;padding:36px 28px;align-items:center}
+.hero h2{font-size:32px;line-height:1.25;margin:8px 0 10px}
+.hero .stats{display:flex;gap:28px;margin-top:22px}
+.hero .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.hero .stats span{font-size:12px;color:var(--muted)}
+.hero .feat{position:relative}
+.hero .feat .thumb{aspect-ratio:16/11;font-size:72px}
+.hero .feat .cap{position:absolute;left:14px;right:14px;bottom:14px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.94);border:1px solid var(--border);box-shadow:0 4px 16px rgba(11,20,34,.10)}
+.blk{padding:8px 28px 28px}
+.blk .hd{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
+.blk .hd h3{margin:2px 0 0;font-size:19px}
+.cattiles{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.ctile{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center;font-size:12.5px;color:var(--text2)}
+.ctile i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}
+.ctile b{display:block;color:var(--text);font-size:12px;font-weight:600}
+.ctile.on{border-color:var(--brand-blue);box-shadow:0 0 0 3px rgba(26,155,255,.12)}
+.detail{display:grid;grid-template-columns:1fr 380px;gap:28px;padding:24px 28px 32px}
+.dtabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin:22px 0 16px;font-size:14px;color:var(--muted)}
+.dtabs span{padding-bottom:10px}
+.dtabs span.on{color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--text)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.facts div{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.facts small{display:block;color:var(--muted);font-size:11.5px}
+.facts b{font-size:14px}
+.review{padding:14px 0;border-bottom:1px solid var(--divider)}
+.review .who{font-size:12.5px;color:var(--muted)}
+.review p{margin:6px 0 0;color:var(--text2);font-size:13.5px}
+.side{position:sticky;top:16px;align-self:start}
+.mob{width:375px;flex:none;border:1px solid var(--border);border-radius:28px;overflow:hidden;background:var(--bg);position:relative}
+.mob .sb{height:30px}
+.mob .fix{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center}
+.toast{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--text);color:#fff;border:0;box-shadow:0 8px 24px rgba(11,20,34,.25);font-size:13.5px}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--neon-green)}
+.label{font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:600}
+.demo-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spec{font-size:12px;color:var(--muted);margin-top:10px}
+.spec code{font-size:11.5px}
+.check li{margin:4px 0;color:var(--text2)}
+.check li::marker{color:var(--brand-cyan)}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.toc{display:none}main{padding:28px 20px}.grid4,.grid3{grid-template-columns:1fr 1fr}.smap .row{grid-template-columns:1fr 1fr}.smap .row:before,.node:before{display:none}.hero,.detail{grid-template-columns:1fr}.cattiles{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="toc">
+  <div class="brand"><span class="chip202"><b class="g202n">202</b></span><b>더클래스<span class="g202">202</span></b></div>
+  <p class="ver">서비스 사이트 가이드 v0.1 · 2026-12-15</p>
+  <ol id="toc">
+    <li><a href="#s1">1. 무엇을 만드나</a></li>
+    <li><a href="#s2">2. 두 사이트에서 가져올 것</a></li>
+    <li><a href="#s3">3. 사이트맵</a></li>
+    <li><a href="#s4">4. 신청 흐름</a></li>
+    <li><a href="#s5">5. 운영 문제를 푸는 기능</a></li>
+    <li><a href="#s6">6. 화면별 구성</a></li>
+    <li><a href="#s7">7. 디자인 기준</a></li>
+    <li><a href="#s8">8. 컴포넌트</a></li>
+    <li><a href="#s9">9. 화면 미리보기</a></li>
+    <li><a href="#s10">10. 반응형·접근성</a></li>
+    <li><a href="#s11">11. 정해야 할 것과 다음 단계</a></li>
+  </ol>
+</aside>
+
+<main>
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="over">THE CLASS 202 · SERVICE SITE GUIDE</div>
+  <h1>원데이 클래스를 찾고,<br>원하는 회차에 바로 신청하는 사이트</h1>
+  <p class="lead">더클래스202 회원이 클래스를 둘러보고, 날짜와 시간을 골라 신청하는 서비스 사이트의 설계 기준입니다. 기본 사이트의 구성과 데이터를 그대로 살리고, 참고 사이트에서는 탐색 구조만 가져오며, 색 규칙은 <a href="../web_design/DESIGN.md">DESIGN.md</a>를 따르되, 읽기 편하도록 <b>흰 바탕(라이트 테마)</b>을 씁니다.</p>
+
+  <div class="grid4" style="margin-top:24px">
+    <div class="card kpi"><div class="l">신청할 수 있는 클래스</div><div class="v">320개</div><div class="s">카테고리 8 · 지역 8</div></div>
+    <div class="card kpi"><div class="l">지금까지 예약</div><div class="v">100,000건</div><div class="s">회원 34,734명</div></div>
+    <div class="card kpi"><div class="l">수강생 평균 평점</div><div class="v"><span class="star">★</span> 4.69</div><div class="s">리뷰 54,130개</div></div>
+    <div class="card kpi"><div class="l">신청 단위</div><div class="v">회차</div><div class="s">클래스 × 날짜 × 시간, 정원 4~7명</div></div>
+  </div>
+
+  <h3>누가, 무엇을 하나</h3>
+  <div class="tw"><table>
+    <tr><th style="width:150px">사용자</th><th>하는 일</th><th style="width:300px">성공 기준</th></tr>
+    <tr><td><b>회원 (수강생)</b></td><td>클래스 둘러보기 → 상세 보기 → 회차·인원 고르기 → 쿠폰 적용 → 결제 → 내 예약에서 확인·날짜 변경·취소</td><td>원하는 회차를 3번 안에 찾고, 결제까지 막힘없이 끝낸다</td></tr>
+    <tr><td><b>비회원</b></td><td>둘러보기, 상세 보기, 찜(로그인 유도)</td><td>신청 버튼을 누를 때 처음 로그인한다</td></tr>
+    <tr><td><b>운영진</b></td><td>이미 만든 <a href="https://theclass202.vercel.app">운영 대시보드</a>에서 결과를 본다</td><td>사이트에서 생긴 예약이 같은 DB에 쌓인다</td></tr>
+  </table></div>
+  <p class="spec">이번 범위에서 빠지는 것: 호스트(강사)용 화면, 클래스 등록·수정, 정산. 호스트 화면은 2단계에서 다룹니다.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="over">REFERENCE</div>
+  <h2>두 사이트에서 가져올 것</h2>
+  <p class="desc"><b>기본 사이트</b>(theclass202.kimtaeyou0923.workers.dev)는 내용과 기능의 출발점이고, <b>참고 사이트</b>(class101.net)는 많은 클래스를 훑어보게 하는 구조만 참고합니다. 참고 사이트의 로고·문구·이미지·화면 모양은 가져오지 않습니다.</p>
+  <div class="tw"><table>
+    <tr><th style="width:120px">구분</th><th style="width:240px">항목</th><th>이렇게 한다</th></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>상단 혜택 띠</b></td><td>"신규 가입 시 쿠폰 즉시 지급" 한 줄. 닫을 수 있게 한다</td></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>검색 + 쿠폰·찜·내 예약</b></td><td>헤더 가운데 검색, 오른쪽에 쿠폰함·찜·내 예약(건수 배지)</td></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>히어로 + 실적 숫자</b></td><td>"누적 예약 100,000건 · 클래스 320개 · 평점 4.69 · 재구매율" — 실제 DB 값으로 자동 갱신</td></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>카테고리 8개, TOP 랭킹, 전체 카탈로그</b></td><td>카탈로그는 지역 칩 + 정렬(인기·평점·리뷰·가격). "더 보기"로 12개씩</td></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>테마 기획전</b></td><td>"이번 주말, 이런 하루 어때요?" 같은 큐레이션 카드 3개</td></tr>
+    <tr><td><span class="tag t-keep">유지</span></td><td><b>신청 정보</b></td><td>날짜, 인원, 쿠폰, 평일 할인, 최종 금액 계산을 그대로 쓴다</td></tr>
+    <tr><td><span class="tag t-ref">참고</span></td><td><b>카테고리 메뉴 바</b></td><td>헤더 아래 가로 한 줄 카테고리 메뉴. 어느 화면에서든 바로 이동</td></tr>
+    <tr><td><span class="tag t-ref">참고</span></td><td><b>카테고리 타일 + 개수</b></td><td>아이콘과 함께 "베이킹·디저트 75" 처럼 클래스 수를 보여 준다</td></tr>
+    <tr><td><span class="tag t-ref">참고</span></td><td><b>번호 매긴 인기 순위</b></td><td>1~8위 목록형 랭킹. 카드 그리드와 섞어 지루하지 않게</td></tr>
+    <tr><td><span class="tag t-ref">참고</span></td><td><b>수강 후기 이야기</b></td><td>실제 리뷰 중 평점 5점·긴 글을 골라 카드로. 후기 원문은 DB의 수강리뷰(VoC)에서</td></tr>
+    <tr><td><span class="tag t-ref">참고</span></td><td><b>카드 안 호스트·난이도</b></td><td>클래스 카드에 호스트(공방) 이름과 소요 시간을 함께 표기</td></tr>
+    <tr><td><span class="tag t-chg">변경</span></td><td><b>색 체계 → 더클래스202 브랜드</b></td><td>흰 바탕은 유지하고, 버튼·강조·로고를 DESIGN.md의 블루→시안 규칙으로 바꾼다 (기본 사이트의 오렌지 대신)</td></tr>
+    <tr><td><span class="tag t-chg">변경</span></td><td><b>상세를 팝업 → 별도 페이지</b></td><td>링크 공유·뒤로 가기·검색 노출이 되도록 <code>/class/CLS-312</code> 주소를 갖는다</td></tr>
+    <tr><td><span class="tag t-chg">변경</span></td><td><b>날짜 입력 → 회차 고르기</b></td><td>달력에 날짜를 입력하는 대신, 실제로 열린 회차를 시간대·남은 자리와 함께 보여 준다</td></tr>
+    <tr><td><span class="tag t-new">새로</span></td><td><b>날짜 변경, 대기 신청, 결제 오류 안내</b></td><td>5장 "운영 문제를 푸는 기능" 참고</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="over">SITEMAP</div>
+  <h2>사이트맵</h2>
+  <p class="desc">모든 화면은 고유 주소를 갖습니다. 굵은 글씨가 회원이 가장 많이 지나가는 길입니다.</p>
+  <div class="card">
+    <div class="smap">
+      <div class="root">홈 <span style="font-weight:500;opacity:.7">/</span></div>
+      <div class="vline"></div>
+      <div class="row">
+        <div class="node"><b>클래스 탐색</b><div class="url">/classes</div><ul><li>카테고리별 <span class="url">/classes?cat=</span></li><li>지역·요일·가격 필터</li><li>검색 결과 <span class="url">/search?q=</span></li><li>인기 랭킹 <span class="url">/ranking</span></li><li>테마 기획전 <span class="url">/theme/…</span></li></ul></div>
+        <div class="node"><b>클래스 상세</b><div class="url">/class/:id</div><ul><li><b>회차 고르기</b></li><li>소개 · 호스트 · 위치</li><li>후기</li><li>환불·변경 규정</li></ul></div>
+        <div class="node"><b>신청·결제</b><div class="url">/checkout</div><ul><li><b>신청 정보 확인</b></li><li>쿠폰 · 결제 수단</li><li><b>신청 완료</b> <span class="url">/done</span></li></ul></div>
+        <div class="node"><b>내 예약</b><div class="url">/my/bookings</div><ul><li>다가오는 수업</li><li><b>날짜 변경</b></li><li>취소 · 환불</li><li>지난 수업 · 후기 쓰기</li><li>대기 신청 현황</li></ul></div>
+        <div class="node"><b>회원</b><div class="url">/my</div><ul><li>로그인 · 가입 <span class="url">/login</span></li><li>찜한 클래스</li><li>쿠폰함</li><li>알림 설정</li><li>고객센터 · 결제 문의</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="over">MAIN FLOW</div>
+  <h2>신청 흐름</h2>
+  <p class="desc">상세 페이지에서 결제 완료까지 <b>화면 2장</b>으로 끝냅니다. 로그인은 신청 버튼을 누를 때 처음 묻고, 로그인 후에는 고른 회차가 그대로 남아 있어야 합니다.</p>
+  <div class="flow">
+    <div class="step"><span class="n">1</span><b>둘러보기</b><span>홈 · 카테고리 · 검색 · 랭킹</span></div><div class="arrow">→</div>
+    <div class="step"><span class="n">2</span><b>상세 보기</b><span>소개 · 후기 · 위치 · 규정</span></div><div class="arrow">→</div>
+    <div class="step hl"><span class="n">3</span><b>회차·인원 고르기</b><span>날짜 → 시간(남은 자리) → 인원. 상세 오른쪽 고정 패널</span></div><div class="arrow">→</div>
+    <div class="step"><span class="n">4</span><b>로그인</b><span>처음 한 번만. 끝나면 3단계 그대로 복귀</span></div><div class="arrow">→</div>
+    <div class="step hl"><span class="n">5</span><b>결제</b><span>쿠폰 · 결제 수단 · 최종 금액 · 동의</span></div><div class="arrow">→</div>
+    <div class="step"><span class="n">6</span><b>완료</b><span>예약 번호 · 캘린더 추가 · 알림톡</span></div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="notice info"><span>ℹ</span><span><b>자리가 다 찬 회차</b>를 누르면 "대기 신청" 버튼으로 바뀝니다. 자리가 나면 알림을 보내고 24시간 동안 우선 신청할 수 있습니다.</span></div>
+    <div class="notice info"><span>ℹ</span><span><b>결제 중 오류</b>가 나면 "결제되지 않았습니다" 또는 "결제 확인 중"을 분명히 구분해 보여 주고, 같은 회차 자리를 10분간 잡아 둡니다.</span></div>
+    <div class="notice info"><span>ℹ</span><span><b>신청 후</b>에는 내 예약에서 날짜를 바꿀 수 있다는 것을 완료 화면에서 미리 알려 줍니다.</span></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="over">PROBLEM → FEATURE</div>
+  <h2>운영 문제를 푸는 기능</h2>
+  <p class="desc">데이터 분석에서 정의한 문제 4개를 사이트 기능으로 연결했습니다. 기본 사이트에는 없던 부분이라, 이번 사이트에서 새로 만드는 핵심입니다.</p>
+  <div style="display:grid;gap:14px">
+    <div class="card prob"><div><div class="pn">문제 1</div><h4>주말은 자리가 없고, 평일은 폐강된다</h4><div class="ev">주말 대기 14,365명 · 평일 폐강률 35%</div></div>
+      <ul><li><b>회차마다 남은 자리</b>를 숫자와 막대로 보여 준다. 마감된 회차는 "대기 신청"으로.</li><li>주말이 마감이면 바로 아래에 <b>"같은 클래스, 자리 있는 평일 회차"</b>를 추천한다.</li><li><b>평일 할인 배지</b>(기본 사이트의 "평일 오아시스 8%")를 회차 목록과 카드에 표시한다.</li><li>"최소 인원 2명까지 1명 남음" — 폐강 위험 회차에 신청을 모으는 문구.</li></ul></div>
+    <div class="card prob"><div><div class="pn">문제 2</div><h4>날짜를 못 바꿔서 취소한다</h4><div class="ev">취소 사유 1위 일정변경 41% · 취소 설문 73%가 변경 시도</div></div>
+      <ul><li>내 예약 카드의 첫 번째 버튼을 <b>"날짜 변경"</b>으로, "취소"는 그 아래 보조 버튼으로 둔다.</li><li>날짜 변경은 같은 클래스의 다른 회차를 고르는 화면 하나로 끝내고, 차액만 결제·환불한다.</li><li>취소 버튼을 누르면 먼저 "날짜를 바꾸면 수수료 없이 유지돼요"를 보여 준다.</li><li>웹(데스크톱)에서도 앱과 똑같이 변경할 수 있게 한다 (웹 일정변경 취소가 앱의 1.4배).</li></ul></div>
+    <div class="card prob"><div><div class="pn">문제 3</div><h4>신규 고객을 데려오는 비용이 비싸다</h4><div class="ev">신규 1명 비용 12,737원 → 44,165원 · 친구초대가 가장 효율적</div></div>
+      <ul><li>신청 완료 화면과 내 예약에 <b>"친구랑 같이 듣기" 초대 링크</b>를 둔다 (2인 이상 동반 쿠폰과 연결).</li><li>모든 링크에 유입 채널(utm)을 남겨 운영 대시보드의 채널별 성과와 이어지게 한다.</li></ul></div>
+    <div class="card prob"><div><div class="pn">문제 4</div><h4>안드로이드 결제 장애를 12주간 몰랐다</h4><div class="ev">결제 완료율 61% → 33% · 오류 문의 230건 모두 안드로이드</div></div>
+      <ul><li>결제 단계마다 <b>시작·성공·실패를 기기별로 기록</b>해, 대시보드에서 기기별 결제 완료율이 떨어지면 바로 보이게 한다.</li><li>실패 화면에는 "돈이 빠져나갔는지" 확인 결과와 고객센터 연결을 함께 보여 준다.</li><li>모바일 웹을 기준으로 먼저 만들고, 안드로이드 Chrome·삼성 인터넷에서 결제를 꼭 시험한다.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="over">SCREENS</div>
+  <h2>화면별 구성</h2>
+  <p class="desc">위에서 아래 순서대로 블록을 쌓습니다. 블록 이름 옆 괄호는 데이터가 어디서 오는지입니다.</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">홈 <span class="muted" style="font-weight:400;font-size:13px">/</span></h3><ol class="check">
+      <li>혜택 띠 · 헤더 · 카테고리 메뉴 바</li><li>히어로: 한 줄 소개 + 대표 클래스 1개 + 실적 숫자 4개 (주문·클래스 집계)</li><li>카테고리 타일 9개 (전체 + 8개, 클래스 수)</li><li>이번 주 인기 TOP 4 카드 (최근 4주 예약 수)</li><li>이번 주말 자리 남은 클래스 (토·일 회차, 남은 자리 1석 이상)</li><li>평일 저녁 할인 클래스 (평일 19:00 회차)</li><li>인기 순위 1~8위 목록</li><li>테마 기획전 카드 3개</li><li>수강 후기 (평점 5점 리뷰)</li><li>푸터</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">클래스 탐색 <span class="muted" style="font-weight:400;font-size:13px">/classes</span></h3><ol class="check">
+      <li>제목 + 결과 수 ("베이킹·디저트 75개")</li><li>필터 한 줄: 카테고리 · 지역 · 요일(평일/주말) · 시간대 · 가격대 · 인원</li><li>적용된 필터 칩 (✕로 하나씩 해제, 전체 초기화)</li><li>정렬: 인기순 · 평점순 · 리뷰 많은순 · 가격 낮은순 · 가까운 회차순</li><li>카드 그리드 (데스크톱 4열 / 태블릿 3열 / 모바일 2열)</li><li>더 보기 (12개씩), 결과 없음 화면</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">클래스 상세 <span class="muted" style="font-weight:400;font-size:13px">/class/:id</span></h3><ol class="check">
+      <li>사진 갤러리 (1장 크게 + 4장)</li><li>카테고리 · 지역 · 제목 · 평점(리뷰 수) · 누적 수강생</li><li>요약 4칸: 소요 시간 · 정원 · 난이도 · 준비물</li><li>탭: 소개 · 호스트 · 위치 · 후기 · 규정</li><li><b>오른쪽 고정 패널</b>: 날짜 → 시간(남은 자리) → 인원 → 금액 → 신청 버튼</li><li>모바일은 하단 고정 바(가격 + "회차 선택") → 아래에서 올라오는 시트</li><li>같은 카테고리 · 같은 지역 추천</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">신청·결제 <span class="muted" style="font-weight:400;font-size:13px">/checkout</span></h3><ol class="check">
+      <li>고른 회차 요약 (클래스 · 날짜 · 시간 · 인원) + "변경"</li><li>신청자 정보 (이름 · 연락처, 회원 정보에서 자동)</li><li>쿠폰 선택 (쓸 수 있는 것만, 가장 큰 할인 자동 추천)</li><li>결제 수단 (카드 · 간편결제)</li><li>금액 요약: 정가 · 평일 할인 · 쿠폰 · 최종 금액</li><li>환불·변경 규정 동의 → 결제 버튼 (금액 표시)</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">신청 완료 <span class="muted" style="font-weight:400;font-size:13px">/done</span></h3><ol class="check">
+      <li>성공 표시(형광 그린) + 예약 번호</li><li>수업 날짜 · 시간 · 장소 · 지도 링크</li><li>캘린더에 추가 · 친구 초대 링크</li><li>"일정이 바뀌면 내 예약에서 날짜를 바꿀 수 있어요"</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">내 예약 <span class="muted" style="font-weight:400;font-size:13px">/my/bookings</span></h3><ol class="check">
+      <li>탭: 다가오는 수업 · 지난 수업 · 취소 · 대기 신청</li><li>예약 카드: 날짜 · 시간 · 클래스 · 인원 · 금액 · 상태 배지</li><li>버튼: <b>날짜 변경</b>(주) · 길 찾기 · 취소(보조)</li><li>지난 수업: 후기 쓰기 · 다시 신청</li></ol></div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="over">DESIGN</div>
+  <h2>디자인 기준</h2>
+  <p class="desc">색·글자·모서리·발광은 DESIGN.md를 그대로 따릅니다. 서비스 사이트는 사진과 가격을 읽는 화면이라, 아래 몇 가지만 더하거나 바꿉니다.</p>
+
+  <h3>왜 흰 바탕인가</h3>
+  <p class="desc">대시보드는 숫자와 차트를 오래 보는 화면이라 딥 네이비가 맞지만, 서비스 사이트는 사진·소개글·후기를 읽는 화면이라 흰 바탕이 더 잘 읽힙니다. 브랜드 색은 그대로 쓰되, <b>흰 바탕에서 글자로 쓰면 안 읽히는 색은 역할을 나눕니다.</b></p>
+  <div class="tw"><table>
+    <tr><th style="width:170px">브랜드 색</th><th style="width:130px">흰 바탕 대비</th><th>흰 바탕에서 쓰는 법</th></tr>
+    <tr><td><b>Brand Blue</b> <code>#1A9BFF</code></td><td>2.9 : 1</td><td>버튼·선택 배경(그라데이션)으로만. 위 글자는 <code>#06121F</code>. 글자·링크는 <code>#0B6FC7</code> (5.1 : 1)</td></tr>
+    <tr><td><b>Brand Cyan</b> <code>#22CFE0</code></td><td>1.9 : 1</td><td>그라데이션의 끝 색으로만. 글자로 쓰지 않는다</td></tr>
+    <tr><td><b>Neon Green</b> <code>#46FC46</code></td><td>1.4 : 1</td><td>로고와 어두운 알림(토스트) 안의 점에만. 성공 글자는 <code>#13803A</code> (5.0 : 1)</td></tr>
+    <tr><td><b>로고 "202"</b></td><td>—</td><td>네이비 로고 칩 안에서는 원래 그라데이션, 흰 바탕 글자에서는 한 단계 진한 라이트용 그라데이션</td></tr>
+  </table></div>
+
+  <h3>라이트 테마 색</h3>
+  <div class="grid4">
+    <div class="sw"><div class="c" style="background:#FFFFFF;border-bottom:1px solid var(--border)"></div><div class="i"><b>배경 · 카드 #FFFFFF</b><span>페이지와 카드. 카드는 테두리 + 옅은 그림자</span></div></div>
+    <div class="sw"><div class="c" style="background:#F4F6FA"></div><div class="i"><b>표면 #F4F6FA</b><span>표 머리, 요약 칸, 마감 회차</span></div></div>
+    <div class="sw"><div class="c" style="background:#0B1422"></div><div class="i"><b>글자 #0B1422</b><span>제목·본문 (18.5 : 1). 보조 #3D4B60 · 흐림 #5F6E84</span></div></div>
+    <div class="sw"><div class="c" style="background:var(--grad-logo)"></div><div class="i"><b>로고 그라데이션</b><span>로고 "202"에만</span></div></div>
+    <div class="sw"><div class="c" style="background:var(--grad-accent)"></div><div class="i"><b>강조 블루→시안</b><span>신청·결제 버튼, 선택된 칩·날짜, 혜택 띠</span></div></div>
+    <div class="sw"><div class="c" style="background:#0B6FC7"></div><div class="i"><b>링크 #0B6FC7</b><span>글자 링크, 강조 숫자 (5.1 : 1)</span></div></div>
+    <div class="sw"><div class="c" style="background:#13803A"></div><div class="i"><b>성공 #13803A</b><span>예약 확정, 자리 있음 (5.0 : 1)</span></div></div>
+    <div class="sw"><div class="c" style="background:#C9381C"></div><div class="i"><b>위험 #C9381C</b><span>마감, 취소, 할인율, 결제 실패 (5.2 : 1)</span></div></div>
+  </div>
+  <p class="spec">주의(마감 임박·폐강 위험)는 노란 배경 위 <code>#965C00</code> 글자. 모든 글자 색은 흰 바탕 4.5 : 1 이상입니다.</p>
+
+  <h3>서비스 사이트에서 더하는 것</h3>
+  <div class="tw"><table>
+    <tr><th style="width:200px">항목</th><th style="width:260px">값</th><th>이유</th></tr>
+    <tr><td><b>별점</b></td><td><span class="star">★</span> <code>#E39B00</code></td><td>별 옆에는 항상 숫자와 리뷰 수를 쓴다 (별만으로 읽히지 않아도 되게)</td></tr>
+    <tr><td><b>본문 글자</b></td><td>15px / 행간 1.6 (대시보드 13.5px)</td><td>소개글과 후기를 읽는 화면이라 한 단계 키운다</td></tr>
+    <tr><td><b>카드 제목</b></td><td>15px / 700, 최대 2줄</td><td>클래스 이름이 길어도 카드 높이를 맞춘다</td></tr>
+    <tr><td><b>가격</b></td><td>16px / 800, 원 단위 콤마, 숫자 자릿수 정렬</td><td>할인가는 시안, 정가는 흐린 취소선</td></tr>
+    <tr><td><b>버튼 높이</b></td><td>주요 48px (모바일) · 44px (데스크톱)</td><td>손가락으로 누르기 쉬운 크기</td></tr>
+    <tr><td><b>사진 위 글자</b></td><td>흰 배지 <code>rgba(255,255,255,.92)</code> + 옅은 그림자</td><td>어떤 사진 위에서도 글자 대비 유지</td></tr>
+    <tr><td><b>사진 비율</b></td><td>카드 4:3 · 상세 대표 16:10 · 목록 썸네일 1:1</td><td>호스트가 올리는 사진이 제각각이어도 정돈되게</td></tr>
+    <tr><td><b>할인 표시</b></td><td>할인율·할인 금액은 위험 색 <code>#C9381C</code></td><td>흰 바탕에서 가장 눈에 띄는 가격 강조 (커머스 관례)</td></tr>
+    <tr><td><b>썸네일 자리</b></td><td>카테고리 색 은은한 그라데이션 + 아이콘</td><td>사진이 아직 없을 때 쓰는 자리. 이 가이드의 이모지는 임시</td></tr>
+  </table></div>
+
+  <h3>카테고리 고정 색·아이콘</h3>
+  <p class="desc" style="margin-bottom:10px">썸네일 자리와 카테고리 타일에 씁니다. 대시보드 차트와 같은 순서라, 운영 화면과 서비스 화면에서 같은 카테고리는 같은 색입니다.</p>
+  <div class="chips" id="catcolors"></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="over">COMPONENTS</div>
+  <h2>컴포넌트</h2>
+  <p class="desc">아래는 실제로 동작하는 예시입니다. 칩·날짜·회차·인원·찜 버튼을 눌러 보세요. 클래스 정보는 DB의 실제 값(이름·가격·정원·평점)입니다.</p>
+
+  <div class="grid2">
+    <div class="card"><p class="label">버튼</p>
+      <div class="demo-row"><button class="btn btn-p">신청하기</button><button class="btn btn-s">찜하기</button><button class="btn btn-g">전체 보기 →</button><button class="btn btn-d btn-sm">예약 취소</button><button class="btn btn-p" disabled>마감</button></div>
+      <p class="spec">주요 버튼은 화면에 1개. 글자는 <code>#06121F</code> (블루 위 흰 글자는 대비 2.9라 금지)</p></div>
+    <div class="card"><p class="label">배지</p>
+      <div class="demo-row"><span class="badge b-rank">TOP 1</span><span class="badge b-ok">● 예약 확정</span><span class="badge b-warn">마감 임박 1석</span><span class="badge b-bad">마감</span><span class="badge b-info">평일 8% 할인</span><span class="badge b-warn">최소 인원까지 1명</span></div>
+      <p class="spec">상태는 색만으로 표시하지 않고 항상 글자를 함께 쓴다</p></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><p class="label">카테고리 칩 (하나만 선택)</p><div class="chips" id="catchips"></div></div>
+
+  <div class="card" style="margin-top:14px"><p class="label">클래스 카드</p>
+    <div class="grid4" id="cards"></div>
+    <p class="spec">이름·지역·가격·누적 예약·평점은 DB 실제 값이고, 맨 아래 "가장 가까운 회차" 줄은 예시입니다. 구성: 사진(4:3) · 왼쪽 위 배지 · 오른쪽 위 찜 · 카테고리·지역 · 제목 2줄 · 별점(리뷰 수) · 가격 · 가장 가까운 회차</p></div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><p class="label">인기 순위 목록</p><div id="ranks"></div></div>
+    <div class="card"><p class="label">회차 고르기 (상세 오른쪽 패널의 핵심)</p>
+      <div class="days" id="days"></div>
+      <div class="slots" id="slots" style="margin-top:12px"></div>
+      <div id="slotnote" style="margin-top:10px"></div>
+      <p class="spec">자리 있음 점(초록) · 마감 점(빨강). 마감 회차는 대기 신청으로 바뀌고, 같은 클래스의 자리 있는 평일 회차를 바로 추천한다. 회차는 CLS-312의 실제 모집 패턴(주말 마감·평일 저녁 공석)을 본떴다.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><p class="label">인원 · 쿠폰 · 금액</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span>인원 <span class="muted" style="font-size:12.5px">(1인 67,000원)</span></span><div class="stepper"><button id="mi" aria-label="인원 줄이기">−</button><output id="pp">2</output><button id="pl" aria-label="인원 늘리기">+</button></div></div>
+      <select class="sel" id="cpn" aria-label="쿠폰 선택"><option value="0">쿠폰 선택 안 함</option><option value="3000">웰컴 첫 수강 할인 −3,000원</option><option value="8000">2인 이상 동반 할인 −8,000원</option><option value="10000">VIP 재구매 감사 −10,000원</option></select>
+      <div class="sum" style="margin-top:14px" id="sum"></div>
+      <button class="btn btn-p" style="width:100%;margin-top:14px" id="paybtn">결제하기</button></div>
+    <div class="card"><p class="label">내 예약 카드</p>
+      <div class="bk"><div class="thumb" style="--tint:rgba(92,230,245,.35)">🌿</div>
+        <div><span class="badge b-ok">● 예약 확정</span><div class="when">12월 16일 (수) 19:00</div><div style="font-size:14px">테라리움 원데이</div><div class="muted" style="font-size:12.5px">부산 · 2명 · 123,280원 · 예약번호 TC-2612-0312</div></div>
+        <div class="act"><button class="btn btn-p btn-sm">날짜 변경</button><button class="btn btn-s btn-sm">길 찾기</button><button class="btn btn-g btn-sm" style="color:var(--muted)">예약 취소</button></div></div>
+      <div class="notice ok" style="margin-top:14px"><span style="color:var(--success)">●</span><span><b>날짜 변경은 수업 2일 전까지 수수료 없이</b> 할 수 있어요. 취소 대신 다른 회차로 옮겨 보세요.</span></div>
+      <p class="spec">"날짜 변경"이 주요 버튼, 취소는 가장 약한 버튼 (문제 2)</p>
+      <p class="label" style="margin-top:18px">알림 (토스트)</p><div class="toast"><i></i>신청이 완료됐어요. 예약번호 TC-2612-0312</div></div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="over">PREVIEW</div>
+  <h2>화면 미리보기</h2>
+  <p class="desc">주요 화면 두 장을 이 가이드의 컴포넌트로 조립한 모습입니다. 사진 자리는 임시입니다.</p>
+
+  <h3>홈 (데스크톱)</h3>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i><span>theclass202 · /</span></div><div class="in">
+    <div class="promo">✨ 신규 가입 시 <b>웰컴 3,000원 ~ 스페셜 15,000원</b> 클래스 할인 쿠폰 즉시 지급</div>
+    <div class="sitehd"><div class="lg"><span class="chip202"><b class="g202n">202</b></span>더클래스<span class="g202">202</span></div><nav><b>클래스 탐색</b><span>인기 랭킹</span><span>기획전</span></nav><div class="search" style="flex:1;max-width:380px">🔍 성수 베이킹, 도자기, 퍼스널컬러…</div><div class="sp"></div><div class="ic"><span>🎟 쿠폰</span><span>♡ 찜</span><span class="badge b-info">내 예약 2</span></div></div>
+    <div class="catbar"><span class="on">전체</span><span>🥐 베이킹·디저트</span><span>🍷 쿠킹·음료</span><span>🏺 공예·DIY</span><span>🌿 플라워·가드닝</span><span>🎨 드로잉·미술</span><span>💄 뷰티·퍼스널컬러</span><span>🎵 음악·댄스</span><span>🏄 액티비티</span></div>
+    <div class="hero"><div><div class="over">ONE-DAY CLASS · CONNECTION &amp; LEARNING</div><h2>오늘 하루,<br>나를 채우는 <span class="g202">202</span>가지 영감</h2><p style="color:var(--text2);margin:0">성수·강남·홍대부터 부산·제주까지, 320개 공방과 스튜디오의 원데이 클래스를 날짜와 시간까지 바로 골라 신청하세요.</p>
+      <div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-p">클래스 둘러보기</button><button class="btn btn-s">이번 주말 자리 보기</button></div>
+      <div class="stats"><div><b>100,000건</b><span>누적 예약</span></div><div><b>320개</b><span>클래스</span></div><div><b><span class="star">★</span> 4.69</b><span>평균 평점</span></div><div><b>34,734명</b><span>수강생</span></div></div></div>
+      <div class="feat"><div class="thumb" style="--tint:rgba(92,230,245,.4)">🌿</div><div class="cap"><span class="badge b-rank">전체 1위 · 3,395회 예약</span><div style="font-weight:800;font-size:16px;margin-top:6px">테라리움 원데이</div><div class="muted" style="font-size:12.5px">플라워·가드닝 · 부산 · <span class="star">★</span> 4.68 (1,816) · 67,000원</div></div></div></div>
+    <div class="blk"><div class="cattiles" id="tiles"></div></div>
+    <div class="blk"><div class="hd"><div><div class="over">BEST THIS WEEK</div><h3>수강생이 고른 인기 클래스</h3></div><a>전체 랭킹 →</a></div><div class="grid4" id="cards2"></div></div>
+  </div></div>
+
+  <h3>클래스 상세 (데스크톱 · 모바일)</h3>
+  <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+  <div class="frame" style="flex:1;min-width:640px"><div class="bar"><i></i><i></i><i></i><span>theclass202 · /class/CLS-312</span></div><div class="in">
+    <div class="sitehd"><div class="lg"><span class="chip202"><b class="g202n">202</b></span>더클래스<span class="g202">202</span></div><div class="search" style="flex:1;max-width:320px">🔍 클래스 검색</div><div class="sp"></div><div class="ic"><span>🎟</span><span>♡</span><span class="badge b-info">내 예약 2</span></div></div>
+    <div class="detail"><div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><div class="thumb" style="--tint:rgba(92,230,245,.4);aspect-ratio:16/10;font-size:80px">🌿</div><div style="display:grid;gap:8px"><div class="thumb" style="--tint:rgba(92,230,245,.25);font-size:30px">🪴</div><div class="thumb" style="--tint:rgba(92,230,245,.25);font-size:30px">🌱</div></div></div>
+      <div class="muted" style="font-size:13px;margin-top:16px">플라워·가드닝 · 부산 · 호스트 공방 이름</div>
+      <h2 style="margin:4px 0 6px">테라리움 원데이</h2>
+      <div style="color:var(--text2);font-size:13.5px"><span class="star">★ 4.68</span> 리뷰 1,816 · 누적 수강 5,307명 · <span class="badge b-rank">전체 1위</span></div>
+      <div class="facts" style="margin-top:16px"><div><small>소요 시간</small><b>90분</b></div><div><small>정원</small><b>회차당 7명</b></div><div><small>최소 인원</small><b>2명</b></div><div><small>난이도</small><b>입문</b></div></div>
+      <div class="dtabs"><span class="on">소개</span><span>호스트</span><span>위치</span><span>후기 1,816</span><span>환불·변경 규정</span></div>
+      <p style="color:var(--text2);margin:0 0 6px">유리 용기 안에 흙과 이끼, 작은 식물을 층층이 담아 나만의 작은 숲을 만듭니다. 완성품은 그대로 가져갑니다.</p>
+      <div class="review"><div class="who"><span class="badge b-dark">예시 후기</span> <span class="star">★★★★★</span> · 20대 · 2명 수강</div><p>처음인데도 선생님이 하나하나 알려 주셔서 완성도가 높았어요. 친구랑 주말에 듣기 좋아요.</p></div>
+    </div>
+    <div class="side"><div class="card" style="padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">67,000원</b><span class="muted" style="font-size:12.5px">1인 · 90분</span></div>
+      <p class="label" style="margin:14px 0 8px">날짜</p><div class="days" id="days2"></div>
+      <p class="label" style="margin:14px 0 8px">시간</p><div class="slots" id="slots2"></div>
+      <div id="slotnote2" style="margin-top:10px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span>인원</span><div class="stepper"><button>−</button><output>2</output><button>+</button></div></div>
+      <div class="sum" style="margin-top:14px"><div><span>정가 (2명)</span><span>134,000원</span></div><div class="dc"><span>평일 할인 8%</span><span>−10,720원</span></div><div class="tot"><span>결제 금액</span><span>123,280원</span></div></div>
+      <button class="btn btn-p" style="width:100%;margin-top:14px">이 회차 신청하기</button>
+      <div class="demo-row" style="margin-top:10px;justify-content:center;font-size:12.5px;color:var(--muted)">수업 2일 전까지 날짜 변경 무료</div>
+    </div></div></div>
+  </div></div>
+
+  <div class="mob"><div class="sb"></div>
+    <div class="thumb" style="--tint:rgba(92,230,245,.4);aspect-ratio:4/3;border-radius:0;font-size:70px">🌿<div class="tl"><span class="badge b-dark">‹ 뒤로</span></div><button class="like" aria-label="찜하기">♡</button></div>
+    <div style="padding:16px 18px 110px">
+      <div class="muted" style="font-size:12.5px">플라워·가드닝 · 부산</div>
+      <div style="font-size:19px;font-weight:800;margin:3px 0 4px">테라리움 원데이</div>
+      <div style="font-size:13px;color:var(--text2)"><span class="star">★ 4.68</span> (1,816) · 90분 · 정원 7명</div>
+      <div class="notice warn" style="margin-top:14px"><span>⚡</span><span><b>이번 주말은 모두 마감</b>됐어요. 수요일 19:00에 6자리 남았어요 · 평일 8% 할인</span></div>
+      <div class="dtabs" style="margin-top:16px"><span class="on">소개</span><span>위치</span><span>후기</span><span>규정</span></div>
+      <p style="color:var(--text2);font-size:13.5px;margin:0">유리 용기 안에 흙과 이끼, 작은 식물을 층층이 담아 나만의 작은 숲을 만듭니다.</p>
+    </div>
+    <div class="fix"><div style="flex:1"><div style="font-weight:800">67,000원</div><div class="muted" style="font-size:11.5px">1인 · 평일 8% 할인</div></div><button class="btn btn-p" style="height:48px">회차 선택하기</button></div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <div class="over">RESPONSIVE · A11Y</div>
+  <h2>반응형·접근성</h2>
+  <div class="grid2">
+    <div class="tw"><table>
+      <tr><th>화면 폭</th><th>카드 열</th><th>상세 신청 패널</th></tr>
+      <tr><td><b>1200px 이상</b></td><td>4열</td><td>오른쪽 고정 (380px)</td></tr>
+      <tr><td><b>768~1199px</b></td><td>3열</td><td>오른쪽 고정 (340px)</td></tr>
+      <tr><td><b>767px 이하</b></td><td>2열</td><td>하단 고정 바 → 아래에서 올라오는 시트</td></tr>
+    </table></div>
+    <div class="card"><ul class="check" style="margin:0;padding-left:18px">
+      <li>회원의 다수가 모바일이므로 <b>모바일 화면을 먼저</b> 만든다.</li>
+      <li>글자 대비 4.5:1 이상 (7장 라이트 테마 색).</li>
+      <li>버튼·칩·날짜·회차는 키보드로 고를 수 있고, 포커스에 파란 테두리가 보인다.</li>
+      <li>남은 자리·마감·할인은 색과 함께 <b>글자로</b> 쓴다.</li>
+      <li>사진에는 클래스 이름을 대체 텍스트로 넣는다.</li>
+      <li>흰 바탕에서는 발광 대신 옅은 그림자와 테두리로 선택을 표시한다. 깜빡이는 애니메이션은 쓰지 않는다.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <div class="over">NEXT</div>
+  <h2>정해야 할 것과 다음 단계</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">정해야 할 것</h3><div class="tw" style="border:0"><table>
+      <tr><th>항목</th><th>제안</th></tr>
+      <tr><td><b>로그인 방식</b></td><td>카카오 로그인 + 이메일 (Supabase Auth)</td></tr>
+      <tr><td><b>결제</b></td><td>1차는 결제 화면까지만 만들고 "테스트 결제"로 예약 저장. 실제 PG(토스페이먼츠 등) 연동은 2차</td></tr>
+      <tr><td><b>클래스 사진·소개글</b></td><td>DB에 없음. 1차는 카테고리 썸네일 자리 + 기본 소개 문구, 이후 호스트가 등록</td></tr>
+      <tr><td><b>클래스 이름</b></td><td>DB 이름은 "[부산] 테라리움 원데이 #312" 형식. 지역·번호를 떼고 표시 (기본 사이트처럼 이름을 새로 지을지 결정)</td></tr>
+      <tr><td><b>회차 데이터</b></td><td>2026년 12월 모집중 회차를 그대로 쓰고, 새 예약은 별도 표에 저장해 원본은 건드리지 않음</td></tr>
+    </table></div></div>
+    <div class="card"><h3 style="margin-top:0">다음 단계</h3><ol class="check" style="padding-left:18px;margin:0">
+      <li><b>이 가이드 확정</b> — 빠진 화면·기능, 바꿀 부분 의견 받기</li>
+      <li><b>화면 시안</b> — 홈·탐색·상세·결제·완료·내 예약 6장을 HTML로 (모바일 먼저)</li>
+      <li><b>DB 추가</b> — 회원·예약·찜·쿠폰 표, 회원 본인 것만 읽고 쓰는 보안 규칙</li>
+      <li><b>개발</b> — 대시보드와 같은 Vercel + Supabase. 남은 자리는 서버에서 계산해 동시 신청을 막음</li>
+      <li><b>배포·연결</b> — 사이트 예약이 운영 대시보드에 바로 보이게</li>
+    </ol></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const CAT = [
+  ["베이킹·디저트","🥐","#4DB5FF",75],["쿠킹·음료","🍷","#FF8A66",61],["공예·DIY","🏺","#5CE6F5",56],["플라워·가드닝","🌿","#FFD15C",32],
+  ["드로잉·미술","🎨","#B9A2FF",32],["뷰티·퍼스널컬러","💄","#FF7CC4",23],["음악·댄스","🎵","#C3CDDA",21],["액티비티·스포츠","🏄","#C3CDDA",20]];
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+// DB 실제 값: 누적 예약 상위 8개 클래스 (이름에서 [지역]·#번호를 뗀 표시용 이름)
+const CLS = [
+  {id:"CLS-312",n:"테라리움 원데이",c:3,r:"부산",p:67000,cap:7,o:3395,rt:4.68,rv:1816,b:"TOP 1",nx:"12/16(수) 19:00 · 7석",wd:1},
+  {id:"CLS-212",n:"캔들 원데이",c:2,r:"서울 강남",p:60000,cap:7,o:3341,rt:4.74,rv:1864,b:"TOP 2",nx:"12/19(토) 14:00 · 마감 임박 1석",warn:1},
+  {id:"CLS-226",n:"이미지 컨설팅 원데이",c:5,r:"서울 홍대",p:79000,cap:4,o:1800,rt:4.75,rv:977,b:"TOP 3",nx:"12/17(목) 19:00 · 4석",wd:1},
+  {id:"CLS-138",n:"스콘 원데이",c:0,r:"서울 강남",p:62000,cap:7,o:1744,rt:4.71,rv:941,b:"TOP 4",nx:"12/20(일) 11:00 · 마감 · 대기 3명",full:1},
+  {id:"CLS-122",n:"라탄 바구니 원데이",c:2,r:"서울 성수",p:78000,cap:7,o:1567,rt:4.75,rv:838},
+  {id:"CLS-158",n:"아크릴 무드등 원데이",c:4,r:"서울 홍대",p:48000,cap:7,o:1342,rt:4.71,rv:717},
+  {id:"CLS-219",n:"캔들 원데이",c:2,r:"기타 지방",p:57000,cap:6,o:1317,rt:4.71,rv:711},
+  {id:"CLS-244",n:"한식 반찬 원데이",c:1,r:"제주",p:81000,cap:5,o:1117,rt:4.67,rv:600}];
+const won = v => v.toLocaleString("ko-KR") + "원";
+const $ = id => document.getElementById(id);
+
+$("catcolors").innerHTML = CAT.map(([n,i,c]) => `<span class="chip" style="cursor:default"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${i} ${n}</span>`).join("")
+  + `<span class="spec" style="width:100%;margin-top:4px">음악·댄스와 액티비티는 7번째 이후라 같은 Gray를 쓰고 아이콘으로 구분합니다.</span>`;
+
+let catOn = -1;
+function drawChips() {
+  $("catchips").innerHTML = [`<button class="chip ${catOn<0?"on":""}" data-i="-1">✨ 전체 <span class="ct">320</span></button>`]
+    .concat(CAT.map(([n,i,,k], j) => `<button class="chip ${catOn===j?"on":""}" data-i="${j}">${i} ${n} <span class="ct">${k}</span></button>`)).join("");
+}
+$("catchips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; catOn = +b.dataset.i; drawChips(); };
+drawChips();
+
+function card(k, i) {
+  const [cn, ic, col] = CAT[k.c];
+  const wdPrice = k.wd ? Math.round(k.p * .92 / 10) * 10 : 0;
+  const badge = k.b ? `<span class="badge b-rank">${k.b}</span>` : "";
+  const nx = k.nx ? `<div class="nx"><span class="badge ${k.full ? "b-bad" : k.warn ? "b-warn" : "b-ok"}">${k.full ? "마감" : k.warn ? "임박" : "● 자리"}</span>${k.nx}</div>` : "";
+  return `<a class="ccard"><div class="thumb" style="--tint:${tint(col,.38)}">${ic}<div class="tl">${badge}${k.wd ? '<span class="badge b-dark">평일 8%↓</span>' : ""}</div><button class="like" aria-label="찜하기" onclick="event.preventDefault();this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡'">♡</button></div>
+    <div class="meta">${cn} · ${k.r} · 누적 ${k.o.toLocaleString()}회</div><div class="ti">${k.n}</div>
+    <div class="rt"><span class="star">★</span> ${k.rt} <span class="muted">(${k.rv.toLocaleString()})</span></div>
+    <div class="pr">${wdPrice ? `<span class="dc">8%</span><b>${won(wdPrice)}</b><s>${won(k.p)}</s>` : `<b>${won(k.p)}</b>`}</div>${nx}</a>`;
+}
+$("cards").innerHTML = CLS.slice(0, 4).map(card).join("");
+$("cards2").innerHTML = CLS.slice(0, 4).map(card).join("");
+$("ranks").innerHTML = CLS.map((k, i) => `<div class="rank"><div class="no ${i < 3 ? "top" : ""}">${i + 1}</div><div class="thumb" style="--tint:${tint(CAT[k.c][2],.38)}">${CAT[k.c][1]}</div><div><b>${k.n}</b><span>${CAT[k.c][0]} · ${k.r} · <span class="star">★</span> ${k.rt}</span></div><b style="font-variant-numeric:tabular-nums">${won(k.p)}</b></div>`).join("");
+$("tiles").innerHTML = `<div class="ctile on"><i>✨</i><b>전체</b>320</div>` + CAT.map(([n,i,,k]) => `<div class="ctile"><i>${i}</i><b>${n}</b>${k}</div>`).join("");
+
+// 회차 예시: CLS-312 실제 패턴 (주말 낮 마감·대기, 평일 저녁 공석)
+const CAP = 7;
+const DAYS = [
+  {d:16,w:"수",s:[["19:00",1,0]]},
+  {d:17,w:"목",s:[["19:00",0,0]]},
+  {d:18,w:"금",s:[["19:00",2,0]]},
+  {d:19,w:"토",we:1,s:[["11:00",7,3],["14:00",7,1],["16:30",6,0]]},
+  {d:20,w:"일",we:1,s:[["11:00",7,5],["14:00",7,2]]},
+  {d:22,w:"화",s:[["10:30",3,0],["19:00",0,0]]},
+  {d:23,w:"수",s:[["19:00",1,0]]}];
+function slotsUI(daysEl, slotsEl, noteEl, state) {
+  const draw = () => {
+    daysEl.innerHTML = DAYS.map((x, i) => { const full = x.s.every(s => s[1] >= CAP);
+      return `<button class="day ${x.we ? "we" : ""} ${state.d === i ? "on" : ""}" data-i="${i}" aria-label="12월 ${x.d}일 ${x.w}요일${full ? " 마감" : ""}"><small>${x.w}</small><b>${x.d}</b><span class="dot ${full ? "full" : ""}"></span></button>`; }).join("");
+    const day = DAYS[state.d];
+    slotsEl.innerHTML = day.s.map(([t, bk, wl], j) => { const left = CAP - bk, full = left <= 0;
+      const tag = full ? `<span class="badge b-bad">마감 · 대기 ${wl}명</span>` : left === 1 ? `<span class="badge b-warn">마감 임박</span>` : bk < 2 ? `<span class="badge b-warn">최소 인원까지 ${2 - bk}명</span>` : day.we ? "" : `<span class="badge b-info">평일 8%↓</span>`;
+      return `<button class="slot ${full ? "full" : ""} ${state.s === j ? "on" : ""}" data-j="${j}"><span class="tm">${t}</span><span><span class="seat">${full ? "자리가 모두 찼어요" : `${left}자리 남음 · 정원 ${CAP}명`}</span><span class="seatbar"><i style="width:${bk / CAP * 100}%"></i></span></span>${tag}</button>`; }).join("");
+    const sel = day.s[state.s];
+    if (sel && sel[1] >= CAP) noteEl.innerHTML = `<div class="notice warn"><span>⚡</span><span><b>이 회차는 마감</b>됐어요. 대기 신청하면 자리가 날 때 알려 드려요.<br>또는 <b>12월 16일(수) 19:00 — 6자리 남음, 평일 8% 할인</b>은 어떠세요?</span></div><div class="demo-row" style="margin-top:8px"><button class="btn btn-s btn-sm">대기 신청</button><button class="btn btn-g btn-sm" data-go="0">수요일 회차 보기 →</button></div>`;
+    else if (sel) noteEl.innerHTML = `<div class="notice ok"><span style="color:var(--success)">●</span><span><b>12월 ${day.d}일 (${day.w}) ${sel[0]}</b> 회차를 골랐어요.</span></div>`;
+    else noteEl.innerHTML = "";
+  };
+  daysEl.onclick = e => { const b = e.target.closest(".day"); if (!b) return; state.d = +b.dataset.i; state.s = -1; draw(); };
+  slotsEl.onclick = e => { const b = e.target.closest(".slot"); if (!b) return; state.s = +b.dataset.j; draw(); };
+  noteEl.onclick = e => { const b = e.target.closest("[data-go]"); if (!b) return; state.d = +b.dataset.go; state.s = 0; draw(); };
+  draw();
+}
+slotsUI($("days"), $("slots"), $("slotnote"), {d:3, s:0});
+slotsUI($("days2"), $("slots2"), $("slotnote2"), {d:0, s:0});
+
+let pp = 2;
+function sum() {
+  const base = 67000 * pp, wd = Math.round(base * .08), c = +$("cpn").value, tot = base - wd - c;
+  $("pp").textContent = pp;
+  $("sum").innerHTML = `<div><span>정가 (${pp}명)</span><span>${won(base)}</span></div><div class="dc"><span>평일 할인 8%</span><span>−${won(wd)}</span></div><div class="dc"><span>쿠폰</span><span>−${won(c)}</span></div><div class="tot"><span>결제 금액</span><span>${won(tot)}</span></div>`;
+  $("paybtn").textContent = `${won(tot)} 결제하기`;
+}
+$("mi").onclick = () => { if (pp > 1) { pp--; sum(); } };
+$("pl").onclick = () => { if (pp < 6) { pp++; sum(); } };
+$("cpn").onchange = sum; sum();
+
+// 목차 현재 위치
+const links = [...document.querySelectorAll("#toc a")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-30% 0px -60% 0px"});
+document.querySelectorAll("main section").forEach(s => io.observe(s));
+</script>
+</body>
+</html>
