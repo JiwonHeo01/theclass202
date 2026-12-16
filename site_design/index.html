@@ -1192,18 +1192,23 @@ function bindHostNew() {
 }
 function openNewSession(D) {
   const c = D.cls, max = iso(new Date(new Date(D.today + "T00:00:00").getTime() + D.open_days * 864e5));
-  const used = d => D.sessions.filter(u => u.d === d).map(u => u.t);
-  modal(`<h3>회차 개설</h3><p class="muted" style="margin:0 0 14px;font-size:13.5px">${esc(shortName(c.class_name))} · 오늘부터 ${D.open_days}일 안의 날짜를 열 수 있어요</p>
+  // 같은 공방(이 호스트의 모든 클래스) 회차와 수업 시간이 겹치는지: [시작, 시작+소요시간)
+  const mins = t => +t.slice(0, 2) * 60 + +t.slice(3), hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const clash = (d, t) => { const a = mins(t), b = a + c.duration_min;
+    return D.busy.find(x => x.d === d && mins(x.t) < b && mins(x.t) + x.dur > a); };
+  modal(`<h3>회차 개설</h3><p class="muted" style="margin:0 0 14px;font-size:13.5px">${esc(shortName(c.class_name))} (${c.duration_min}분) · 오늘부터 ${D.open_days}일 안 · 공방의 다른 회차와 시간이 겹치면 열 수 없어요</p>
     <div class="nc" style="padding:0;border:0;margin:0"><label>날짜<input class="inp" id="nsD" type="date" min="${D.today}" max="${max}" value="${D.today}"></label>
       <label>시간<select class="inp" id="nsT"></select></label>
       <label>정원<input class="inp" id="nsCap" type="number" min="2" max="20" value="${c.capacity}"></label>
       <label>최소 인원<input class="inp" id="nsMin" type="number" min="1" max="20" value="${c.min_size}"></label>
       <div class="full" id="nsInfo"></div><div class="err full" id="nsErr"></div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn btn-s btn-sm" data-close>닫기</button><button class="btn btn-p btn-sm" id="nsOk">회차 열기</button></div>`);
-  const sync = () => { const d = $("nsD").value, u = used(d), wl = D.sessions.filter(s => s.d === d).reduce((n, s) => n + s.waiters.length, 0);
-    $("nsT").innerHTML = S.slots.map(t => `<option value="${t}" ${u.includes(t) ? "disabled" : ""}>${t}${u.includes(t) ? " (이미 있음)" : ""}</option>`).join("");
-    const f = S.slots.find(t => !u.includes(t)); if (f) $("nsT").value = f;
-    $("nsInfo").innerHTML = wl ? `<div class="note info"><span>⏳</span><span>이 날짜에 사이트 대기자 <b>${wl}명</b>이 있어요. 회차를 열면 바로 알림을 보낼 수 있어요.</span></div>` : ""; };
+  const sync = () => { const d = $("nsD").value, wl = D.sessions.filter(s => s.d === d).reduce((n, s) => n + s.waiters.length, 0);
+    const why = t => { const x = clash(d, t); return !x ? "" : x.class_id === c.class_id && x.t === t ? "이미 있음" : `${shortName(x.n)} ${x.t}~${hm(mins(x.t) + x.dur)}과 겹침`; };
+    $("nsT").innerHTML = S.slots.map(t => `<option value="${t}" ${why(t) ? "disabled" : ""}>${t}${why(t) ? ` (${why(t)})` : ""}</option>`).join("");
+    const f = S.slots.find(t => !why(t)); if (f) $("nsT").value = f; else $("nsT").value = "";
+    $("nsOk").disabled = !f;
+    $("nsInfo").innerHTML = (f ? "" : `<div class="note warn" style="margin-bottom:8px"><span>⚠</span><span>이 날은 공방의 다른 회차와 시간이 겹쳐서 열 수 있는 시간이 없어요.</span></div>`) + (wl ? `<div class="note info"><span>⏳</span><span>이 날짜에 사이트 대기자 <b>${wl}명</b>이 있어요. 회차를 열면 바로 알림을 보낼 수 있어요.</span></div>` : ""); };
   $("nsD").onchange = sync; sync();
   $("nsOk").onclick = async () => { const B = $("nsOk"); B.disabled = true;
     try { const r = await api("host_new_session", {class_id: c.class_id, date: $("nsD").value, time: $("nsT").value, capacity: +$("nsCap").value, min_size: +$("nsMin").value});

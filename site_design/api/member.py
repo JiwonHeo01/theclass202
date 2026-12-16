@@ -505,8 +505,12 @@ def host_class(cur, hid, class_id):
     recent = _rows(cur, """select s.class_date d, to_char(s.start_time, 'HH24:MI') t, s.status, s.booked, s.capacity cap, s.attended, s.no_show, s.cancelled
             from sessions s where s.class_id = %s and s.status <> '모집중' and s.class_date < %s order by s.class_date desc, s.start_time desc limit 8""",
                    (class_id, today))
+    busy = _rows(cur, """select s.class_id, c.class_name n, s.class_date d, to_char(s.start_time, 'HH24:MI') t, c.duration_min dur
+               from sessions s join classes c using (class_id)
+               where c.host_id = %s and s.class_date between %s and %s and s.status not like '폐강%%'""",
+                 (hid, today, today + dt.timedelta(days=OPEN_DAYS)))
     return {"today": today.isoformat(), "host": _host_head(cur, hid), "cls": info[0], "sessions": sessions, "recent": recent,
-            "slots": SLOTS, "open_days": OPEN_DAYS}
+            "slots": SLOTS, "open_days": OPEN_DAYS, "busy": busy}
 
 
 def _own_class(cur, hid, class_id):
@@ -563,7 +567,20 @@ def host_new_session(cur, hid, b):
     mn = _int(b, "min_size", 1, cap, "최소 인원은 1명 이상, 정원 이하예요", min(mn0, cap))
     cur.execute("select 1 from sessions where class_id = %s and class_date = %s and start_time = %s", (class_id, d, t))
     if cur.fetchone():
-        raise Fail(409, "그 날짜·시간에는 이미 회차가 있어요")
+        raise Fail(409, "그 날짜·시간에는 이미 이 클래스 회차가 있어요")
+    # 같은 호스트(같은 공방)의 다른 회차와 수업 시간이 겹치면 열 수 없다. 폐강된 회차는 빼고 센다
+    cur.execute("select duration_min from classes where class_id = %s", (class_id,))
+    dur = cur.fetchone()[0]
+    start = dt.datetime.combine(d, dt.time.fromisoformat(t))
+    cur.execute("""select c.class_name, s.start_time, c.duration_min from sessions s join classes c using (class_id)
+                   where c.host_id = %s and s.class_date = %s and s.status not like '폐강%%'
+                     and s.start_time < %s and s.start_time + make_interval(mins => c.duration_min) > %s
+                   order by s.start_time limit 1""", (hid, d, (start + dt.timedelta(minutes=dur)).time(), start.time()))
+    hit = cur.fetchone()
+    if hit:
+        end = (dt.datetime.combine(d, hit[1]) + dt.timedelta(minutes=hit[2])).strftime("%H:%M")
+        name = re.sub(r"^\[[^\]]+\]\s*|\s*#\d+$", "", hit[0])
+        raise Fail(409, f"그 시간에는 이미 '{name}' 회차({hit[1]:%H:%M}~{end})가 있어서 열 수 없어요")
     cur.execute("select count(*) from sessions where class_id = %s and class_date = %s", (class_id, d))
     sid = f"SES-{class_id[4:]}-{d:%y%m%d}-H{cur.fetchone()[0] + 1}"
     cur.execute("""insert into sessions (session_id, class_id, class_date, weekday, start_time, capacity, min_size, booked, cancelled, no_show, attended,
