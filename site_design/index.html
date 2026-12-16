@@ -827,7 +827,9 @@ function login(q) {
     <p class="foot">아직 회원이 아니신가요? <a href="#/signup?next=${nx}">회원가입</a><br><span class="muted" style="font-size:12.5px">가입하면 웰컴 쿠폰 3,000원을 바로 드려요</span></p>
   </form></div>`;
 }
-function welcome(r, next) { ME = r; HIST = null; LAST = null; hdr(); toast(`환영해요, ${r.member.name}님`); location.hash = "#" + next; }
+// 로그인 뒤: 홈에서 왔으면 전체 클래스로, 찜·결제처럼 로그인이 필요했던 화면에서 왔으면 그 화면으로
+const after = next => !next || next === "/" ? "/classes" : next;
+function welcome(r, next) { ME = r; HIST = null; LAST = null; hdr(); toast(`환영해요, ${r.member.name}님`); location.hash = "#" + after(next); }
 function soon() { document.querySelectorAll("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast(a.dataset.soon); }); }
 function bindLogin(q) {
   const next = q.get("next") || "/", E = $("lfE"), P = $("lfP"), B = $("lfB");
@@ -837,7 +839,7 @@ function bindLogin(q) {
     B.disabled = true; B.textContent = "확인하는 중…";
     try { welcome(await api("login", {email: E.value.trim(), password: P.value, keep: $("lfK").checked}), next); }
     catch (err) { $("lfErr").textContent = err.message; B.disabled = false; B.textContent = "로그인"; P.value = ""; P.focus(); } };
-  $("lfDemo").onclick = async () => { try { welcome(await api("demo", {}), next === "/" ? "/my" : next); } catch (err) { $("lfErr").textContent = err.message; } };
+  $("lfDemo").onclick = async () => { try { welcome(await api("demo", {}), next); } catch (err) { $("lfErr").textContent = err.message; } };
   soon(); E.focus();
 }
 function signup(q) {
@@ -888,7 +890,7 @@ function render() {
   const v = seg[0] || "", A = $("app");
   document.body.classList.toggle("has-mbar", v === "class");
   if (["my", "likes", "coupons", "checkout", "done"].includes(v) && !ME) { location.replace("#/login?next=" + encodeURIComponent(h)); return; }
-  if ((v === "login" || v === "signup") && ME) { location.replace("#" + (q.get("next") || "/")); return; }
+  if ((v === "login" || v === "signup") && ME) { location.replace("#" + after(q.get("next"))); return; }
   if (v === "classes") { A.innerHTML = classes(q); bindClasses(q); }
   else if (v === "class") { A.innerHTML = detail(seg[1]); bindDetail(seg[1]); }
   else if (v === "checkout") { A.innerHTML = checkout(); bindCheckout(); }
